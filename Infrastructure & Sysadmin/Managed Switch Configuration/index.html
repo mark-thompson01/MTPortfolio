@@ -437,7 +437,7 @@
         <h2>Initial Configuration Dialog</h2>
         <span class="step-count">10 steps</span>
       </div>
-      <p class="section-desc">First boot of Switch002. Same System Configuration Dialog walkthrough as Switch001 — hostname, enable secret, line passwords, management VLAN IP, and cluster settings — before saving to NVRAM.</p>
+      <p class="section-desc">First boot of Switch002. Same System Configuration Dialog walkthrough as Switch001 (hostname, enable secret, line passwords, management VLAN IP, and cluster settings) before saving to NVRAM.</p>
 
       <div class="steps">
         <article class="step">
@@ -467,7 +467,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Interface summary &amp; management interface prompt</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-5.png', 'Interface summary continuing through FastEthernet0/24 and GigabitEthernet0/1-0/2, prompt for management interface')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-5.png', 'Interface summary continuing through FastEthernet0/24 and GigabitEthernet0/1-0/2, prompt for management interface')" aria-label="Zoom image: Interface summary continuing through FastEthernet0/24 and GigabitEthernet0/1-0/2, prompt for management interface"><img src="Images/switch002-5.png" alt="Interface summary continuing through FastEthernet0/24 and GigabitEthernet0/1-0/2, prompt for management interface"></div>
-          <p class="step-caption">Summary finishes through Fa0/24 and both Gigabit uplinks, then prompts for the management interface — declined defaulting to all interfaces.</p>
+          <p class="step-caption">Summary finishes through Fa0/24 and both Gigabit uplinks, then prompts for the management interface, declined defaulting to all interfaces.</p>
         </article>
 
         <article class="step">
@@ -479,7 +479,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Naming the cluster &amp; generated script (part 1)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-7.png', 'Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-7.png', 'Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config')" aria-label="Zoom image: Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config"><img src="Images/switch002-7.png" alt="Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config"></div>
-          <p class="step-caption">Joined the existing <code>MTLabs</code> cluster. Cisco generates the resulting configuration script — hostname, enable secret, enable password, VTY password, and the VLAN1 IP address.</p>
+          <p class="step-caption">Joined the existing <code>MTLabs</code> cluster. Cisco generates the resulting configuration script (hostname, enable secret, enable password, VTY password, and the VLAN1 IP address).</p>
         </article>
 
         <article class="step">
@@ -531,13 +531,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Enabling IP routing</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-14.png', 'Enabling ip routing on the Catalyst 3550')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-14.png', 'Enabling ip routing on the Catalyst 3550')" aria-label="Zoom image: Enabling ip routing on the Catalyst 3550"><img src="Images/switch002-14.png" alt="Enabling ip routing on the Catalyst 3550"></div>
-          <p class="step-caption">Enabled <code>ip routing</code> — the Catalyst 3550 is a Layer 3 switch, so it handles inter-VLAN routing for the lab rather than relying on an external router-on-a-stick.</p>
+          <p class="step-caption">Enabled <code>ip routing</code>, the Catalyst 3550 is a Layer 3 switch, so it handles inter-VLAN routing for the lab rather than relying on an external router.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Creating the lab VLANs</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-15.png', 'Creating VLAN 10 Servers, VLAN 20 Infrastructure, VLAN 40 Clients, VLAN 99 Native')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-15.png', 'Creating VLAN 10 Servers, VLAN 20 Infrastructure, VLAN 40 Clients, VLAN 99 Native')" aria-label="Zoom image: Creating VLAN 10 Servers, VLAN 20 Infrastructure, VLAN 40 Clients, VLAN 99 Native"><img src="Images/switch002-15.png" alt="Creating VLAN 10 Servers, VLAN 20 Infrastructure, VLAN 40 Clients, VLAN 99 Native"></div>
-          <p class="step-caption">Created and named the same lab VLANs as Switch001: <code>10 – Servers</code>, <code>20 – Infrastructure</code>, <code>40 – Clients</code>, and <code>99 – Native</code>.</p>
+          <p class="step-caption">Created and named the same lab VLANs as Switch001: <code>10 - Servers</code>, <code>20 - Infrastructure</code>, <code>40 - Clients</code>, and <code>99 - Native</code>.</p>
         </article>
 
         <article class="step">
@@ -621,7 +621,7 @@
       <dl class="device-grid">
         <dt>Boot/OS Version</dt><dd>Boot Menu 3.3.18.1</dd>
         <dt>Management IP</dt><dd>Configured via Setup Wizard (VLAN 1)</dd>
-        <dt>Role</dt><dd>Access layer switch — trunked uplink to Switch002 (3550)</dd>
+        <dt>Role</dt><dd>Access layer switch - trunked uplink to Switch002 (3550)</dd>
       </dl>
     </div>
 
@@ -630,31 +630,31 @@
         <h2>Initial Boot &amp; Setup Wizard</h2>
         <span class="step-count">10 steps</span>
       </div>
-      <p class="section-desc">Dell's PowerConnect boot process differs from Cisco's — a Boot Menu handles factory resets and code loading, while an on-box Setup Wizard walks through the initial privilege account and management IP.</p>
+      <p class="section-desc">Dell's PowerConnect boot process differs from Cisco's. A Boot Menu handles factory resets and code loading, while an on-box Setup Wizard walks through the initial privilege account and management IP.</p>
 
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Restoring factory defaults from the Boot Menu</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell1.png', 'Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell1.png', 'Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults')" aria-label="Zoom image: Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults"><img src="Images/dell1.png" alt="Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults"></div>
-          <p class="step-caption">The full Boot Menu option list appears. Selected <code>10 – Restore configuration to factory defaults</code>, confirmed <code>y</code>, then selected <code>1</code> to start the operational code.</p>
+          <p class="step-caption">The full Boot Menu option list appears. Selected <code>10 - Restore configuration to factory defaults</code>, confirmed <code>y</code>, then selected <code>1</code> to start the operational code.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Setup Wizard begins</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell2.png', 'Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell2.png', 'Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry')" aria-label="Zoom image: Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry"><img src="Images/dell2.png" alt="Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry"></div>
-          <p class="step-caption">On boot, the Setup Wizard offers to run — answered <code>Y</code>. Declined SNMP management setup in Step 1, then began Step 2 by entering the privilege-15 username <code>MT</code>.</p>
+          <p class="step-caption">On boot, the Setup Wizard offers to run, answered <code>Y</code>. Declined SNMP management setup in Step 1, then began Step 2 by entering the privilege-15 username <code>MT</code>.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Volume info &amp; default boot prompt</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell3.png', 'Tail of file system volume configuration details followed by the default Boot Menu prompt')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell3.png', 'Tail of file system volume configuration details followed by the default Boot Menu prompt')" aria-label="Zoom image: Tail of file system volume configuration details followed by the default Boot Menu prompt"><img src="Images/dell3.png" alt="Tail of file system volume configuration details followed by the default Boot Menu prompt"></div>
-          <p class="step-caption">Tail end of a file-system/volume configuration display, followed by the default Boot Menu prompt — selected <code>1</code> to start the operational code.</p>
+          <p class="step-caption">Tail end of a file-system/volume configuration display, followed by the default Boot Menu prompt. Selected <code>1</code> to start the operational code.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Password &amp; management IP prompt</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell4.png', 'Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell4.png', 'Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address')" aria-label="Zoom image: Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address"><img src="Images/dell4.png" alt="Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address"></div>
-          <p class="step-caption">Step 2 continues with the password entry, then Step 3 begins — prompted for the switch's management IP address on the default VLAN, with a DHCP option offered.</p>
+          <p class="step-caption">Step 2 continues with the password entry, then Step 3 begins, prompted for the switch's management IP address on the default VLAN, with a DHCP option offered.</p>
         </article>
 
         <article class="step">
@@ -666,13 +666,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Setup Wizard runs again</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell6.png', 'Setup Wizard running again, declining SNMP and re-entering the username MT')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell6.png', 'Setup Wizard running again, declining SNMP and re-entering the username MT')" aria-label="Zoom image: Setup Wizard running again, declining SNMP and re-entering the username MT"><img src="Images/dell6.png" alt="Setup Wizard running again, declining SNMP and re-entering the username MT"></div>
-          <p class="step-caption">Setup Wizard runs again — <code>Y</code> to proceed, SNMP declined, and Step 2 begins with the username <code>MT</code>.</p>
+          <p class="step-caption">Setup Wizard runs again, <code>Y</code> to proceed, SNMP declined, and Step 2 begins with the username <code>MT</code>.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Volume &amp; file-system configuration</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/dell7.png', 'Full volume and file system configuration details followed by the Boot Menu banner')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell7.png', 'Full volume and file system configuration details followed by the Boot Menu banner')" aria-label="Zoom image: Full volume and file system configuration details followed by the Boot Menu banner"><img src="Images/dell7.png" alt="Full volume and file system configuration details followed by the Boot Menu banner"></div>
-          <p class="step-caption">Full volume/file-system configuration details are displayed — volume label, sector counts, FAT entry size, directory structure — followed by the Boot Menu banner.</p>
+          <p class="step-caption">Full volume/file-system configuration details are displayed (volume label, sector counts, FAT entry size, directory structure) followed by the Boot Menu banner.</p>
         </article>
 
         <article class="step">
@@ -747,7 +747,7 @@
         <h2>Lab Connectivity Troubleshooting</h2>
         <span class="step-count">24 steps</span>
       </div>
-      <p class="section-desc">After the initial switch builds, end-to-end connectivity testing surfaced several issues spanning routing, DHCP relay, and — ultimately — the lab's pfSense VM router itself. Documented here in the order they were found and resolved.</p>
+      <p class="section-desc">After the initial switch builds, end-to-end connectivity testing surfaced several issues spanning routing, DHCP relay, and ultimately, the lab's pfSense VM router itself. Documented here in the order they were found and resolved.</p>
 
       <div class="section-head" style="margin-top:36px">
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">Default Route Pointing to Wrong Gateway</h3>
