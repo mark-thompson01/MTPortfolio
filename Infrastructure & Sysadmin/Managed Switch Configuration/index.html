@@ -789,7 +789,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">VLAN assignment check</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td2.png', 'show vlan brief confirming Fa0/2 correctly assigned to VLAN 20 Infrastructure')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td2.png', 'show vlan brief confirming Fa0/2 correctly assigned to VLAN 20 Infrastructure')" aria-label="Zoom image: show vlan brief confirming Fa0/2 correctly assigned to VLAN 20 Infrastructure"><img src="Images/td2.png" alt="show vlan brief confirming Fa0/2 correctly assigned to VLAN 20 Infrastructure"></div>
-          <p class="step-caption"><code>show vlan brief</code> confirmed Fa0/2 correctly assigned to VLAN 20 (Infrastructure), verifying the Hyper-V host's uplink was healthy.</p>
+          <p class="step-caption"><code>show vlan brief</code> confirmed Fa0/2 correctly assigned to VLAN 20 (Infrastructure), matching how the port was configured. At the time this looked healthy, but this VLAN 20 assignment later turned out to be why pfSense was unreachable (see "pfSense Gateway Unreachable from the Switches" below).</p>
         </article>
       </div>
 
@@ -880,6 +880,7 @@
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">pfSense Routing and NAT Failure</h3>
         <span class="step-count">6 steps</span>
       </div>
+      <p class="section-desc" style="margin-bottom:20px">With the switches ruled out, two separate problems turned up inside pfSense: it had no default route, so pfSense itself couldn't reach the internet, and it had no outbound NAT, so the lab VLANs behind it couldn't either.</p>
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Accessing the pfSense shell</h3></div>
@@ -898,19 +899,19 @@
           <strong>Note:</strong> Looking back at this capture, the routes to VLANs 10, 20, and 40 point to <code>192.168.50.3</code>, but Switch002's Vlan1 SVI had been re-added at <code>192.168.50.5</code> (see "pfSense Gateway Unreachable from the Switches," step 2). With no device at .3, pfSense had no valid return path to those VLANs. I didn't catch this at the time, and it was never corrected on pfSense because the FortiGate 60E replaced it.</p>
         </article>
         <article class="step">
-          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Checking existing NAT state</h3></div>
+          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">pfSense back online, but no outbound NAT</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td21.png', 'Successful ping to 8.8.8.8 followed by pfctl -e and pfctl -s nat showing default anchors and an existing rdr rule')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td21.png', 'Successful ping to 8.8.8.8 followed by pfctl -e and pfctl -s nat showing default anchors and an existing rdr rule')" aria-label="Zoom image: Successful ping to 8.8.8.8 followed by pfctl -e and pfctl -s nat showing default anchors and an existing rdr rule"><img src="Images/td21.png" alt="Successful ping to 8.8.8.8 followed by pfctl -e and pfctl -s nat showing default anchors and an existing rdr rule"></div>
-          <p class="step-caption">Re-enabled the firewall (<code>pfctl -e</code>, already enabled) and checked existing NAT state with <code>pfctl -s nat</code>. Only default anchors and an existing redirect rule were present, no outbound NAT covering the internal subnets.</p>
+          <p class="step-caption">Between the previous capture and this one, pfSense's default route toward the SOHO router was restored. That step wasn't captured, but its result is: pfSense now pings <code>8.8.8.8</code> with 0% loss, before any NAT changes. <code>pfctl -e</code> showed the firewall was already back on, and <code>pfctl -s nat</code> showed only default anchors and an existing redirect rule, with no outbound NAT for the internal subnets. pfSense itself was online, but traffic from the lab VLANs had nothing translating their private addresses to pfSense's WAN address.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Writing a temporary NAT rule</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td22.png', 'Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td22.png', 'Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat')" aria-label="Zoom image: Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat"><img src="Images/td22.png" alt="Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat"></div>
-          <p class="step-caption">Manually wrote a temporary outbound NAT rule to <code>/tmp/nat.conf</code> covering all four internal subnets (10.0/24, 20.0/24, 40.0/24, 50.0/24) outbound on hm0.</p>
+          <p class="step-caption">Manually wrote a temporary outbound NAT rule to <code>/tmp/nat.conf</code> covering all four internal subnets (10.0/24, 20.0/24, 40.0/24, 50.0/24) outbound on hm0, so traffic from the lab VLANs would be translated to pfSense's WAN address on the way out.</p>
         </article>
         <article class="step">
-          <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Loading the rule: connectivity restored</h3></div>
+          <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Loading the NAT rule</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8')" aria-label="Zoom image: pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8"><img src="Images/td23.png" alt="pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8"></div>
-          <p class="step-caption">Loaded the rule with <code>pfctl -f /tmp/nat.conf</code>, re-enabled the firewall with <code>pfctl -e</code>, and confirmed internet connectivity from pfSense itself (100%, ~14–23ms RTT). This exposed a deeper problem: pfSense's LAN interface was sharing a USB adapter with other VM traffic on the Hyper-V host, causing persistent instability, the root cause that ultimately led to replacing pfSense with a dedicated FortiGate 60E.</p>
+          <p class="step-caption">Loaded the rule with <code>pfctl -f /tmp/nat.conf</code>, re-enabled the firewall with <code>pfctl -e</code>, and pinged <code>8.8.8.8</code> from pfSense (100%, ~14–23ms RTT). That ping confirms pfSense's own routing, which already worked in step 4, but it doesn't prove the NAT rule: traffic pfSense sends itself leaves from its WAN address and needs no translation. The real test is a client on VLAN 10, 20, or 40 reaching the internet, which wasn't captured and would also have run into the return-route problem noted in step 3. On top of these fixes, pfSense's LAN shared a USB-to-Ethernet adapter with the other VM traffic on the Hyper-V host, causing persistent instability. That was the root cause that ultimately led to replacing pfSense with a dedicated FortiGate 60E.</p>
         </article>
       </div>
     </section>
@@ -1146,7 +1147,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Verifying connectivity &amp; the case for the FortiGate</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Verify9.png', 'Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Verify9.png', 'Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8')" aria-label="Zoom image: Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8"><img src="Images/Verify9.png" alt="Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8"></div>
-          <p class="step-caption">Pings succeed to <code>192.168.50.2</code> (Switch001), <code>192.168.50.4</code> (Switch003), and <code>192.168.100.1</code> (FortiGate). The <code>8.8.8.8</code> test shows a 40% success rate (2 of 5) here, a symptom of exactly why pfSense got replaced. As a VM, pfSense's router-on-a-stick interface shared a single physical Ethernet adapter with all the other VM traffic on that host, and contention for that adapter under load produced intermittent loss like this. Moving routing duties to the FortiGate 60E, a dedicated hardware appliance with its own interfaces, eliminated that shared-adapter bottleneck entirely.</p>
+          <p class="step-caption">Pings succeed to <code>192.168.50.2</code> (Switch001), <code>192.168.50.4</code> (Switch003), and <code>192.168.100.1</code> (FortiGate). The <code>8.8.8.8</code> test shows a 40% success rate (2 of 5) here, a symptom of exactly why pfSense got replaced. As a VM, pfSense's router-on-a-stick interface shared a single USB-to-Ethernet adapter with all the other VM traffic on that host, and contention for that adapter under load produced intermittent loss like this. Moving routing duties to the FortiGate 60E, a dedicated hardware appliance with its own interfaces, eliminated that shared-adapter bottleneck entirely.</p>
         </article>
       </div>
 
