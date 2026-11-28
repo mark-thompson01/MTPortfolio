@@ -767,12 +767,12 @@
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Interim route re-added</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/SwitchInternetConnectivityFix.png', 'Show ip route with no gateway of last resort set, then re-entering enable mode and adding a default route via 192.168.1.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/SwitchInternetConnectivityFix.png', 'Show ip route with no gateway of last resort set, then re-entering enable mode and adding a default route via 192.168.1.1')" aria-label="Zoom image: Show ip route with no gateway of last resort set, then re-entering enable mode and adding a default route via 192.168.1.1"><img src="Images/SwitchInternetConnectivityFix.png" alt="Show ip route with no gateway of last resort set, then re-entering enable mode and adding a default route via 192.168.1.1"></div>
-          <p class="step-caption">Pings to 8.8.8.8 and 192.168.1.1 succeeded over the temporary route. The permanent fix is covered in "Switch001 Management IP & pfSense Gateway Unreachable" and "pfSense Routing and NAT Failure."</p>
+          <p class="step-caption">After saving the pfSense route, show ip route showed no gateway of last resort. With the VLAN 1 SVI removed, Switch002 had no path into 192.168.50.0/24. IOS doesn't install a static route whose next hop it can't reach, so the route to 192.168.50.1 sat in the config without taking effect. I re-added the default route via 192.168.1.1 (Fa0/24) as a temporary workaround to keep internet access while I fixed the pfSense side. That fix is covered below.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Interim connectivity confirmed</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/SwitchInternetConnectivityFix2.png', 'Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/SwitchInternetConnectivityFix2.png', 'Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1')" aria-label="Zoom image: Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1"><img src="Images/SwitchInternetConnectivityFix2.png" alt="Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1"></div>
-          <p class="step-caption">Pings from Switch002 to <code>8.8.8.8</code> (100%, 12–16ms RTT) and <code>192.168.1.1</code> (100%, 1–4ms RTT) confirmed the route correction restored internet connectivity.</p>
+          <p class="step-caption">Pings to 8.8.8.8 and 192.168.1.1 succeeded over the temporary route. The permanent fix is covered in "Switch001 Management IP & pfSense Gateway Unreachable" and "pfSense Routing and NAT Failure."</p>
         </article>
       </div>
 
