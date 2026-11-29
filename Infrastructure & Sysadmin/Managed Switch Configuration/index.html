@@ -214,10 +214,8 @@
     <header>
       <h1>Managed Switch Configuration</h1>
       <p class="lead">Initial setup and lab VLAN/trunk configuration for the Cisco Catalyst and Dell PowerConnect managed switches, walked through step by step configuration with terminal output.
-        To kick things off, I performed a factory reset on all the switches and started with some base configurations, making changes to each switch configuration as building the lab went on.</p><br>
-      <p>In these examples, the management VLAN starts out with VLAN 1 but is later changed to demonstrate security hardening best practices.
-        This documents the initial setup, trial and error, troubleshooting, and configuration changes that took place from start to finish.
-      </p>
+      To kick things off, I performed a factory reset on all the switches and started with some base configurations, making changes to each switch configuration as building the lab went on. 
+    In these examples, the management VLAN starts out with VLAN 1 but is later changed to demonstrate security hardening best practices.</p>
     </header>
 
     <div class="device-card">
@@ -636,7 +634,7 @@
       <p class="model">Dell PowerConnect 6248P</p>
       <dl class="device-grid">
         <dt>Boot/OS Version</dt><dd>Boot Menu 3.3.18.1</dd>
-        <dt>Management IP</dt><dd>Configured via Setup Wizard (VLAN 1)</dd>
+        <dt>Management IP</dt><dd>192.168.50.4 /24 (VLAN 1)</dd>
         <dt>Role</dt><dd>Access layer switch - trunked uplink to Switch002 (3550)</dd>
       </dl>
     </div>
@@ -646,67 +644,58 @@
         <h2>Initial Boot &amp; Setup Wizard</h2>
         <span class="step-count">10 steps</span>
       </div>
-      <p class="section-desc">Dell's PowerConnect boot process differs from Cisco's. A Boot Menu handles factory resets and code loading, while an on-box Setup Wizard walks through the initial privilege account and management IP.</p>
+      <p class="section-desc">Dell's PowerConnect boot process differs from Cisco's. A Boot Menu handles factory resets and code loading, while an on-box Setup Wizard walks through the initial privilege account, management IP, and default gateway.</p>
 
       <div class="steps">
         <article class="step">
-          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Restoring factory defaults from the Boot Menu</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell1.png', 'Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell1.png', 'Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults')" aria-label="Zoom image: Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults"><img src="Images/dell1.png" alt="Dell Boot Menu options list, selecting option 10 to restore configuration to factory defaults"></div>
-          <p class="step-caption">The full Boot Menu option list appears. Selected <code>10 - Restore configuration to factory defaults</code>, confirmed <code>y</code>, then selected <code>1</code> to start the operational code.</p>
+          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Power-up and file-system check</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell7.png', 'Flash file-system volume details followed by the Boot Menu 3.3.18.1 banner')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell7.png', 'Flash file-system volume details followed by the Boot Menu 3.3.18.1 banner')" aria-label="Zoom image: Flash file-system volume details followed by the Boot Menu 3.3.18.1 banner"><img src="Images/dell7.png" alt="Flash file-system volume details followed by the Boot Menu 3.3.18.1 banner"></div>
+          <p class="step-caption">On power-up, the 6248P prints details of its flash file system (a FAT16 volume and its free space), then the Boot Menu 3.3.18.1 banner.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Setup Wizard begins</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell2.png', 'Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell2.png', 'Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry')" aria-label="Zoom image: Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry"><img src="Images/dell2.png" alt="Setup Wizard prompt, declining SNMP setup and beginning the privilege account username entry"></div>
-          <p class="step-caption">On boot, the Setup Wizard offers to run, answered <code>Y</code>. Declined SNMP management setup in Step 1, then began Step 2 by entering the privilege-15 username <code>MT</code>.</p>
+          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Entering the Boot Menu</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell8.png', 'Boot prompt with option 2 selected to start the Boot Menu')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell8.png', 'Boot prompt with option 2 selected to start the Boot Menu')" aria-label="Zoom image: Boot prompt with option 2 selected to start the Boot Menu"><img src="Images/dell8.png" alt="Boot prompt with option 2 selected to start the Boot Menu"></div>
+          <p class="step-caption">At the 10-second boot prompt, selected <code>2</code> to start the Boot Menu instead of letting the operational code load.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Volume info &amp; default boot prompt</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell3.png', 'Tail of file system volume configuration details followed by the default Boot Menu prompt')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell3.png', 'Tail of file system volume configuration details followed by the default Boot Menu prompt')" aria-label="Zoom image: Tail of file system volume configuration details followed by the default Boot Menu prompt"><img src="Images/dell3.png" alt="Tail of file system volume configuration details followed by the default Boot Menu prompt"></div>
-          <p class="step-caption">Tail end of a file-system/volume configuration display, followed by the default Boot Menu prompt. Selected <code>1</code> to start the operational code.</p>
+          <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Selecting factory reset</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell9.png', 'Boot Menu option list with option 10 entered to restore factory defaults')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell9.png', 'Boot Menu option list with option 10 entered to restore factory defaults')" aria-label="Zoom image: Boot Menu option list with option 10 entered to restore factory defaults"><img src="Images/dell9.png" alt="Boot Menu option list with option 10 entered to restore factory defaults"></div>
+          <p class="step-caption">The Boot Menu lists 13 options. Entered <code>10</code>, <em>Restore configuration to factory defaults (delete config files)</em>.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Password &amp; management IP prompt</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell4.png', 'Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell4.png', 'Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address')" aria-label="Zoom image: Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address"><img src="Images/dell4.png" alt="Setup Wizard Step 2 password entry, then Step 3 prompting for the management IP address"></div>
-          <p class="step-caption">Step 2 continues with the password entry, then Step 3 begins, prompted for the switch's management IP address on the default VLAN, with a DHCP option offered.</p>
+          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Confirming the reset</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell10.png', 'Confirming the factory reset with y at the delete configuration prompt')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell10.png', 'Confirming the factory reset with y at the delete configuration prompt')" aria-label="Zoom image: Confirming the factory reset with y at the delete configuration prompt"><img src="Images/dell10.png" alt="Confirming the factory reset with y at the delete configuration prompt"></div>
+          <p class="step-caption">Answered <code>y</code> at <code>Are you SURE you want to delete the configuration?</code></p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Back at the Boot Menu</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell5.png', 'Boot Menu options list again, restoring factory defaults a second time')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell5.png', 'Boot Menu options list again, restoring factory defaults a second time')" aria-label="Zoom image: Boot Menu options list again, restoring factory defaults a second time"><img src="Images/dell5.png" alt="Boot Menu options list again, restoring factory defaults a second time"></div>
-          <p class="step-caption">The Boot Menu's full option list appears again. Selected <code>10</code> to restore factory defaults, confirmed <code>y</code>, then <code>1</code> to reboot into the operational code.</p>
+          <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Starting the operational code</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell1.png', 'Selecting option 1 after the reset and the operational code uncompressing')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell1.png', 'Selecting option 1 after the reset and the operational code uncompressing')" aria-label="Zoom image: Selecting option 1 after the reset and the operational code uncompressing"><img src="Images/dell1.png" alt="Selecting option 1 after the reset and the operational code uncompressing"></div>
+          <p class="step-caption">With the configuration deleted, selected <code>1</code> to start the operational code, which begins uncompressing.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Setup Wizard runs again</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell6.png', 'Setup Wizard running again, declining SNMP and re-entering the username MT')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell6.png', 'Setup Wizard running again, declining SNMP and re-entering the username MT')" aria-label="Zoom image: Setup Wizard running again, declining SNMP and re-entering the username MT"><img src="Images/dell6.png" alt="Setup Wizard running again, declining SNMP and re-entering the username MT"></div>
-          <p class="step-caption">Setup Wizard runs again, <code>Y</code> to proceed, SNMP declined, and Step 2 begins with the username <code>MT</code>.</p>
+          <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Setup Wizard: SNMP and user account</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell2.png', 'Setup Wizard starting, SNMP declined, and username MT entered')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell2.png', 'Setup Wizard starting, SNMP declined, and username MT entered')" aria-label="Zoom image: Setup Wizard starting, SNMP declined, and username MT entered"><img src="Images/dell2.png" alt="Setup Wizard starting, SNMP declined, and username MT entered"></div>
+          <p class="step-caption">With no configuration present, the switch offers the Setup Wizard. Answered <code>Y</code>, declined SNMP setup in Step 1, and started Step 2 by entering <code>MT</code> as the privilege level 15 user name.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Volume &amp; file-system configuration</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell7.png', 'Full volume and file system configuration details followed by the Boot Menu banner')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell7.png', 'Full volume and file system configuration details followed by the Boot Menu banner')" aria-label="Zoom image: Full volume and file system configuration details followed by the Boot Menu banner"><img src="Images/dell7.png" alt="Full volume and file system configuration details followed by the Boot Menu banner"></div>
-          <p class="step-caption">Full volume/file-system configuration details are displayed (volume label, sector counts, FAT entry size, directory structure) followed by the Boot Menu banner.</p>
+          <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Booting the operational code</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell3.png', 'Boot prompt with option 1 selected and the operational code uncompressing')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell3.png', 'Boot prompt with option 1 selected and the operational code uncompressing')" aria-label="Zoom image: Boot prompt with option 1 selected and the operational code uncompressing"><img src="Images/dell3.png" alt="Boot prompt with option 1 selected and the operational code uncompressing"></div>
+          <p class="step-caption">The switch boots again, and this time <code>1</code> is selected at the boot prompt to start the operational code directly.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Entering the Boot Menu manually</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell8.png', 'Volume information continues, then selecting option 2 to enter the Boot Menu manually')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell8.png', 'Volume information continues, then selecting option 2 to enter the Boot Menu manually')" aria-label="Zoom image: Volume information continues, then selecting option 2 to enter the Boot Menu manually"><img src="Images/dell8.png" alt="Volume information continues, then selecting option 2 to enter the Boot Menu manually"></div>
-          <p class="step-caption">Volume information continues (bytes per sector, FAT table copies, free space), then at the default prompt selected <code>2</code> to enter the Boot Menu manually rather than let the operational code auto-start.</p>
+          <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Password and management IP prompt</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell4.png', 'Setup Wizard password entry, then Step 3 prompting for the management IP address')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell4.png', 'Setup Wizard password entry, then Step 3 prompting for the management IP address')" aria-label="Zoom image: Setup Wizard password entry, then Step 3 prompting for the management IP address"><img src="Images/dell4.png" alt="Setup Wizard password entry, then Step 3 prompting for the management IP address"></div>
+          <p class="step-caption">Back in the Setup Wizard, set the password for <code>MT</code>. Step 3 then asks for the management IP address on the default VLAN (VLAN 1), with the option to use DHCP instead.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Selecting factory reset again</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell9.png', 'Full Boot Menu option list, beginning to enter option 10 to restore factory defaults')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell9.png', 'Full Boot Menu option list, beginning to enter option 10 to restore factory defaults')" aria-label="Zoom image: Full Boot Menu option list, beginning to enter option 10 to restore factory defaults"><img src="Images/dell9.png" alt="Full Boot Menu option list, beginning to enter option 10 to restore factory defaults"></div>
-          <p class="step-caption">Inside the Boot Menu, the full 13-option list is shown; began entering <code>10</code> to restore factory defaults.</p>
+          <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Management IP, default gateway, and saving</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell5.png', 'Setup Wizard with management IP 192.168.50.4, mask 255.255.255.0, default gateway 192.168.50.1, and the save prompt')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell5.png', 'Setup Wizard with management IP 192.168.50.4, mask 255.255.255.0, default gateway 192.168.50.1, and the save prompt')" aria-label="Zoom image: Setup Wizard with management IP 192.168.50.4, mask 255.255.255.0, default gateway 192.168.50.1, and the save prompt"><img src="Images/dell5.png" alt="Setup Wizard with management IP 192.168.50.4, mask 255.255.255.0, default gateway 192.168.50.1, and the save prompt"></div>
+          <p class="step-caption">Entered <code>192.168.50.4</code> with mask <code>255.255.255.0</code> as the management IP, and <code>192.168.50.1</code> (pfSense at the time) as the default gateway. The wizard summarizes the settings and asks whether to save them to the startup configuration. That gateway went stale once pfSense was retired, and is corrected in Final Verification.</p>
         </article>
-
         <article class="step">
-          <div class="step-header"><span class="step-num">10</span><h3 class="step-title">Confirming the factory reset</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/dell10.png', 'Confirming the factory reset with a y at the delete configuration prompt')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell10.png', 'Confirming the factory reset with a y at the delete configuration prompt')" aria-label="Zoom image: Confirming the factory reset with a y at the delete configuration prompt"><img src="Images/dell10.png" alt="Confirming the factory reset with a y at the delete configuration prompt"></div>
-          <p class="step-caption">Confirmed selection <code>10</code>, with <code>y</code> ready at the <code>Are you SURE you want to delete the configuration?</code> prompt.</p>
+          <div class="step-header"><span class="step-num">10</span><h3 class="step-title">Startup messages after saving</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/dell6.png', 'Warning-level startup log messages about L2 and L3 hardware reconciliation')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/dell6.png', 'Warning-level startup log messages about L2 and L3 hardware reconciliation')" aria-label="Zoom image: Warning-level startup log messages about L2 and L3 hardware reconciliation"><img src="Images/dell6.png" alt="Warning-level startup log messages about L2 and L3 hardware reconciliation"></div>
+          <p class="step-caption">After saving, the switch printed a burst of warning-level startup messages about L2 and L3 hardware reconciliation for features such as port mirroring, QoS VoIP, and IPv6. The switch carried on normally, as the configuration sections below show.</p>
         </article>
       </div>
     </section>
