@@ -113,6 +113,20 @@
     .step-shot:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
     .step-caption{padding:16px 22px 20px;color:var(--muted);font-size:.92rem;margin:0}
 
+    /* Addressing comparison table */
+    .addr-table-wrap{
+      overflow-x:auto;margin:0 0 20px;
+      background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+      border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);
+    }
+    .addr-table{width:100%;border-collapse:collapse;font-size:.9rem}
+    .addr-table th,.addr-table td{padding:11px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--card-border)}
+    .addr-table thead th{color:var(--text);font-weight:600;background:rgba(77,163,255,.06)}
+    .addr-table tbody th{color:var(--text);font-weight:600}
+    .addr-table td{color:var(--muted)}
+    .addr-table td.now{color:var(--text)}
+    .addr-table tr:last-child th,.addr-table tr:last-child td{border-bottom:none}
+
     /* Footer */
     footer{
       margin-top:48px;
@@ -937,7 +951,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Auditing VLAN 1 before the move</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch001vlan999-2.png', 'show vlan id 1 listing every default port before the blackhole migration')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch001vlan999-2.png', 'show vlan id 1 listing every default port before the blackhole migration')" aria-label="Zoom image: show vlan id 1 listing every default port before the blackhole migration"><img src="Images/Switch001vlan999-2.png" alt="show vlan id 1 listing every default port before the blackhole migration"></div>
-          <p class="step-caption"><code>show vlan id 1</code> confirmed the full list of ports still sitting on default VLAN 1 before the migration: everything except Fa0/2, Fa0/3, Fa0/4, and Fa0/5.</p>
+          <p class="step-caption"><code>show vlan id 1</code> confirmed the full list of ports still sitting on default VLAN 1 before the migration: everything except Fa0/2, Fa0/3, Fa0/4, Fa0/5, and Fa0/23.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Moving Fa0/1 to VLAN 999</h3></div>
@@ -979,7 +993,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Auditing VLAN 1 before the move</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch002vlan999-9.png', 'show vlan id 1 on Switch002 listing all default ports before migration')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch002vlan999-9.png', 'show vlan id 1 on Switch002 listing all default ports before migration')" aria-label="Zoom image: show vlan id 1 on Switch002 listing all default ports before migration"><img src="Images/Switch002vlan999-9.png" alt="show vlan id 1 on Switch002 listing all default ports before migration"></div>
-          <p class="step-caption"><code>show vlan id 1</code> confirmed the ports still on default VLAN 1: everything except Fa0/2 and Fa0/24.</p>
+          <p class="step-caption"><code>show vlan id 1</code> confirmed the ports still on default VLAN 1: everything except Fa0/1, Fa0/2, Fa0/20, Fa0/23, and Fa0/24.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Creating VLAN 999</h3></div>
@@ -1080,7 +1094,23 @@
         <h2>Final Verification</h2>
         <span class="step-count">19 steps</span>
       </div>
-      <p class="section-desc">With VLAN 50 (Management) migrated in, VLAN 999 (Blackhole) applied, and the lab's original pfSense VM router replaced by a dedicated FortiGate 60E, a full verification pass was run end to end. Two issues turned up on Switch002 and one on Switch003, all caught and corrected here.</p>
+      <p class="section-desc" style="margin-bottom:16px">Between the troubleshooting above and this pass, the lab's routing was rebuilt around a dedicated FortiGate 60E (see the FortiGate 60E Firewall Setup &amp; Config page), management moved from VLAN 1 to VLAN 50, and unused ports went into VLAN 999. These are the addressing changes the steps below rely on:</p>
+      <div class="addr-table-wrap">
+        <table class="addr-table">
+          <thead><tr><th scope="col"></th><th scope="col">pfSense era (above)</th><th scope="col">FortiGate era (this pass)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Lab gateway</th><td>pfSense VM, <code>192.168.50.1</code></td><td class="now">FortiGate 60E, <code>192.168.100.1</code></td></tr>
+            <tr><th scope="row">Internet-facing WAN</th><td>pfSense WAN hm0, <code>192.168.1.153</code></td><td class="now">FortiGate WAN, address from the SOHO router by DHCP</td></tr>
+            <tr><th scope="row">Switch002 Fa0/24</th><td>Routed port <code>192.168.1.2</code>, to the SOHO router</td><td class="now">Routed port <code>192.168.100.2</code>, on a /30 transit link to the FortiGate</td></tr>
+            <tr><th scope="row">Switch002 default route</th><td><code>192.168.50.1</code> (<code>192.168.1.1</code> as a temporary workaround)</td><td class="now"><code>192.168.100.1</code></td></tr>
+            <tr><th scope="row">Management VLAN</th><td>VLAN 1</td><td class="now">VLAN 50</td></tr>
+            <tr><th scope="row">Switch002 management IP</th><td><code>192.168.50.3</code>, later <code>.5</code></td><td class="now"><code>192.168.50.6</code>, the Layer 3 gateway for the management network</td></tr>
+            <tr><th scope="row">Switch001 / Switch003 management</th><td><code>192.168.50.2</code> / <code>192.168.50.4</code> on VLAN 1</td><td class="now">Same addresses, on VLAN 50</td></tr>
+            <tr><th scope="row">Hyper-V host uplink (Switch001 Fa0/2)</th><td>Access port, VLAN 20</td><td class="now">Trunk, with VLANs tagged in Hyper-V</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-desc">With those changes in place, a full verification pass was run end to end. It caught three leftovers from before the cutover: Switch002's management port still on VLAN 1, a stale default route to <code>192.168.50.1</code> on Switch002, and Switch003's default gateway still pointing at <code>192.168.50.1</code>. All three are corrected below.</p>
 
       <div class="section-head" style="margin-top:36px">
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">Switch001: Verification</h3>
@@ -1142,7 +1172,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Verifying the routing table</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Verify8.png', 'show ip route output showing two default routes present, via both 192.168.50.1 and 192.168.100.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Verify8.png', 'show ip route output showing two default routes present, via both 192.168.50.1 and 192.168.100.1')" aria-label="Zoom image: show ip route output showing two default routes present, via both 192.168.50.1 and 192.168.100.1"><img src="Images/Verify8.png" alt="show ip route output showing two default routes present, via both 192.168.50.1 and 192.168.100.1"></div>
-          <p class="step-caption"><code>show ip route</code> at this point still shows <em>two</em> default routes: one via <code>192.168.50.1</code> (pfSense) and one via <code>192.168.100.1</code> (FortiGate). This capture was taken mid-cutover, before the pfSense route was removed in the fix above. PfSense had been running as a VM handling this role until it was replaced.</p>
+          <p class="step-caption"><code>show ip route</code> at this point still shows <em>two</em> default routes: one via <code>192.168.50.1</code> (pfSense) and one via <code>192.168.100.1</code> (FortiGate). This capture was taken mid-cutover, before the pfSense route was removed in the fix above. pfSense had been running as a VM handling this role until it was replaced.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Verifying connectivity &amp; the case for the FortiGate</h3></div>
