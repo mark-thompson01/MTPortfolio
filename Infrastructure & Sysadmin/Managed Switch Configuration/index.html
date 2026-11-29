@@ -747,7 +747,7 @@
         <h2>Lab Connectivity Troubleshooting</h2>
         <span class="step-count">24 steps</span>
       </div>
-      <p class="section-desc">After the initial switch builds, end-to-end connectivity testing surfaced several issues spanning routing, DHCP relay, and ultimately, the lab's pfSense VM router itself. Documented here in the order they were found.</p>
+      <p class="section-desc">After the initial switch builds, end-to-end connectivity testing surfaced several issues spanning routing, DHCP relay, and ultimately, the lab's pfSense VM router itself. Documented here in the order they were found and resolved.</p>
 
       <div class="section-head" style="margin-top:36px">
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">Default Route Pointing to Wrong Gateway</h3>
@@ -755,9 +755,9 @@
       </div>
       <div class="steps">
         <article class="step">
-          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Issue found: gateway of last resort is 192.168.1.1</h3></div>
+          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Issue found: default route bypasses pfSense</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td8Forgot192.168.50.1.png', 'show ip route on Switch002 showing gateway of last resort incorrectly set to 192.168.1.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td8Forgot192.168.50.1.png', 'show ip route on Switch002 showing gateway of last resort incorrectly set to 192.168.1.1')" aria-label="Zoom image: show ip route on Switch002 showing gateway of last resort incorrectly set to 192.168.1.1"><img src="Images/td8Forgot192.168.50.1.png" alt="show ip route on Switch002 showing gateway of last resort incorrectly set to 192.168.1.1"></div>
-          <p class="step-caption">Switch002 could not reach the internet. <code>show ip route</code> revealed the default route pointing directly to <code>192.168.1.1</code> (the SOHO router) via FastEthernet0/24, instead of to pfSense at <code>192.168.50.1</code>.</p>
+          <p class="step-caption"><code>show ip route</code> showed Switch002's default route pointing straight to the SOHO router at <code>192.168.1.1</code> via Fa0/24, instead of to pfSense at <code>192.168.50.1</code>. The route had been left that way from earlier troubleshooting. It gave the switch itself internet access, but it bypassed pfSense, which was meant to be the lab's gateway and firewall.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Fix: correcting the default route</h3></div>
