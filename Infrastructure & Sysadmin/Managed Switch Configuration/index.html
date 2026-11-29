@@ -812,7 +812,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Refreshing DC01's DNS registration</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td7.png', 'Running ipconfig /registerdns on the Windows Server DC')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td7.png', 'Running ipconfig /registerdns on the Windows Server DC')" aria-label="Zoom image: Running ipconfig /registerdns on the Windows Server DC"><img src="Images/td7.png" alt="Running ipconfig /registerdns on the Windows Server DC"></div>
-          <p class="step-caption">With the relay in place, I ran <code>ipconfig /registerdns</code> on DC01 to re-register its own DNS records. This was housekeeping rather than part of the DHCP fix; client records register on their own once they pull a lease. After adding the relay, the Windows 11 client on VLAN 40 pulled a 192.168.40.x lease from DC01 on <code>ipconfig /renew</code>.</p>
+          <p class="step-caption">With the relay in place, I ran <code>ipconfig /registerdns</code> on DC01 to re-register its own DNS records. This was housekeeping rather than part of the DHCP fix; client DNS registration is a separate process from getting a lease. I didn't capture a client receiving its lease at this point, but the same relay is what hands out 192.168.40.x addresses to the lab's VLAN 40 clients, as documented on the DHCP Server Role Setup page.</p>
         </article>
       </div>
 
