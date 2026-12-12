@@ -213,9 +213,9 @@
 
     <header>
       <h1>Managed Switch Configuration</h1>
-      <p class="lead">Initial setup and lab VLAN/trunk configuration for the Cisco Catalyst and Dell PowerConnect managed switches, walked through step by step configuration with terminal output.
-      To kick things off, I performed a factory reset on all the switches and started with some base configurations, making changes to each switch configuration as building the lab went on. 
-    In these examples, the management VLAN starts out with VLAN 1 but is later changed to demonstrate security hardening best practices.</p>
+      <p class="lead">Initial setup and lab VLAN/trunk configuration for the Cisco Catalyst and Dell PowerConnect managed switches, walked through step by step with terminal output.
+      To kick things off, I performed a factory reset on all the switches and started with some base configurations, making changes to each switch as the lab build went on. 
+    In these examples, the management VLAN starts out with VLAN 1 but is later changed to demonstrate security hardening best practices. The lab's gateway also changed partway through. It started as a pfSense VM on the Hyper-V host and was later replaced by a dedicated FortiGate 60E, so the earlier sections reference pfSense and Final Verification reflects the FortiGate setup.</p>
     </header>
 
     <div class="device-card">
@@ -274,7 +274,7 @@
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Selecting VLAN1 as the management interface</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch001-6.png', 'Selecting VLAN1 as the management interface after declining the default')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch001-6.png', 'Selecting VLAN1 as the management interface after declining the default')" aria-label="Zoom image: Selecting VLAN1 as the management interface after declining the default"><img src="Images/switch001-6.png" alt="Selecting VLAN1 as the management interface after declining the default"></div>
           <p class="step-caption">Declined defaulting to all interfaces, then explicitly named <code>vlan1</code> as the management interface.<br>
-          <strong>Note:</strong> This example assigns the management VLAN to VLAN1 in starting out the pre-configuration. It's a best security practice to disable VLAN1 entirely and create a new managed VLAN from scratch.</p>
+          <strong>Note:</strong> This example assigns the management VLAN to VLAN1 in starting out the pre-configuration. Best practice is to move management off VLAN 1 onto a dedicated management VLAN, since VLAN 1 can't be deleted on Cisco switches. This lab does that later with VLAN 50.</p>
         </article>
 
         <article class="step">
@@ -292,7 +292,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Naming the cluster: MTLabs</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch001-9.png', 'Entering cluster name MTLabs')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch001-9.png', 'Entering cluster name MTLabs')" aria-label="Zoom image: Entering cluster name MTLabs"><img src="Images/switch001-9.png" alt="Entering cluster name MTLabs"></div>
-          <p class="step-caption">Named the cluster <code>MTLabs</code> to group the lab's managed switches under one command switch.</p>
+          <p class="step-caption">Named the cluster <code>MTLabs</code>.</p>
         </article>
 
         <article class="step">
@@ -345,7 +345,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Entering global configuration mode</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch001-16.png', 'Entering global configuration mode with conf t')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch001-16.png', 'Entering global configuration mode with conf t')" aria-label="Zoom image: Entering global configuration mode with conf t"><img src="Images/switch001-16.png" alt="Entering global configuration mode with conf t"></div>
-          <p class="step-caption">Dropped into global configuration mode with <code>conf t</code> configure terminal to begin building out VLANs and interfaces.</p>
+          <p class="step-caption">Dropped into global configuration mode with <code>conf t</code> (configure terminal) to begin building out VLANs and interfaces.</p>
         </article>
 
         <article class="step">
@@ -437,7 +437,7 @@
     <!-- ===================== SWITCH002 ===================== -->
     <div class="device-card">
       <h2>Switch002</h2>
-      <p class="model">Cisco Catalyst 3550 (C3550-I9Q3L2-M)</p>
+      <p class="model">Cisco Catalyst 3550</p>
       <dl class="device-grid">
         <dt>IOS Version</dt><dd>12.1(20)EA1a, RELEASE SOFTWARE (fc1)</dd>
         <dt>Management IP</dt><dd>192.168.50.3 /24 (VLAN 1)</dd>
@@ -473,8 +473,8 @@
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Interface summary (Fa0/3–0/19)</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/switch002-4.png', 'Interface summary continuing through FastEthernet0/3 to 0/19')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-4.png', 'Interface summary continuing through FastEthernet0/3 to 0/19')" aria-label="Zoom image: Interface summary continuing through FastEthernet0/3 to 0/19"><img src="Images/switch002-4.png" alt="Interface summary continuing through FastEthernet0/3 to 0/19"></div>
+          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Interface summary (Fa0/1–0/19)</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/switch002-4.png', 'Interface summary listing FastEthernet0/1 through 0/19')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-4.png', 'Interface summary listing FastEthernet0/1 through 0/19')" aria-label="Zoom image: Interface summary listing FastEthernet0/1 through 0/19"><img src="Images/switch002-4.png" alt="Interface summary listing FastEthernet0/1 through 0/19"></div>
           <p class="step-caption">Summary continues through the Fast Ethernet ports, all unassigned and down.</p>
         </article>
 
@@ -493,7 +493,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Naming the cluster &amp; generated script (part 1)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-7.png', 'Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-7.png', 'Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config')" aria-label="Zoom image: Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config"><img src="Images/switch002-7.png" alt="Entering cluster name MTLabs and generated configuration script showing hostname, enable secret, password, VLAN1 config"></div>
-          <p class="step-caption">Joined the existing <code>MTLabs</code> cluster. Cisco generates the resulting configuration script (hostname, enable secret, enable password, VTY password, and the VLAN1 IP address).</p>
+          <p class="step-caption">Entered the same cluster name, <code>MTLabs</code>. Cisco generates the resulting configuration script (hostname, enable secret, enable password, VTY password, and the VLAN1 IP address).</p>
         </article>
 
         <article class="step">
@@ -545,7 +545,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Enabling IP routing</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-14.png', 'Enabling ip routing on the Catalyst 3550')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-14.png', 'Enabling ip routing on the Catalyst 3550')" aria-label="Zoom image: Enabling ip routing on the Catalyst 3550"><img src="Images/switch002-14.png" alt="Enabling ip routing on the Catalyst 3550"></div>
-          <p class="step-caption">Enabled <code>ip routing</code>, the Catalyst 3550 is a Layer 3 switch, so it handles inter-VLAN routing for the lab rather than relying on an external router.</p>
+          <p class="step-caption">Enabled <code>ip routing</code>. The Catalyst 3550 is a Layer 3 switch, so it handles inter-VLAN routing for the lab rather than relying on an external router.</p>
         </article>
 
         <article class="step">
@@ -563,7 +563,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Adding a static default route</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch002-17.png', 'Adding a static default route pointing to 192.168.50.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch002-17.png', 'Adding a static default route pointing to 192.168.50.1')" aria-label="Zoom image: Adding a static default route pointing to 192.168.50.1"><img src="Images/switch002-17.png" alt="Adding a static default route pointing to 192.168.50.1"></div>
-          <p class="step-caption">Added a static default route (<code>0.0.0.0/0</code> via <code>192.168.50.1</code>) so lab traffic has a path out toward the SOHO router.</p>
+          <p class="step-caption">Added a static default route (<code>0.0.0.0/0</code> via <code>192.168.50.1</code>) so lab traffic has a path out through pfSense, the lab's gateway at the time.</p>
         </article>
 
         <article class="step">
@@ -741,7 +741,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Ethernet 1/g48: Trunk to Switch002, save</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/6248P6.png', 'Configuring interface Ethernet 1/g48 as a general-mode trunk to Switch002, then saving with copy running-config startup-config')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/6248P6.png', 'Configuring interface Ethernet 1/g48 as a general-mode trunk to Switch002, then saving with copy running-config startup-config')" aria-label="Zoom image: Configuring interface Ethernet 1/g48 as a general-mode trunk to Switch002, then saving with copy running-config startup-config"><img src="Images/6248P6.png" alt="Configuring interface Ethernet 1/g48 as a general-mode trunk to Switch002, then saving with copy running-config startup-config"></div>
-          <p class="step-caption">Configured <code>Ethernet 1/g48</code> as a general-mode trunk to Switch002 (3550), PVID 99 untagged, VLANs 10, 20, 40 tagged, then saved the configuration with <code>copy running-config startup-config</code>.</p>
+          <p class="step-caption">Configured <code>Ethernet 1/g48</code> as a general-mode trunk to Switch002 (3550), PVID 99 untagged, VLANs 10, 20, 40 tagged, then saved the configuration with <code>copy running-config startup-config</code>. Switch002's end of this link is Fa0/20, set up as an 802.1Q trunk with native VLAN 99. That configuration wasn't captured, but the trunk checks further down show it in place.</p>
         </article>
       </div>
     </section>
@@ -942,7 +942,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Auditing VLAN 1 before the move</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch001vlan999-2.png', 'show vlan id 1 listing every default port before the blackhole migration')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch001vlan999-2.png', 'show vlan id 1 listing every default port before the blackhole migration')" aria-label="Zoom image: show vlan id 1 listing every default port before the blackhole migration"><img src="Images/Switch001vlan999-2.png" alt="show vlan id 1 listing every default port before the blackhole migration"></div>
-          <p class="step-caption"><code>show vlan id 1</code> confirmed the full list of ports still sitting on default VLAN 1 before the migration: everything except Fa0/2, Fa0/3, Fa0/4, Fa0/5, and Fa0/23.</p>
+          <p class="step-caption"><code>show vlan id 1</code> confirmed the full list of ports still sitting on default VLAN 1 before the migration: everything except the active access ports Fa0/2, Fa0/3, Fa0/4, and Fa0/5. Fa0/23 also appears in the list, but as the trunk to Switch002 it was left out of the move.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Moving Fa0/1 to VLAN 999</h3></div>
@@ -984,7 +984,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Auditing VLAN 1 before the move</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch002vlan999-9.png', 'show vlan id 1 on Switch002 listing all default ports before migration')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch002vlan999-9.png', 'show vlan id 1 on Switch002 listing all default ports before migration')" aria-label="Zoom image: show vlan id 1 on Switch002 listing all default ports before migration"><img src="Images/Switch002vlan999-9.png" alt="show vlan id 1 on Switch002 listing all default ports before migration"></div>
-          <p class="step-caption"><code>show vlan id 1</code> confirmed the ports still on default VLAN 1: everything except Fa0/1, Fa0/2, Fa0/20, Fa0/23, and Fa0/24.</p>
+          <p class="step-caption"><code>show vlan id 1</code> confirmed the ports still on default VLAN 1: everything except Fa0/2 (VLAN 40 client) and Fa0/24 (routed uplink). Fa0/1 (management) and the Fa0/20 and Fa0/23 trunks also appear in the list but were left out of the move.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Creating VLAN 999</h3></div>
@@ -1012,17 +1012,17 @@
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">Switch003 (Dell PowerConnect 6248P): VLAN 50 Gap &amp; Trunk Remediation</h3>
         <span class="step-count">7 steps</span>
       </div>
-      <p class="section-desc" style="margin-bottom:20px">Before Switch003 could get its own blackhole pass, a VLAN 1 audit turned up a bigger gap: trunk port 1/g48 was still in Trunk mode with PVID 1 (not 99), VLAN 1 was still in its allowed list, and VLAN 50 (Management) hadn't been created on this switch at all, meaning its management IP had no path across the trunk. That had to be fixed first.</p>
+      <p class="section-desc" style="margin-bottom:20px">Before Switch003 could get its own blackhole pass, a VLAN 1 audit turned up a bigger gap: trunk port 1/g48 was still a member of VLAN 1, and VLAN 50 (Management) hadn't been created on this switch at all, meaning its management IP had no path across the trunk. That had to be fixed first.</p>
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">VLAN 1 audit reveals the gap</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-14.png', 'show vlan id 1 on Switch003 showing the default VLAN membership including trunk port 1/g48')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-14.png', 'show vlan id 1 on Switch003 showing the default VLAN membership including trunk port 1/g48')" aria-label="Zoom image: show vlan id 1 on Switch003 showing the default VLAN membership including trunk port 1/g48"><img src="Images/Switch003vlan999-14.png" alt="show vlan id 1 on Switch003 showing the default VLAN membership including trunk port 1/g48"></div>
-          <p class="step-caption"><code>show vlan id 1</code> confirmed 1/g48 (the trunk to Switch002) was still carrying VLAN 1, and VLAN 50 didn't exist on this switch yet.</p>
+          <p class="step-caption"><code>show vlan id 1</code> confirmed 1/g48 (the trunk to Switch002) was still a member of VLAN 1, inside the 1/g26–1/xg4 range. Only the client ports 1/g11 and 1/g25 were outside it.</p>
         </article>
         <article class="step">
-          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Fixing 1/g48: general mode, PVID 99</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-15.png', 'Converting interface ethernet 1/g48 to general mode, PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-15.png', 'Converting interface ethernet 1/g48 to general mode, PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving')" aria-label="Zoom image: Converting interface ethernet 1/g48 to general mode, PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving"><img src="Images/Switch003vlan999-15.png" alt="Converting interface ethernet 1/g48 to general mode, PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving"></div>
-          <p class="step-caption">Converted <code>1/g48</code> from Trunk mode to General mode, set PVID to 99, added VLANs 10, 20, 40, 99 as tagged, and removed VLAN 1 from the allowed list, then saved with <code>copy running-config startup-config</code>.</p>
+          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Fixing 1/g48: removing VLAN 1</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-15.png', 'Updating interface ethernet 1/g48 with PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-15.png', 'Updating interface ethernet 1/g48 with PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving')" aria-label="Zoom image: Updating interface ethernet 1/g48 with PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving"><img src="Images/Switch003vlan999-15.png" alt="Updating interface ethernet 1/g48 with PVID 99, adding VLANs 10,20,40,99 tagged, removing VLAN 1, and saving"></div>
+          <p class="step-caption">On <code>1/g48</code>, re-applied General mode and PVID 99, added VLANs 10, 20, 40, 99 as tagged, and removed VLAN 1 from the allowed list, then saved with <code>copy running-config startup-config</code>.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Creating VLAN 50 (Management)</h3></div>
@@ -1030,14 +1030,14 @@
           <p class="step-caption">Created VLAN 50 in the VLAN database and named it <code>Management</code>, bringing Switch003 in line with the dedicated management VLAN already running on Switch001 and Switch002.</p>
         </article>
         <article class="step">
-          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Checking the management interface</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-16VLAN50Create.png', 'show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-16VLAN50Create.png', 'show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50')" aria-label="Zoom image: show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50"><img src="Images/Switch003vlan999-16VLAN50Create.png" alt="show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50"></div>
-          <p class="step-caption"><code>show ip interface</code> confirmed the management IP <code>192.168.50.4</code> was now bound to Management VLAN ID 50.</p>
-        </article>
-        <article class="step">
-          <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Adding VLAN 50 to the trunk &amp; binding the management IP</h3></div>
+          <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Adding VLAN 50 to the trunk &amp; binding the management IP</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-17-VLAN50Create.png', 'Adding VLAN 50 tagged to interface ethernet 1/g48, assigning IP 192.168.50.4, setting default gateway, and binding the IP address to VLAN 50')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-17-VLAN50Create.png', 'Adding VLAN 50 tagged to interface ethernet 1/g48, assigning IP 192.168.50.4, setting default gateway, and binding the IP address to VLAN 50')" aria-label="Zoom image: Adding VLAN 50 tagged to interface ethernet 1/g48, assigning IP 192.168.50.4, setting default gateway, and binding the IP address to VLAN 50"><img src="Images/Switch003vlan999-17-VLAN50Create.png" alt="Adding VLAN 50 tagged to interface ethernet 1/g48, assigning IP 192.168.50.4, setting default gateway, and binding the IP address to VLAN 50"></div>
           <p class="step-caption">Added VLAN 50 tagged to <code>1/g48</code>, assigned the management IP <code>192.168.50.4/24</code>, set the default gateway to <code>192.168.50.1</code>, and bound the switch's IP address to VLAN 50, then saved.</p>
+        </article>
+        <article class="step">
+          <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Checking the management interface</h3></div>
+          <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-16VLAN50Create.png', 'show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-16VLAN50Create.png', 'show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50')" aria-label="Zoom image: show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50"><img src="Images/Switch003vlan999-16VLAN50Create.png" alt="show ip interface confirming the management IP 192.168.50.4 and Management VLAN ID 50"></div>
+          <p class="step-caption"><code>show ip interface</code> confirmed the management IP <code>192.168.50.4</code> was now bound to Management VLAN ID 50.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Verifying the trunk carries VLAN 50</h3></div>
@@ -1047,7 +1047,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Final VLAN 1 check</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-19.png', 'show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-19.png', 'show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes')" aria-label="Zoom image: show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes"><img src="Images/Switch003vlan999-19.png" alt="show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes"></div>
-          <p class="step-caption">With the trunk and management gap corrected, a final <code>show vlan id 1</code> confirmed the remaining default-VLAN port membership ahead of the blackhole pass, with 1/g11, 1/g25, and 1/g48 excluded as active ports.</p>
+          <p class="step-caption">With the trunk and management gap corrected, a final <code>show vlan id 1</code> confirmed the remaining default-VLAN port membership ahead of the blackhole pass, with 1/g11, 1/g25, and 1/g48 excluded as active ports. The Switch003 blackhole commands themselves weren't captured. The result shows up in Final Verification, where VLAN 999 covers its remaining unused gigabit ports.</p>
         </article>
       </div>
 
@@ -1070,7 +1070,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Verifying the fix</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-26Switch002Verify.png', 'show interfaces fa0/20 trunk confirming VLANs 1,10,20,40,50,99 now all allowed and active')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-26Switch002Verify.png', 'show interfaces fa0/20 trunk confirming VLANs 1,10,20,40,50,99 now all allowed and active')" aria-label="Zoom image: show interfaces fa0/20 trunk confirming VLANs 1,10,20,40,50,99 now all allowed and active"><img src="Images/Switch003vlan999-26Switch002Verify.png" alt="show interfaces fa0/20 trunk confirming VLANs 1,10,20,40,50,99 now all allowed and active"></div>
-          <p class="step-caption">Re-running <code>show interfaces fa0/20 trunk</code> confirmed Fa0/20 now carries VLANs 1, 10, 20, 40, 50, and 99, matching Switch001's Fa0/23 and Switch003's 1/g48.</p>
+          <p class="step-caption">Re-running <code>show interfaces fa0/20 trunk</code> confirmed Fa0/20 now carries VLANs 1, 10, 20, 40, 50, and 99, matching Switch001's Fa0/23.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Confirming Switch001 needed no changes</h3></div>
@@ -1166,9 +1166,9 @@
           <p class="step-caption"><code>show ip route</code> at this point still shows <em>two</em> default routes: one via <code>192.168.50.1</code> (pfSense) and one via <code>192.168.100.1</code> (FortiGate). This capture was taken mid-cutover, before the pfSense route was removed in the fix above. pfSense had been running as a VM handling this role until it was replaced.</p>
         </article>
         <article class="step">
-          <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Verifying connectivity &amp; the case for the FortiGate</h3></div>
+          <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Verifying connectivity</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Verify9.png', 'Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Verify9.png', 'Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8')" aria-label="Zoom image: Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8"><img src="Images/Verify9.png" alt="Pings from Switch002 to Switch001, Switch003, FortiGate succeeding, with partial success to 8.8.8.8"></div>
-          <p class="step-caption">Pings succeed to <code>192.168.50.2</code> (Switch001), <code>192.168.50.4</code> (Switch003), and <code>192.168.100.1</code> (FortiGate). The <code>8.8.8.8</code> test shows a 40% success rate (2 of 5) here, a symptom of exactly why pfSense got replaced. As a VM, pfSense's router-on-a-stick interface shared a single USB-to-Ethernet adapter with all the other VM traffic on that host, and contention for that adapter under load produced intermittent loss like this. Moving routing duties to the FortiGate 60E, a dedicated hardware appliance with its own interfaces, eliminated that shared-adapter bottleneck entirely.</p>
+          <p class="step-caption">Pings succeed to <code>192.168.50.2</code> (Switch001), <code>192.168.50.4</code> (Switch003), and <code>192.168.100.1</code> (FortiGate). The <code>8.8.8.8</code> test shows 40% success (2 of 5) in an alternating <code>.!.!.</code> pattern. With both default routes installed at equal cost (step 6), Switch002 alternated between them, so every other ping went to <code>192.168.50.1</code>, where pfSense no longer answered. Removing that stale route (step 3) left the FortiGate as the only path.</p>
         </article>
       </div>
 
@@ -1180,7 +1180,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Verifying VLAN assignments by ID</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Verify10.png', 'show vlan id output for VLANs 50, 40, and 999 confirming port membership')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Verify10.png', 'show vlan id output for VLANs 50, 40, and 999 confirming port membership')" aria-label="Zoom image: show vlan id output for VLANs 50, 40, and 999 confirming port membership"><img src="Images/Verify10.png" alt="show vlan id output for VLANs 50, 40, and 999 confirming port membership"></div>
-          <p class="step-caption"><code>show vlan id</code> confirms VLAN 50 (Management) on <code>1/g48</code>, VLAN 40 (Clients) on <code>1/g11</code>, <code>1/g25</code>, and <code>1/g48</code>, and VLAN 999 (Blackhole) covering the remaining unused ports.</p>
+          <p class="step-caption"><code>show vlan id</code> confirms VLAN 50 (Management) on <code>1/g48</code>, VLAN 40 (Clients) on <code>1/g11</code>, <code>1/g25</code>, and <code>1/g48</code>, and VLAN 999 (Blackhole) covering the remaining unused gigabit ports.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Verifying trunk port membership</h3></div>
