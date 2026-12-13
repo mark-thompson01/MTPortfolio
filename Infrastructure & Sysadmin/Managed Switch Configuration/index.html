@@ -777,7 +777,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Interim connectivity confirmed</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/SwitchInternetConnectivityFix2.png', 'Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/SwitchInternetConnectivityFix2.png', 'Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1')" aria-label="Zoom image: Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1"><img src="Images/SwitchInternetConnectivityFix2.png" alt="Successful pings from Switch002 to 8.8.8.8 and 192.168.1.1"></div>
-          <p class="step-caption">Pings to 8.8.8.8 and 192.168.1.1 succeeded over the temporary route. The permanent fix is covered in "pfSense Gateway Unreachable from the Switches" and "pfSense Routing and NAT Failure."</p>
+          <p class="step-caption">Pings to 8.8.8.8 and 192.168.1.1 succeeded over the temporary route. The pfSense sections below work through why the route to <code>192.168.50.1</code> couldn't carry traffic yet. The permanent fix came with the FortiGate 60E: in Final Verification, Switch002's default route points to <code>192.168.100.1</code>.</p>
         </article>
       </div>
 
