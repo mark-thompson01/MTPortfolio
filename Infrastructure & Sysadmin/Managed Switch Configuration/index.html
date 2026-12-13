@@ -429,7 +429,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">17</span><h3 class="step-title">Verifying spanning tree</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/switch001-30.png', 'show spanning-tree summary output confirming PVST mode and all five VLANs forwarding')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/switch001-30.png', 'show spanning-tree summary output confirming PVST mode and all five VLANs forwarding')" aria-label="Zoom image: show spanning-tree summary output confirming PVST mode and all five VLANs forwarding"><img src="Images/switch001-30.png" alt="show spanning-tree summary output confirming PVST mode and all five VLANs forwarding"></div>
-          <p class="step-caption"><code>show spanning-tree summary</code> confirms the switch is running PVST with all five VLAN instances in a forwarding state, no blocking, no loops.</p>
+          <p class="step-caption"><code>show spanning-tree summary</code> confirms the switch is running PVST, with all five VLAN instances forwarding and no ports blocking. That's expected here: a single uplink to Switch002 means there's no redundant path for spanning tree to block.</p>
         </article>
       </div>
     </section>
