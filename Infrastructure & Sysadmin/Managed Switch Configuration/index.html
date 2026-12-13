@@ -825,6 +825,7 @@
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">Trunk Verification</h3>
         <span class="step-count">2 steps</span>
       </div>
+      <p class="section-desc" style="margin-bottom:20px">Before looking at pfSense, confirmed Switch001's side of the inter-switch trunk was healthy, to rule out the link between the switches as the cause.</p>
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Switch001 Fa0/23</h3></div>
@@ -842,12 +843,12 @@
         <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--brand)">pfSense Gateway Unreachable from the Switches</h3>
         <span class="step-count">7 steps</span>
       </div>
-      <p class="section-desc" style="margin-bottom:20px">At this stage, pfSense ran as a VM on the Hyper-V host and served as the lab's gateway at <code>192.168.50.1</code> on the 192.168.50.0/24 management network (VLAN 1). The switches could reach each other, but not pfSense or the internet. The cause turned out to be which VLAN pfSense's LAN traffic was landing in.</p>
+      <p class="section-desc" style="margin-bottom:20px">At this stage, pfSense ran as a VM on the Hyper-V host and served as the lab's gateway at <code>192.168.50.1</code> on the 192.168.50.0/24 management network (VLAN 1). The trunk between the switches was up, but neither switch could reach pfSense. The cause turned out to be which VLAN pfSense's LAN traffic was landing in.</p>
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">VLAN state on Switch002</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td10.png', 'show vlan brief on Switch002 at this stage of troubleshooting')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td10.png', 'show vlan brief on Switch002 at this stage of troubleshooting')" aria-label="Zoom image: show vlan brief on Switch002 at this stage of troubleshooting"><img src="Images/td10.png" alt="show vlan brief on Switch002 at this stage of troubleshooting"></div>
-          <p class="step-caption">Switch001 and Switch002 could reach each other internally, but neither could reach the pfSense gateway at <code>192.168.50.1</code> or the internet. <code>show vlan brief</code> on Switch002 served as a baseline check of VLAN state before changing anything.</p>
+          <p class="step-caption">Neither switch could reach the pfSense gateway at <code>192.168.50.1</code>. <code>show vlan brief</code> on Switch002 served as a baseline check of VLAN state before changing anything.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Assigning a diagnostic IP to Vlan1</h3></div>
@@ -871,13 +872,13 @@
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Internet still unreachable from Switch001</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/td15.png', 'Ping to 8.8.8.8 from Switch001 failing at 0 percent success, confirming pfSense itself has no internet path')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td15.png', 'Ping to 8.8.8.8 from Switch001 failing at 0 percent success, confirming pfSense itself has no internet path')" aria-label="Zoom image: Ping to 8.8.8.8 from Switch001 failing at 0 percent success, confirming pfSense itself has no internet path"><img src="Images/td15.png" alt="Ping to 8.8.8.8 from Switch001 failing at 0 percent success, confirming pfSense itself has no internet path"></div>
-          <p class="step-caption">Pings from Switch001 to <code>8.8.8.8</code> failed. Switch001 could now reach the pfSense LAN IP, but pfSense itself had no internet path.</p>
+          <div class="step-shot" onclick="openLightbox('Images/td15.png', 'Ping to 8.8.8.8 from Switch001 timing out at 0 percent success')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td15.png', 'Ping to 8.8.8.8 from Switch001 timing out at 0 percent success')" aria-label="Zoom image: Ping to 8.8.8.8 from Switch001 timing out at 0 percent success"><img src="Images/td15.png" alt="Ping to 8.8.8.8 from Switch001 timing out at 0 percent success"></div>
+          <p class="step-caption">Pings from Switch001 to <code>8.8.8.8</code> timed out (<code>.....</code>). On its own this didn't isolate pfSense: Switch001's default gateway was still <code>192.168.50.3</code>, Switch002's old VLAN 1 address, which no longer existed, so its traffic had nowhere to go. Step 7 is the cleaner test.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Confirming the problem sits upstream</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td16.png', 'Switch002 pinging 192.168.50.1 successfully but 8.8.8.8 returning all U for unreachable')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td16.png', 'Switch002 pinging 192.168.50.1 successfully but 8.8.8.8 returning all U for unreachable')" aria-label="Zoom image: Switch002 pinging 192.168.50.1 successfully but 8.8.8.8 returning all U for unreachable"><img src="Images/td16.png" alt="Switch002 pinging 192.168.50.1 successfully but 8.8.8.8 returning all U for unreachable"></div>
-          <p class="step-caption">After the Fa0/2 change, Switch002's pings to <code>192.168.50.1</code> also succeeded (100%, 1–4ms RTT), where they had failed in step 3, but <code>8.8.8.8</code> returned all <code>U</code> (unreachable), confirming the problem was upstream in pfSense itself, not the switches.</p>
+          <p class="step-caption">After the Fa0/2 change, Switch002's pings to <code>192.168.50.1</code> also succeeded (100%, 1–4ms RTT), where they had failed in step 3, but <code>8.8.8.8</code> returned all <code>U</code> (unreachable), confirming the problem was upstream in pfSense itself, not the switches. Unlike Switch001's timeouts, each <code>U</code> is a reply: pfSense received the traffic and answered that it had no route onward. Getting all <code>U</code> also means Switch002 was sending everything through pfSense, so the temporary <code>192.168.1.1</code> route from earlier was no longer in effect (that change wasn't captured).</p>
         </article>
       </div>
 
@@ -889,8 +890,8 @@
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Accessing the pfSense shell</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/td17.png', 'pfSense console menu showing WAN hm0 at 192.168.1.153/24, LAN hm1 at 192.168.50.1/24, selecting option 8 for shell')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td17.png', 'pfSense console menu showing WAN hm0 at 192.168.1.153/24, LAN hm1 at 192.168.50.1/24, selecting option 8 for shell')" aria-label="Zoom image: pfSense console menu showing WAN hm0 at 192.168.1.153/24, LAN hm1 at 192.168.50.1/24, selecting option 8 for shell"><img src="Images/td17.png" alt="pfSense console menu showing WAN hm0 at 192.168.1.153/24, LAN hm1 at 192.168.50.1/24, selecting option 8 for shell"></div>
-          <p class="step-caption">With the switches confirmed healthy, troubleshooting moved to the pfSense VM (2.8.1-RELEASE, WAN hm0 at <code>192.168.1.153/24</code>, LAN hm1 at <code>192.168.50.1/24</code>). Selected option 8 to drop into the shell.</p>
+          <div class="step-shot" onclick="openLightbox('Images/td17.png', 'pfSense console menu showing WAN hn0 at 192.168.1.153/24, LAN hn1 at 192.168.50.1/24, selecting option 8 for shell')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td17.png', 'pfSense console menu showing WAN hn0 at 192.168.1.153/24, LAN hn1 at 192.168.50.1/24, selecting option 8 for shell')" aria-label="Zoom image: pfSense console menu showing WAN hn0 at 192.168.1.153/24, LAN hn1 at 192.168.50.1/24, selecting option 8 for shell"><img src="Images/td17.png" alt="pfSense console menu showing WAN hn0 at 192.168.1.153/24, LAN hn1 at 192.168.50.1/24, selecting option 8 for shell"></div>
+          <p class="step-caption">With the switches confirmed healthy, troubleshooting moved to the pfSense VM (2.8.1-RELEASE, WAN hn0 at <code>192.168.1.153/24</code>, LAN hn1 at <code>192.168.50.1/24</code>). Selected option 8 to drop into the shell.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Firewall disabled, internet still unreachable</h3></div>
@@ -899,8 +900,8 @@
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Inspecting the pfSense routing table</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/td20.png', 'netstat -rn -f inet showing VLANs routed out via hm1 with no default route to the internet on hm0')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td20.png', 'netstat -rn -f inet showing VLANs routed out via hm1 with no default route to the internet on hm0')" aria-label="Zoom image: netstat -rn -f inet showing VLANs routed out via hm1 with no default route to the internet on hm0"><img src="Images/td20.png" alt="netstat -rn -f inet showing VLANs routed out via hm1 with no default route to the internet on hm0"></div>
-          <p class="step-caption"><code>netstat -rn -f inet</code> revealed VLANs 10, 20, and 40 routing out via hm1 (LAN) toward <code>192.168.50.3</code>, with no default route pointing to the SOHO router on the WAN side.<br>
+          <div class="step-shot" onclick="openLightbox('Images/td20.png', 'netstat -rn -f inet showing VLANs routed out via hn1 with no default route to the internet on hn0')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td20.png', 'netstat -rn -f inet showing VLANs routed out via hn1 with no default route to the internet on hn0')" aria-label="Zoom image: netstat -rn -f inet showing VLANs routed out via hn1 with no default route to the internet on hn0"><img src="Images/td20.png" alt="netstat -rn -f inet showing VLANs routed out via hn1 with no default route to the internet on hn0"></div>
+          <p class="step-caption"><code>netstat -rn -f inet</code> revealed VLANs 10, 20, and 40 routing out via hn1 (LAN) toward <code>192.168.50.3</code>, with no default route pointing to the SOHO router on the WAN side.<br>
           <strong>Note:</strong> Looking back at this capture, the routes to VLANs 10, 20, and 40 point to <code>192.168.50.3</code>, but Switch002's Vlan1 SVI had been re-added at <code>192.168.50.5</code> (see "pfSense Gateway Unreachable from the Switches," step 2). With no device at .3, pfSense had no valid return path to those VLANs. I didn't catch this at the time, and it was never corrected on pfSense because the FortiGate 60E replaced it.</p>
         </article>
         <article class="step">
@@ -911,12 +912,12 @@
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Writing a temporary NAT rule</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/td22.png', 'Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td22.png', 'Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat')" aria-label="Zoom image: Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat"><img src="Images/td22.png" alt="Writing NAT rules for all four internal subnets to /tmp/nat.conf via printf and cat"></div>
-          <p class="step-caption">Manually wrote a temporary outbound NAT rule to <code>/tmp/nat.conf</code> covering all four internal subnets (10.0/24, 20.0/24, 40.0/24, 50.0/24) outbound on hm0, so traffic from the lab VLANs would be translated to pfSense's WAN address on the way out.</p>
+          <p class="step-caption">Manually wrote a temporary outbound NAT rule to <code>/tmp/nat.conf</code> covering all four internal subnets (10.0/24, 20.0/24, 40.0/24, 50.0/24) outbound on hn0, so traffic from the lab VLANs would be translated to pfSense's WAN address on the way out.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Loading the NAT rule</h3></div>
-          <div class="step-shot" onclick="openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8')" aria-label="Zoom image: pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8"><img src="Images/td23.png" alt="pfctl -f loading nat.conf, pfctl -e re-enabling the firewall, and a successful ping to 8.8.8.8"></div>
-          <p class="step-caption">Loaded the rule with <code>pfctl -f /tmp/nat.conf</code>, re-enabled the firewall with <code>pfctl -e</code>, and pinged <code>8.8.8.8</code> from pfSense (100%, ~14–23ms RTT). That ping confirms pfSense's own routing, which already worked in step 4, but it doesn't prove the NAT rule: traffic pfSense sends itself leaves from its WAN address and needs no translation. The real test is a client on VLAN 10, 20, or 40 reaching the internet, which wasn't captured and would also have run into the return-route problem noted in step 3. On top of these fixes, pfSense's LAN shared a USB-to-Ethernet adapter with the other VM traffic on the Hyper-V host, causing persistent instability. That was the root cause that ultimately led to replacing pfSense with a dedicated FortiGate 60E.</p>
+          <div class="step-shot" onclick="openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e, and a successful ping to 8.8.8.8')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/td23.png', 'pfctl -f loading nat.conf, pfctl -e, and a successful ping to 8.8.8.8')" aria-label="Zoom image: pfctl -f loading nat.conf, pfctl -e, and a successful ping to 8.8.8.8"><img src="Images/td23.png" alt="pfctl -f loading nat.conf, pfctl -e, and a successful ping to 8.8.8.8"></div>
+          <p class="step-caption">Loaded the rule with <code>pfctl -f /tmp/nat.conf</code>, ran <code>pfctl -e</code> to make sure the firewall was on, and pinged <code>8.8.8.8</code> from pfSense (100%, ~14–23ms RTT). That ping confirms pfSense's own routing, which already worked in step 4, but it doesn't prove the NAT rule: traffic pfSense sends itself leaves from its WAN address and needs no translation. The real test is a client on VLAN 10, 20, or 40 reaching the internet, which wasn't captured and would also have run into the return-route problem noted in step 3. <code>pfctl -f</code> also replaces pf's whole ruleset with the file's contents, so loading a NAT-only file dropped pfSense's filter rules until its next rule reload (<code>pfctl -N -f</code> loads NAT rules only). pfSense rebuilds its rules from its own configuration, so this was a test, not a lasting fix. On top of these fixes, pfSense's LAN shared a USB-to-Ethernet adapter with the other VM traffic on the Hyper-V host, causing persistent instability. That was the root cause that ultimately led to replacing pfSense with a dedicated FortiGate 60E.</p>
         </article>
       </div>
     </section>
@@ -1091,7 +1092,7 @@
           <thead><tr><th scope="col"></th><th scope="col">pfSense era (above)</th><th scope="col">FortiGate era (this pass)</th></tr></thead>
           <tbody>
             <tr><th scope="row">Lab gateway</th><td>pfSense VM, <code>192.168.50.1</code></td><td class="now">FortiGate 60E, <code>192.168.100.1</code></td></tr>
-            <tr><th scope="row">Internet-facing WAN</th><td>pfSense WAN hm0, <code>192.168.1.153</code></td><td class="now">FortiGate WAN, address from the SOHO router by DHCP</td></tr>
+            <tr><th scope="row">Internet-facing WAN</th><td>pfSense WAN hn0, <code>192.168.1.153</code></td><td class="now">FortiGate WAN, address from the SOHO router by DHCP</td></tr>
             <tr><th scope="row">Switch002 Fa0/24</th><td>Routed port <code>192.168.1.2</code>, to the SOHO router</td><td class="now">Routed port <code>192.168.100.2</code>, on a /30 transit link to the FortiGate</td></tr>
             <tr><th scope="row">Switch002 default route</th><td><code>192.168.50.1</code> (<code>192.168.1.1</code> as a temporary workaround)</td><td class="now"><code>192.168.100.1</code></td></tr>
             <tr><th scope="row">Management VLAN</th><td>VLAN 1</td><td class="now">VLAN 50</td></tr>
