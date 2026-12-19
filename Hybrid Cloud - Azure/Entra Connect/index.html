@@ -205,12 +205,12 @@
 
     <header>
       <h1>Entra ID Connect</h1>
-      <p class="lead">Sync on-prem Active Directory to Microsoft Entra ID and confirm hybrid identity works end to end — UPN suffix planning, account-scoping decisions, and the install itself, walked through step by step.</p>
+      <p class="lead">Sync on-prem Active Directory to Microsoft Entra ID and confirm hybrid identity works end to end: UPN suffix planning, account-scoping decisions, and the install itself, walked through step by step.</p>
     </header>
 
     <div class="device-card">
       <h2>Sync Environment</h2>
-      <p class="model">Microsoft Entra Connect Sync — Password Hash Synchronization</p>
+      <p class="model">Microsoft Entra Connect Sync with Password Hash Synchronization</p>
       <dl class="device-grid">
         <dt>Entra ID Tenant</dt><dd>[tenant].onmicrosoft.com</dd>
         <dt>On-Prem Directory</dt><dd>mtlab.local (LAB)</dd>
@@ -225,18 +225,18 @@
         <h2>Alternate UPN Suffix Configuration</h2>
         <span class="step-count">12 steps</span>
       </div>
-      <p class="section-desc">Before syncing anything, mtlab.local's accounts needed a usable UPN suffix — .local isn't a domain Entra ID can verify. Added mtlab.com as an alternate UPN suffix on-prem, demonstrated the change on MT.Admin through the GUI, then applied it to the remaining in-scope accounts via PowerShell.</p>
+      <p class="section-desc">Before syncing anything, mtlab.local's accounts needed a usable UPN suffix, since .local isn't a domain Entra ID can verify. Added mtlab.com as an alternate UPN suffix on-prem, demonstrated the change on MT.Admin through the GUI, then applied it to the remaining in-scope accounts via PowerShell.</p>
 
       <div class="callout note">
         <strong>Note</strong>
-        RSAT (AD DS and AD LDS Tools) was already installed on SRV-ADMIN01 as part of the PAW setup — see <a href="https://mark-thompson01.github.io/MTPortfolio/Automation%20%26%20Scripting">Automation &amp; Scripting &gt; Setup (PAW/SRV-ADMIN01 walkthrough)</a>. This section picks up from there, using the console rather than the domain controller directly, in line with the Tier 0 PAW model.
+        RSAT (AD DS and AD LDS Tools) was already installed on SRV-ADMIN01 as part of the PAW setup (see <a href="https://mark-thompson01.github.io/MTPortfolio/Automation%20%26%20Scripting">Automation &amp; Scripting &gt; Setup (PAW/SRV-ADMIN01 walkthrough)</a>). This section picks up from there, using the console rather than the domain controller directly, in line with the Tier 0 PAW model.
       </div>
 
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Opening Active Directory Domains and Trusts</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/9-AD-DomainsandTrusts.png', 'Active Directory Domains and Trusts open, showing mtlab.local')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/9-AD-DomainsandTrusts.png', 'Active Directory Domains and Trusts open, showing mtlab.local')" aria-label="Zoom image: Active Directory Domains and Trusts open, showing mtlab.local"><img src="Images/9-AD-DomainsandTrusts.png" alt="Active Directory Domains and Trusts open, showing mtlab.local"></div>
-          <p class="step-caption">Launched Active Directory Domains and Trusts from SRV-ADMIN01, logged in as LAB\MT.Admin — <code>mtlab.local</code> visible in the tree.</p>
+          <p class="step-caption">Launched Active Directory Domains and Trusts from SRV-ADMIN01, logged in as LAB\MT.Admin, with <code>mtlab.local</code> visible in the tree.</p>
         </article>
 
         <article class="step">
@@ -246,7 +246,7 @@
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">3</span><h3 class="step-title">UPN Suffixes tab — empty</h3></div>
+          <div class="step-header"><span class="step-num">3</span><h3 class="step-title">UPN Suffixes tab (empty)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/11-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'UPN Suffixes tab with an empty alternative UPN suffixes list')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/11-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'UPN Suffixes tab with an empty alternative UPN suffixes list')" aria-label="Zoom image: UPN Suffixes tab with an empty alternative UPN suffixes list"><img src="Images/11-AD-DomainandTrustsAlternateUPNSuffixAdd.png" alt="UPN Suffixes tab with an empty alternative UPN suffixes list"></div>
           <p class="step-caption">The UPN Suffixes tab, with no alternative suffixes configured yet.</p>
         </article>
@@ -254,13 +254,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">Entering mtlab.com</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/12-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'Typing mtlab.com into the alternative UPN suffix field')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/12-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'Typing mtlab.com into the alternative UPN suffix field')" aria-label="Zoom image: Typing mtlab.com into the alternative UPN suffix field"><img src="Images/12-AD-DomainandTrustsAlternateUPNSuffixAdd.png" alt="Typing mtlab.com into the alternative UPN suffix field"></div>
-          <p class="step-caption">Typed <code>mtlab.com</code> into the alternative UPN suffix field — a cleaner login suffix than the unusable <code>.local</code> domain.</p>
+          <p class="step-caption">Typed <code>mtlab.com</code> into the alternative UPN suffix field, a cleaner login suffix than the unusable <code>.local</code> domain.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">mtlab.com added</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/13-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'mtlab.com added to the alternative UPN suffixes list')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/13-AD-DomainandTrustsAlternateUPNSuffixAdd.png', 'mtlab.com added to the alternative UPN suffixes list')" aria-label="Zoom image: mtlab.com added to the alternative UPN suffixes list"><img src="Images/13-AD-DomainandTrustsAlternateUPNSuffixAdd.png" alt="mtlab.com added to the alternative UPN suffixes list"></div>
-          <p class="step-caption">Clicked <strong>Add</strong> — <code>mtlab.com</code> now appears in the list, available to assign to accounts domain-wide.</p>
+          <p class="step-caption">Clicked <strong>Add</strong>. <code>mtlab.com</code> now appears in the list, available to assign to accounts domain-wide.</p>
         </article>
 
         <article class="step">
@@ -282,15 +282,15 @@
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Account tab — before (@mtlab.local)</h3></div>
+          <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Account tab: before (@mtlab.local)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/17-ADDSAccountModProperties.png', 'MT.Admin Account tab showing the UPN suffix set to mtlab.local')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/17-ADDSAccountModProperties.png', 'MT.Admin Account tab showing the UPN suffix set to mtlab.local')" aria-label="Zoom image: MT.Admin Account tab showing the UPN suffix set to mtlab.local"><img src="Images/17-ADDSAccountModProperties.png" alt="MT.Admin Account tab showing the UPN suffix set to mtlab.local"></div>
-          <p class="step-caption">The <strong>Account</strong> tab, before the change — <code>MT.Admin@mtlab.local</code>.</p>
+          <p class="step-caption">The <strong>Account</strong> tab, before the change: <code>MT.Admin@mtlab.local</code>.</p>
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">10</span><h3 class="step-title">Account tab — after (@mtlab.com)</h3></div>
+          <div class="step-header"><span class="step-num">10</span><h3 class="step-title">Account tab: after (@mtlab.com)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/18-ADDSAccountModProperties.png', 'MT.Admin Account tab showing the UPN suffix changed to mtlab.com')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/18-ADDSAccountModProperties.png', 'MT.Admin Account tab showing the UPN suffix changed to mtlab.com')" aria-label="Zoom image: MT.Admin Account tab showing the UPN suffix changed to mtlab.com"><img src="Images/18-ADDSAccountModProperties.png" alt="MT.Admin Account tab showing the UPN suffix changed to mtlab.com"></div>
-          <p class="step-caption">Switched the suffix dropdown to <code>@mtlab.com</code> and applied — <code>MT.Admin@mtlab.com</code>.</p>
+          <p class="step-caption">Switched the suffix dropdown to <code>@mtlab.com</code> and applied: <code>MT.Admin@mtlab.com</code>.</p>
         </article>
 
         <article class="step">
@@ -308,7 +308,7 @@
 
       <div class="callout warning">
         <strong>Constraint</strong>
-        mtlab.com isn't a domain I actually own, so it can't be verified as a custom domain inside Entra ID — that requires proving ownership via a DNS TXT record. This on-prem suffix change is real and confirmed above, but the cloud-side verification step is a separate mechanism that this lab can't complete. The practical effect shows up later: synced accounts still resolve to the default <code>.onmicrosoft.com</code> UPN in the cloud, which is expected behavior given the constraint, not a bug.
+        mtlab.com isn't a domain I actually own, so it can't be verified as a custom domain inside Entra ID. That requires proving ownership via a DNS TXT record. This on-prem suffix change is real and confirmed above, but the cloud-side verification step is a separate mechanism that this lab can't complete. The practical effect shows up later: synced accounts still resolve to the default <code>.onmicrosoft.com</code> UPN in the cloud, which is expected behavior given the constraint, not a bug.
       </div>
     </section>
 
@@ -318,17 +318,17 @@
         <h2>Microsoft Entra Connect Installation</h2>
         <span class="step-count">25 steps</span>
       </div>
-      <p class="section-desc">With the UPN suffix in place, moved to installing Microsoft Entra Connect itself on SRV-ADMIN01 — downloading the current installer from the Microsoft Entra admin center, running a Custom install with Password Hash Synchronization, and scoping the sync to specific OUs.</p>
+      <p class="section-desc">With the UPN suffix in place, moved to installing Microsoft Entra Connect itself on SRV-ADMIN01: downloading the current installer from the Microsoft Entra admin center, running a Custom install with Password Hash Synchronization, and scoping the sync to specific OUs.</p>
 
       <div class="steps">
         <article class="step">
-          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Azure portal — navigating to Entra</h3></div>
+          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Azure portal: navigating to Entra</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/33-SettingUpEntraConnect.png', 'Microsoft Cloud navigation menu in the Azure portal with Entra listed')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/33-SettingUpEntraConnect.png', 'Microsoft Cloud navigation menu in the Azure portal with Entra listed')" aria-label="Zoom image: Microsoft Cloud navigation menu in the Azure portal with Entra listed"><img src="Images/33-SettingUpEntraConnect.png" alt="Microsoft Cloud navigation menu in the Azure portal with Entra listed"></div>
-          <p class="step-caption">From the Azure portal, opened the Microsoft Cloud menu to navigate toward Entra — as of a recent Microsoft change, the Entra Connect installer now lives in the separate Microsoft Entra admin center rather than the old Download Center.</p>
+          <p class="step-caption">From the Azure portal, opened the Microsoft Cloud menu to navigate toward Entra. As of a recent Microsoft change, the Entra Connect installer now lives in the separate Microsoft Entra admin center rather than the old Download Center.</p>
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Microsoft Entra Connect — Get started</h3></div>
+          <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Microsoft Entra Connect: Get started</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/34-SettingUpEntraConnect.png', 'Microsoft Entra Connect Get Started page in the Entra admin center')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/34-SettingUpEntraConnect.png', 'Microsoft Entra Connect Get Started page in the Entra admin center')" aria-label="Zoom image: Microsoft Entra Connect Get Started page in the Entra admin center"><img src="Images/34-SettingUpEntraConnect.png" alt="Microsoft Entra Connect Get Started page in the Entra admin center"></div>
           <p class="step-caption">Landed on the Microsoft Entra Connect &gt; Get started page in entra.microsoft.com, with the option to download the Connect Sync Agent.</p>
         </article>
@@ -360,19 +360,19 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Choosing Customize over Express</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/39-SettingUpEntraConnect.png', 'Express Settings screen warning that mtlab.local is not a routable domain, recommending custom settings')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/39-SettingUpEntraConnect.png', 'Express Settings screen warning that mtlab.local is not a routable domain, recommending custom settings')" aria-label="Zoom image: Express Settings screen warning that mtlab.local is not a routable domain, recommending custom settings"><img src="Images/39-SettingUpEntraConnect.png" alt="Express Settings screen warning that mtlab.local is not a routable domain, recommending custom settings"></div>
-          <p class="step-caption">The wizard itself flagged that <code>mtlab.local</code> isn't a routable domain and recommended Customize over Express Settings — selected <strong>Customize</strong> to control OU scoping and sign-in options directly.</p>
+          <p class="step-caption">The wizard itself flagged that <code>mtlab.local</code> isn't a routable domain and recommended Customize over Express Settings, so I selected <strong>Customize</strong> to control OU scoping and sign-in options directly.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Install required components</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/40-SettingUpEntraConnect.png', 'Install required components screen with all optional checkboxes left unchecked')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/40-SettingUpEntraConnect.png', 'Install required components screen with all optional checkboxes left unchecked')" aria-label="Zoom image: Install required components screen with all optional checkboxes left unchecked"><img src="Images/40-SettingUpEntraConnect.png" alt="Install required components screen with all optional checkboxes left unchecked"></div>
-          <p class="step-caption">Left every optional checkbox unchecked — letting the wizard install its own SQL Server Express LocalDB instance and default sync groups rather than pointing at existing infrastructure.</p>
+          <p class="step-caption">Left every optional checkbox unchecked, letting the wizard install its own SQL Server Express LocalDB instance and default sync groups rather than pointing at existing infrastructure.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">9</span><h3 class="step-title">Installing SQL Server Express LocalDB</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/41-SettingUpEntraConnect.png', 'Progress bar installing Microsoft SQL Server Express LocalDB')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/41-SettingUpEntraConnect.png', 'Progress bar installing Microsoft SQL Server Express LocalDB')" aria-label="Zoom image: Progress bar installing Microsoft SQL Server Express LocalDB"><img src="Images/41-SettingUpEntraConnect.png" alt="Progress bar installing Microsoft SQL Server Express LocalDB"></div>
-          <p class="step-caption">Required components installing — SQL Server Express LocalDB first.</p>
+          <p class="step-caption">Required components installing, SQL Server Express LocalDB first.</p>
         </article>
 
         <article class="step">
@@ -382,19 +382,19 @@
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">11</span><h3 class="step-title">User Sign-In — Password Hash Synchronization</h3></div>
+          <div class="step-header"><span class="step-num">11</span><h3 class="step-title">User Sign-In: Password Hash Synchronization</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/43-SettingUpEntraConnect.png', 'User sign-in screen with Password Hash Synchronization selected')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/43-SettingUpEntraConnect.png', 'User sign-in screen with Password Hash Synchronization selected')" aria-label="Zoom image: User sign-in screen with Password Hash Synchronization selected"><img src="Images/43-SettingUpEntraConnect.png" alt="User sign-in screen with Password Hash Synchronization selected"></div>
-          <p class="step-caption">Selected <strong>Password Hash Synchronization</strong> — the simplest sign-in method, with no ADFS or pass-through auth infrastructure required. Left <strong>Enable single sign-on</strong> unchecked to keep this pass focused on directory sync before layering on SSO later.</p>
+          <p class="step-caption">Selected <strong>Password Hash Synchronization</strong>, the simplest sign-in method, with no ADFS or pass-through auth infrastructure required. Left <strong>Enable single sign-on</strong> unchecked to keep this pass focused on directory sync before layering on SSO later.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">12</span><h3 class="step-title">Connect to Microsoft Entra ID</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/44-SettingUpEntraConnect.png', 'Connect to Microsoft Entra ID screen prompting for a Hybrid Identity Administrator or Global Administrator username')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/44-SettingUpEntraConnect.png', 'Connect to Microsoft Entra ID screen prompting for a Hybrid Identity Administrator or Global Administrator username')" aria-label="Zoom image: Connect to Microsoft Entra ID screen prompting for a Hybrid Identity Administrator or Global Administrator username"><img src="Images/44-SettingUpEntraConnect.png" alt="Connect to Microsoft Entra ID screen prompting for a Hybrid Identity Administrator or Global Administrator username"></div>
-          <p class="step-caption">Prompted for a Hybrid Identity Administrator (preferred) or Global Administrator account — signed in with the tenant's Global Admin identity.</p>
+          <p class="step-caption">Prompted for a Hybrid Identity Administrator (preferred) or Global Administrator account and signed in with the tenant's Global Admin identity.</p>
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">13</span><h3 class="step-title">Connect your directories — initial</h3></div>
+          <div class="step-header"><span class="step-num">13</span><h3 class="step-title">Connect your directories (initial)</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/45-SettingUpEntraConnect.png', 'Connect your directories screen with no directories currently configured')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/45-SettingUpEntraConnect.png', 'Connect your directories screen with no directories currently configured')" aria-label="Zoom image: Connect your directories screen with no directories currently configured"><img src="Images/45-SettingUpEntraConnect.png" alt="Connect your directories screen with no directories currently configured"></div>
           <p class="step-caption">Landed on <strong>Connect your directories</strong> with <code>mtlab.local</code> pre-filled as the forest to add, no directories configured yet.</p>
         </article>
@@ -420,13 +420,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">17</span><h3 class="step-title">Microsoft Entra sign-in configuration</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/23-InstallingEntraConnect.png', 'UPN suffix table showing both mtlab.local and mtlab.com as Not Added to Microsoft Entra ID')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/23-InstallingEntraConnect.png', 'UPN suffix table showing both mtlab.local and mtlab.com as Not Added to Microsoft Entra ID')" aria-label="Zoom image: UPN suffix table showing both mtlab.local and mtlab.com as Not Added to Microsoft Entra ID"><img src="Images/23-InstallingEntraConnect.png" alt="UPN suffix table showing both mtlab.local and mtlab.com as Not Added to Microsoft Entra ID"></div>
-          <p class="step-caption">The wizard lists both on-prem UPN suffixes — <code>mtlab.local</code> and <code>mtlab.com</code> — as <strong>Not Added</strong> to Microsoft Entra ID, since neither has been verified as a custom domain (see the domain-verification constraint above).</p>
+          <p class="step-caption">The wizard lists both on-prem UPN suffixes (<code>mtlab.local</code> and <code>mtlab.com</code>) as <strong>Not Added</strong> to Microsoft Entra ID, since neither has been verified as a custom domain (see the domain-verification constraint above).</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">18</span><h3 class="step-title">Continuing without matching a verified domain</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/24-InstallingEntraConnect.png', 'Continue without matching all UPN suffixes to verified domains checkbox checked')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/24-InstallingEntraConnect.png', 'Continue without matching all UPN suffixes to verified domains checkbox checked')" aria-label="Zoom image: Continue without matching all UPN suffixes to verified domains checkbox checked"><img src="Images/24-InstallingEntraConnect.png" alt="Continue without matching all UPN suffixes to verified domains checkbox checked"></div>
-          <p class="step-caption">Checked <strong>Continue without matching all UPN suffixes to verified domains</strong> to proceed — synced accounts will authenticate fine, just under the default <code>.onmicrosoft.com</code> UPN rather than <code>@mtlab.com</code>.</p>
+          <p class="step-caption">Checked <strong>Continue without matching all UPN suffixes to verified domains</strong> to proceed. Synced accounts will authenticate fine, just under the default <code>.onmicrosoft.com</code> UPN rather than <code>@mtlab.com</code>.</p>
         </article>
 
         <article class="step">
@@ -438,19 +438,19 @@
         <article class="step">
           <div class="step-header"><span class="step-num">20</span><h3 class="step-title">Scoping to Corp, minus Engineering</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/26-InstallingEntraConnect.png', 'HR, IT, Sales, and Users OUs checked under Corp, Engineering left unchecked')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/26-InstallingEntraConnect.png', 'HR, IT, Sales, and Users OUs checked under Corp, Engineering left unchecked')" aria-label="Zoom image: HR, IT, Sales, and Users OUs checked under Corp, Engineering left unchecked"><img src="Images/26-InstallingEntraConnect.png" alt="HR, IT, Sales, and Users OUs checked under Corp, Engineering left unchecked"></div>
-          <p class="step-caption">Checked <strong>HR</strong>, <strong>IT</strong>, <strong>Sales</strong>, and <strong>Users</strong> under Corp — leaving <strong>Engineering</strong> unchecked. Neither Builtin, Domain Controllers, Managed Service Accounts, nor any other top-level container was selected, so accounts like SOperations (scoped to a locked-down FortiGate-management role with no reason to exist in the cloud) stay out of sync automatically.</p>
+          <p class="step-caption">Checked <strong>HR</strong>, <strong>IT</strong>, <strong>Sales</strong>, and <strong>Users</strong> under Corp, leaving <strong>Engineering</strong> unchecked. Neither Builtin, Domain Controllers, Managed Service Accounts, nor any other top-level container was selected, so accounts like SOperations (scoped to a locked-down FortiGate-management role with no reason to exist in the cloud) stay out of sync automatically.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">21</span><h3 class="step-title">Uniquely identifying users</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/27-InstallingEntraConnectExpressMenuCustomize.png', 'Uniquely identifying your users screen with default settings, users represented once across all directories')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/27-InstallingEntraConnectExpressMenuCustomize.png', 'Uniquely identifying your users screen with default settings, users represented once across all directories')" aria-label="Zoom image: Uniquely identifying your users screen with default settings, users represented once across all directories"><img src="Images/27-InstallingEntraConnectExpressMenuCustomize.png" alt="Uniquely identifying your users screen with default settings, users represented once across all directories"></div>
-          <p class="step-caption">Left the defaults on <strong>Uniquely identifying your users</strong> — a single-forest lab has no need for cross-directory identity matching, and Azure managing the source anchor is the simplest option.</p>
+          <p class="step-caption">Left the defaults on <strong>Uniquely identifying your users</strong>. A single-forest lab has no need for cross-directory identity matching, and Azure managing the source anchor is the simplest option.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">22</span><h3 class="step-title">Filter users and devices</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/28-InstallingEntraConnectInstall.png', 'Filter users and devices screen with Synchronize all users and devices selected')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/28-InstallingEntraConnectInstall.png', 'Filter users and devices screen with Synchronize all users and devices selected')" aria-label="Zoom image: Filter users and devices screen with Synchronize all users and devices selected"><img src="Images/28-InstallingEntraConnectInstall.png" alt="Filter users and devices screen with Synchronize all users and devices selected"></div>
-          <p class="step-caption">Left <strong>Synchronize all users and devices</strong> selected — the OU filtering already handled the scoping decision, so no additional group-based filter was needed.</p>
+          <p class="step-caption">Left <strong>Synchronize all users and devices</strong> selected, since the OU filtering already handled the scoping decision, so no additional group-based filter was needed.</p>
         </article>
 
         <article class="step">
@@ -468,7 +468,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">25</span><h3 class="step-title">Configuration complete</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/31-InstallingEntraConnect.png', 'Configuration complete screen confirming Microsoft Entra Connect Sync succeeded and the synchronization process was initiated')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/31-InstallingEntraConnect.png', 'Configuration complete screen confirming Microsoft Entra Connect Sync succeeded and the synchronization process was initiated')" aria-label="Zoom image: Configuration complete screen confirming Microsoft Entra Connect Sync succeeded and the synchronization process was initiated"><img src="Images/31-InstallingEntraConnect.png" alt="Configuration complete screen confirming Microsoft Entra Connect Sync succeeded and the synchronization process was initiated"></div>
-          <p class="step-caption"><strong>Configuration complete</strong> — Microsoft Entra Connect Sync succeeded and the synchronization process was initiated automatically.</p>
+          <p class="step-caption"><strong>Configuration complete</strong>: Microsoft Entra Connect Sync succeeded and the synchronization process was initiated automatically.</p>
         </article>
       </div>
     </section>
@@ -479,13 +479,13 @@
         <h2>Post-Install Verification</h2>
         <span class="step-count">4 steps</span>
       </div>
-      <p class="section-desc">A completed sync isn't proof the hybrid identity actually works — verified the scope on the cloud side, the sync engine's own operations log, and finished with an end-to-end sign-in test from a standard client rather than the domain controller.</p>
+      <p class="section-desc">A completed sync isn't proof the hybrid identity actually works, so I verified the scope on the cloud side, the sync engine's own operations log, and finished with an end-to-end sign-in test from a standard client rather than the domain controller.</p>
 
       <div class="steps">
         <article class="step">
-          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Entra ID Users — synced accounts</h3></div>
+          <div class="step-header"><span class="step-num">1</span><h3 class="step-title">Entra ID Users: synced accounts</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/47-SettingUpEntraConnect.png', 'Microsoft Entra admin center Users list showing synced accounts from mtlab.local')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/47-SettingUpEntraConnect.png', 'Microsoft Entra admin center Users list showing synced accounts from mtlab.local')" aria-label="Zoom image: Microsoft Entra admin center Users list showing synced accounts from mtlab.local"><img src="Images/47-SettingUpEntraConnect.png" alt="Microsoft Entra admin center Users list showing synced accounts from mtlab.local"></div>
-          <p class="step-caption">Entra ID &gt; Users confirms the on-prem accounts came across correctly — MT.Admin, MT.AdminScripts, and MT.User all show <code>On-prem: Yes</code>, alongside other accounts from the synced OUs. SOperations and the built-in accounts, correctly, do not appear.</p>
+          <p class="step-caption">Entra ID &gt; Users confirms the on-prem accounts came across correctly. MT.Admin, MT.AdminScripts, and MT.User all show <code>On-prem: Yes</code>, alongside other accounts from the synced OUs. SOperations and the built-in accounts, correctly, do not appear.</p>
         </article>
 
         <article class="step">
@@ -497,19 +497,19 @@
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Synchronization Service Manager</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/49-EntraConnectVerify.png', 'Synchronization Service Manager on SRV-ADMIN01 showing successful Export, Full Synchronization, and Full Import operations for both connectors')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/49-EntraConnectVerify.png', 'Synchronization Service Manager on SRV-ADMIN01 showing successful Export, Full Synchronization, and Full Import operations for both connectors')" aria-label="Zoom image: Synchronization Service Manager on SRV-ADMIN01 showing successful Export, Full Synchronization, and Full Import operations for both connectors"><img src="Images/49-EntraConnectVerify.png" alt="Synchronization Service Manager on SRV-ADMIN01 showing successful Export, Full Synchronization, and Full Import operations for both connectors"></div>
-          <p class="step-caption">On SRV-ADMIN01, Synchronization Service Manager confirms the full pipeline — Full Import, Full Synchronization, and Export all show <code>success</code> for both the <code>mtlab.local</code> and Entra ID connectors, with no synchronization errors logged.</p>
+          <p class="step-caption">On SRV-ADMIN01, Synchronization Service Manager confirms the full pipeline: Full Import, Full Synchronization, and Export all show <code>success</code> for both the <code>mtlab.local</code> and Entra ID connectors, with no synchronization errors logged.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">4</span><h3 class="step-title">End-to-end sign-in test</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/50-EntraConnectVerify.png', 'MT.User successfully signed into myaccount.microsoft.com from the Win11-Client VM using their on-prem password')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/50-EntraConnectVerify.png', 'MT.User successfully signed into myaccount.microsoft.com from the Win11-Client VM using their on-prem password')" aria-label="Zoom image: MT.User successfully signed into myaccount.microsoft.com from the Win11-Client VM using their on-prem password"><img src="Images/50-EntraConnectVerify.png" alt="MT.User successfully signed into myaccount.microsoft.com from the Win11-Client VM using their on-prem password"></div>
-          <p class="step-caption">From the Win11-Client VM — a standard client, not the domain controller — signed into <code>myaccount.microsoft.com</code> as <code>MT.User</code> using the same password set on-prem. The successful sign-in confirms Password Hash Sync is genuinely authenticating against the on-prem credential, closing the loop from Active Directory to Microsoft Entra ID.</p>
+          <p class="step-caption">From the Win11-Client VM (a standard client, not the domain controller), signed into <code>myaccount.microsoft.com</code> as <code>MT.User</code> using the same password set on-prem. The successful sign-in confirms Password Hash Sync is genuinely authenticating against the on-prem credential, closing the loop from Active Directory to Microsoft Entra ID.</p>
         </article>
       </div>
 
       <div class="callout resolved">
         <strong>Lesson Learned</strong>
-        Password Hash Sync runs on its own two-minute cycle, independent of the standard 30-minute directory delta sync — a password change (like the one needed to test MT.User's login) shows up in the cloud far faster than the rest of a sync cycle would suggest.
+        Password Hash Sync runs on its own two-minute cycle, independent of the standard 30-minute directory delta sync. A password change (like the one needed to test MT.User's login) shows up in the cloud far faster than the rest of a sync cycle would suggest.
       </div>
     </section>
 
