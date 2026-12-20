@@ -471,6 +471,11 @@
           <p class="step-caption"><strong>Configuration complete</strong>: Entra Connect Sync succeeded and the first sync started automatically. Two warnings came up that don't block sync: the AD Recycle Bin isn't enabled for <code>mtlab.local</code>, and the Connect Health Agent failed to install. The screen also confirms <code>mS-DS-ConsistencyGuid</code> as the source anchor.</p>
         </article>
       </div>
+
+      <div class="callout resolved">
+        <strong>Lesson Learned</strong>
+        I installed Entra Connect on SRV-ADMIN01, my PAW, without thinking about it. In production it belongs on its own dedicated member server, treated as Tier 0 and locked down, not on a domain controller and not on the workstation used to administer everything else.
+      </div>
     </section>
 
     <!-- ===================== POST-INSTALL VERIFICATION ===================== -->
