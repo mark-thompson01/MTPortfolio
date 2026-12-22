@@ -261,7 +261,7 @@
       <article class="script-item">
         <div class="script-head">
           <span class="script-num">1</span>
-          <h3 class="script-title">PAW — Privileged Access Workstation</h3>
+          <h3 class="script-title">PAW (Privileged Access Workstation)</h3>
         </div>
         <p class="script-desc">A dedicated virtual machine used specifically for running these scripts against the domain controller, kept separate from any day-to-day admin or personal login. All automation in this section is executed from this workstation.</p>
         <div class="shot-row">
@@ -278,7 +278,7 @@
           <span class="script-num">2</span>
           <h3 class="script-title">Dedicated Automation Service Account</h3>
         </div>
-        <p class="script-desc">A domain account created specifically to run these scripts, added to the built-in Server Operators security group rather than Domain Admins — enough access to manage AD objects and GPOs, without full domain-level privileges.</p>
+        <p class="script-desc">A domain account created specifically to run these scripts, added to the built-in Server Operators security group rather than Domain Admins: enough access to manage AD objects and GPOs, without full domain-level privileges.</p>
         <div class="shot-row">
           <div class="shot" onclick="openLightbox('Images/setup2.png', 'whoami confirming the scoped service account')">
             <img src="Images/setup2.png" alt="PowerShell whoami output confirming the lab mt.adminscripts account" loading="lazy" />
@@ -345,11 +345,11 @@ Get-ADDomain</code></pre>
           <span class="script-num">6</span>
           <h3 class="script-title">Scheduled Task Automation Script</h3>
         </div>
-        <p class="script-desc">The last script in the folder — ScheduledTaskAutomation.ps1 — registers the health check and GPO backup scripts as native Windows scheduled tasks, shown here open in the PowerShell ISE.</p>
+        <p class="script-desc">The last script in the folder, ScheduledTaskAutomation.ps1, registers the health check and GPO backup scripts as native Windows scheduled tasks, shown here open in the PowerShell ISE.</p>
         <div class="shot-row">
           <div class="shot" onclick="openLightbox('Images/setup4.png', 'ScheduledTaskAutomation.ps1 in PowerShell ISE')">
             <img src="Images/setup4.png" alt="ScheduledTaskAutomation.ps1 script open in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
         </div>
       </article>
