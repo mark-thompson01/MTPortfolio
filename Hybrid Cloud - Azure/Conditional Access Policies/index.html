@@ -620,7 +620,7 @@
 
       <div class="callout note">
         <strong>Note</strong>
-        Testing CA02 against a live legacy auth connection was attempted using PowerShell with basic authentication against Exchange Online, and it failed immediately with a WinRM transport error rather than an authentication denial. That failure turned out to have nothing to do with CA02, Microsoft began permanently disabling Remote PowerShell basic-auth connections to Exchange Online in October 2022, independent of any Conditional Access configuration. Rather than chase an increasingly rare legacy client just to force a green result, CA02 was enabled as is. It serves as defense-in-depth against a protocol surface Microsoft has already been closing off at the platform level, and that finding is itself a more accurate picture of the current state of legacy authentication than a manufactured test would have been.
+        I tried to test CA02 with a real legacy sign-in, using PowerShell with basic authentication against Exchange Online. It failed right away with a WinRM transport error. That wasn't CA02 blocking the sign-in, since the connection failed before it got that far. Microsoft also began permanently disabling basic authentication for Remote PowerShell in Exchange Online in October 2022, regardless of any Conditional Access configuration. I didn't have another legacy client to test with, so I turned CA02 on without a live test. Microsoft has already shut off most legacy authentication, so CA02 is a second layer in case something is still allowed or gets turned back on.
       </div>
     </section>
 
