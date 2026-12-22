@@ -572,13 +572,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">6</span><h3 class="step-title">Opening Conditions</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/49-CA02CAPolicyCreation.png', 'Conditions section with 0 conditions selected and other fields not configured')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/49-CA02CAPolicyCreation.png', 'Conditions section with 0 conditions selected and other fields not configured')" aria-label="Zoom image: Conditions section with 0 conditions selected and other fields not configured"><img src="Images/49-CA02CAPolicyCreation.png" alt="Conditions section with 0 conditions selected and other fields not configured"></div>
-          <p class="step-caption">Scrolled to <strong>Conditions</strong>, the section this policy actually depends on, since legacy auth is defined by client app type rather than group or resource.</p>
+          <p class="step-caption">Opened <strong>Conditions</strong>, which controls what kind of sign-in the policy applies to. The group and resources are already set, so this is where I limit the policy to legacy authentication, using the <strong>Client apps</strong> setting.</p>
         </article>
 
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Client apps panel, unconfigured</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/50-CA02CAPolicyCreation.png', 'Client apps panel with Configure set to No and every client app option unchecked')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/50-CA02CAPolicyCreation.png', 'Client apps panel with Configure set to No and every client app option unchecked')" aria-label="Zoom image: Client apps panel with Configure set to No and every client app option unchecked"><img src="Images/50-CA02CAPolicyCreation.png" alt="Client apps panel with Configure set to No and every client app option unchecked"></div>
-          <p class="step-caption">Opened <strong>Client apps</strong> under Conditions, defaulted to Configure: No.</p>
+          <p class="step-caption">Opened <strong>Client apps</strong> under Conditions, which defaults to Configure: No. Left that way, the policy would apply to every client app, and with Block access it would block all of Test.User's sign-ins, not just legacy ones.</p>
         </article>
 
         <article class="step">
