@@ -396,7 +396,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">5</span><h3 class="step-title">Conditional access tab shows Security Defaults, not CA01</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/25-Test_User_SignInLogReview.png', 'Conditional access tab listing Security Defaults as the matching policy')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/25-Test_User_SignInLogReview.png', 'Conditional access tab listing Security Defaults as the matching policy')" aria-label="Zoom image: Conditional access tab listing Security Defaults as the matching policy"><img src="Images/25-Test_User_SignInLogReview.png" alt="Conditional access tab listing Security Defaults as the matching policy"></div>
-          <p class="step-caption">The Conditional access tab lists only <strong>Security Defaults</strong>, not CA01. Security defaults and Conditional Access are mutually exclusive, so with defaults on, CA01 was never being evaluated at all.</p>
+          <p class="step-caption">The Conditional access tab lists only <strong>Security Defaults</strong>, not CA01. Security defaults has to be off before a Conditional Access policy can be turned on, so that came next.</p>
         </article>
 
         <article class="step">
@@ -468,7 +468,7 @@
 
       <div class="callout warning">
         <strong>Constraint</strong>
-        Security defaults and Conditional Access cannot run at the same time. With Security defaults enabled, CA01 evaluated silently in the background but never appeared as the matching policy in the sign-in log, Security Defaults did instead. Security defaults has to be disabled before a Conditional Access policy's Report-only or enforced results become visible.
+        Security defaults has to be disabled before a Conditional Access policy can be set to On. The policy screen warns about this when you create one.
       </div>
 
       <div class="callout resolved">
