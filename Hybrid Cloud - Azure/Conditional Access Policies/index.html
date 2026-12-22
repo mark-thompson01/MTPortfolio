@@ -267,7 +267,7 @@
 
       <div class="callout note">
         <strong>Note</strong>
-        Test.User was set as both the group's owner and its member. In a production tenant, ownership of a security group that gates a person's own access would normally sit with an administrator, not the account the policy is scoped to test. Left as-is here since it does not affect how Conditional Access evaluates membership, but worth calling out as a deliberate simplification rather than an oversight.
+        Test.User was set as both the group's owner and its member. In a production tenant, ownership of a security group that gates a person's own access would normally sit with an administrator, not the account the policy is scoped to test. Left as is here since it does not affect how Conditional Access evaluates membership, but worth calling out as a deliberate simplification rather than an oversight.
       </div>
     </section>
 
@@ -620,7 +620,7 @@
 
       <div class="callout note">
         <strong>Note</strong>
-        Testing CA02 against a live legacy auth connection was attempted using PowerShell with basic authentication against Exchange Online, and it failed immediately with a WinRM transport error rather than an authentication denial. That failure turned out to have nothing to do with CA02, Microsoft began permanently disabling Remote PowerShell basic-auth connections to Exchange Online in October 2022, independent of any Conditional Access configuration. Rather than chase an increasingly rare legacy client just to force a green result, CA02 was enabled as-is. It serves as defense-in-depth against a protocol surface Microsoft has already been closing off at the platform level, and that finding is itself a more accurate picture of the current state of legacy authentication than a manufactured test would have been.
+        Testing CA02 against a live legacy auth connection was attempted using PowerShell with basic authentication against Exchange Online, and it failed immediately with a WinRM transport error rather than an authentication denial. That failure turned out to have nothing to do with CA02, Microsoft began permanently disabling Remote PowerShell basic-auth connections to Exchange Online in October 2022, independent of any Conditional Access configuration. Rather than chase an increasingly rare legacy client just to force a green result, CA02 was enabled as is. It serves as defense-in-depth against a protocol surface Microsoft has already been closing off at the platform level, and that finding is itself a more accurate picture of the current state of legacy authentication than a manufactured test would have been.
       </div>
     </section>
 
