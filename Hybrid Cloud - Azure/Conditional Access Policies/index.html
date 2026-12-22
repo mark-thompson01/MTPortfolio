@@ -198,7 +198,7 @@
 
     <header>
       <h1>Conditional Access Policies</h1>
-      <p class="lead">With hybrid sync healthy and monitored, this lab turns to access control: building two Microsoft Entra Conditional Access policies from scratch, a group scoped MFA requirement and a legacy authentication block, and pushing both from Report-only through to full enforcement.</p>
+      <p class="lead">With hybrid sync healthy and monitored, this lab turns to access control: building two Microsoft Entra Conditional Access policies from scratch, a group scoped MFA requirement and a legacy authentication block, and moving both from Report-only to On.</p>
     </header>
 
     <div class="device-card">
@@ -414,7 +414,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Disabling Security defaults</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/28-SecurityDefaultsReview.png', 'Security defaults panel set to Disabled with a reason selected for using Conditional Access')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/28-SecurityDefaultsReview.png', 'Security defaults panel set to Disabled with a reason selected for using Conditional Access')" aria-label="Zoom image: Security defaults panel set to Disabled with a reason selected for using Conditional Access"><img src="Images/28-SecurityDefaultsReview.png" alt="Security defaults panel set to Disabled with a reason selected for using Conditional Access"></div>
-          <p class="step-caption">Switched the setting to <strong>Disabled</strong>, selecting "My organization is planning to use Conditional Access" as the reason, and saved. In production, I'd have policies covering all users and admins ready before turning this off.</p>
+          <p class="step-caption">Switched the setting to <strong>Disabled</strong>, selecting "My organization is planning to use Conditional Access" as the reason, and saved. In production, I'd first have policies ready to replace what Security defaults covers: MFA for admins, all users, and Azure management, plus blocks for legacy authentication and device code flow.</p>
         </article>
 
         <article class="step">
@@ -612,7 +612,7 @@
         </article>
 
         <article class="step">
-          <div class="step-header"><span class="step-num">13</span><h3 class="step-title">Both policies enforcing</h3></div>
+          <div class="step-header"><span class="step-num">13</span><h3 class="step-title">Both policies turned on</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/56-CA02CAPolicyCreation.png', 'Final policy list showing both CA01 and CA02 with a State of On')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/56-CA02CAPolicyCreation.png', 'Final policy list showing both CA01 and CA02 with a State of On')" aria-label="Zoom image: Final policy list showing both CA01 and CA02 with a State of On"><img src="Images/56-CA02CAPolicyCreation.png" alt="Final policy list showing both CA01 and CA02 with a State of On"></div>
           <p class="step-caption">The final state of this lab: <strong>CA01</strong> and <strong>CA02</strong> both showing <strong>State: On</strong>, a group scoped MFA requirement and a legacy authentication block, both turned on.</p>
         </article>
