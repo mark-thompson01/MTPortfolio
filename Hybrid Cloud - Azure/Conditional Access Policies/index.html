@@ -337,7 +337,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">10</span><h3 class="step-title">Excluding the admin account</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/17-ConditionalAccess.png', 'Exclude tab with Users and groups checked, showing an unconfigured warning')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/17-ConditionalAccess.png', 'Exclude tab with Users and groups checked, showing an unconfigured warning')" aria-label="Zoom image: Exclude tab with Users and groups checked, showing an unconfigured warning"><img src="Images/17-ConditionalAccess.png" alt="Exclude tab with Users and groups checked, showing an unconfigured warning"></div>
-          <p class="step-caption">Switched to the <strong>Exclude</strong> tab and checked Users and groups, standard practice to keep the admin account signed in with from ever being locked out by its own policy.</p>
+          <p class="step-caption">Switched to the <strong>Exclude</strong> tab and checked <strong>Users and groups</strong> to exclude my admin account. It isn't in CA-MFA-Test, so this policy wouldn't apply to it anyway, but it's good practice for policies that cover all users, where a mistake could lock out every admin.</p>
         </article>
 
         <article class="step">
@@ -366,13 +366,13 @@
         <h2>Testing CA01 in Report-Only Mode</h2>
         <span class="step-count">16 steps</span>
       </div>
-      <p class="section-desc">Verifying a Report-only policy sounds simple, sign in as the test user and check the logs, but this stretch surfaced two real gotchas along the way: a tenant-wide setting that silences Conditional Access entirely, and a sign-in log layout that separates enforced results from report-only ones. Both are documented here as they actually happened.</p>
+      <p class="section-desc">Verifying a Report-only policy sounds simple, sign in as the test user and check the logs, but this stretch surfaced two real gotchas along the way: a tenant-wide setting that has to be off before a Conditional Access policy can be turned on, and a sign-in log layout that separates enforced results from report-only ones. Both are documented here as they actually happened.</p>
 
       <div class="steps">
         <article class="step">
           <div class="step-header"><span class="step-num">1</span><h3 class="step-title">First interactive sign-in as Test.User</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/21-ConditionalAccess.png', 'Microsoft sign in screen with Test.User entered')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/21-ConditionalAccess.png', 'Microsoft sign in screen with Test.User entered')" aria-label="Zoom image: Microsoft sign in screen with Test.User entered"><img src="Images/21-ConditionalAccess.png" alt="Microsoft sign in screen with Test.User entered"></div>
-          <p class="step-caption">Opened an InPrivate window and signed in as <strong>Test.User</strong> to trigger the first evaluation of CA01.</p>
+          <p class="step-caption">Signed in as <strong>Test.User</strong> to trigger the first evaluation of CA01.</p>
         </article>
 
         <article class="step">
@@ -414,7 +414,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Disabling Security defaults</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/28-SecurityDefaultsReview.png', 'Security defaults panel set to Disabled with a reason selected for using Conditional Access')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/28-SecurityDefaultsReview.png', 'Security defaults panel set to Disabled with a reason selected for using Conditional Access')" aria-label="Zoom image: Security defaults panel set to Disabled with a reason selected for using Conditional Access"><img src="Images/28-SecurityDefaultsReview.png" alt="Security defaults panel set to Disabled with a reason selected for using Conditional Access"></div>
-          <p class="step-caption">Switched the setting to <strong>Disabled</strong>, selecting "My organization is planning to use Conditional Access" as the reason, and saved.</p>
+          <p class="step-caption">Switched the setting to <strong>Disabled</strong>, selecting "My organization is planning to use Conditional Access" as the reason, and saved. In production, I'd have policies covering all users and admins ready before turning this off.</p>
         </article>
 
         <article class="step">
@@ -536,7 +536,7 @@
         <h2>Building and Enabling CA02: Block Legacy Authentication</h2>
         <span class="step-count">13 steps</span>
       </div>
-      <p class="section-desc">With CA01 proven end to end, built a second policy targeting legacy authentication protocols, the ones that predate modern auth and cannot satisfy MFA or Conditional Access at all. Same test group, same Report-only discipline before enforcing.</p>
+      <p class="section-desc">With CA01 proven end to end, built a second policy targeting legacy authentication protocols, the ones that predate modern auth and cannot complete an MFA prompt. Same test group, created in Report-only first.</p>
 
       <div class="steps">
         <article class="step">
@@ -584,7 +584,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">8</span><h3 class="step-title">Scoping to legacy authentication clients</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/51-CA02CAPolicyCreation.png', 'Client apps panel with Configure set to Yes and Exchange ActiveSync clients and Other clients checked under Legacy authentication clients')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/51-CA02CAPolicyCreation.png', 'Client apps panel with Configure set to Yes and Exchange ActiveSync clients and Other clients checked under Legacy authentication clients')" aria-label="Zoom image: Client apps panel with Configure set to Yes and Exchange ActiveSync clients and Other clients checked under Legacy authentication clients"><img src="Images/51-CA02CAPolicyCreation.png" alt="Client apps panel with Configure set to Yes and Exchange ActiveSync clients and Other clients checked under Legacy authentication clients"></div>
-          <p class="step-caption">Set Configure to <strong>Yes</strong> and checked only <strong>Exchange ActiveSync clients</strong> and <strong>Other clients</strong> under Legacy authentication clients, leaving Browser and Mobile apps and desktop clients unchecked. This is the step most likely to get missed, checking a modern auth box here would defeat the point of the policy.</p>
+          <p class="step-caption">Set Configure to <strong>Yes</strong> and checked only <strong>Exchange ActiveSync clients</strong> and <strong>Other clients</strong> under Legacy authentication clients, leaving Browser and Mobile apps and desktop clients unchecked. This is the step most likely to get missed, checking a modern auth box here would block Test.User's normal sign-ins.</p>
         </article>
 
         <article class="step">
@@ -614,13 +614,13 @@
         <article class="step">
           <div class="step-header"><span class="step-num">13</span><h3 class="step-title">Both policies enforcing</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/56-CA02CAPolicyCreation.png', 'Final policy list showing both CA01 and CA02 with a State of On')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/56-CA02CAPolicyCreation.png', 'Final policy list showing both CA01 and CA02 with a State of On')" aria-label="Zoom image: Final policy list showing both CA01 and CA02 with a State of On"><img src="Images/56-CA02CAPolicyCreation.png" alt="Final policy list showing both CA01 and CA02 with a State of On"></div>
-          <p class="step-caption">The final state of this lab: <strong>CA01</strong> and <strong>CA02</strong> both showing <strong>State: On</strong>, a group scoped MFA requirement and a legacy authentication block, both fully enforcing.</p>
+          <p class="step-caption">The final state of this lab: <strong>CA01</strong> and <strong>CA02</strong> both showing <strong>State: On</strong>, a group scoped MFA requirement and a legacy authentication block, both turned on.</p>
         </article>
       </div>
 
       <div class="callout note">
         <strong>Note</strong>
-        Testing CA02 against a live legacy auth connection was attempted using PowerShell with basic authentication against Exchange Online, and it failed immediately with a WinRM transport error rather than an authentication denial. That failure turned out to have nothing to do with CA02, Microsoft fully retired Remote PowerShell basic-auth connections to Exchange Online tenant-wide back in October 2022, independent of any Conditional Access configuration. Rather than chase an increasingly rare legacy client just to force a green result, CA02 was enabled as-is. It serves as defense-in-depth against a protocol surface Microsoft has already been closing off at the platform level, and that finding is itself a more accurate picture of the current state of legacy authentication than a manufactured test would have been.
+        Testing CA02 against a live legacy auth connection was attempted using PowerShell with basic authentication against Exchange Online, and it failed immediately with a WinRM transport error rather than an authentication denial. That failure turned out to have nothing to do with CA02, Microsoft began permanently disabling Remote PowerShell basic-auth connections to Exchange Online in October 2022, independent of any Conditional Access configuration. Rather than chase an increasingly rare legacy client just to force a green result, CA02 was enabled as-is. It serves as defense-in-depth against a protocol surface Microsoft has already been closing off at the platform level, and that finding is itself a more accurate picture of the current state of legacy authentication than a manufactured test would have been.
       </div>
     </section>
 
