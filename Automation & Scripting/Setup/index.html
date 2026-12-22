@@ -252,7 +252,7 @@
 
     <header>
       <h1>Setup</h1>
-      <p class="lead">Before any scripts ran against the domain, a dedicated Privileged Access Workstation and a scoped service account were stood up so automation never touched the lab as a Domain Admin. Click any screenshot to view it larger.</p>
+      <p class="lead">Before writing any scripts, I set up a Privileged Access Workstation and a separate account to run them, so I wasn't working from the domain controller or using my main admin account.</p>
     </header>
 
     <section class="script-list" aria-label="Setup steps">
@@ -278,7 +278,7 @@
           <span class="script-num">2</span>
           <h3 class="script-title">Dedicated Automation Service Account</h3>
         </div>
-        <p class="script-desc">A domain account created specifically to run these scripts, added to the built-in Server Operators security group rather than Domain Admins: enough access to manage AD objects and GPOs, without full domain-level privileges.</p>
+        <p class="script-desc">A domain account created specifically to run these scripts, kept separate from my main admin account.</p>
         <div class="shot-row">
           <div class="shot" onclick="openLightbox('Images/setup2.png', 'whoami confirming the scoped service account')">
             <img src="Images/setup2.png" alt="PowerShell whoami output confirming the lab mt.adminscripts account" loading="lazy" />
