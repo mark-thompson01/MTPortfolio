@@ -293,7 +293,7 @@
           <span class="script-num">3</span>
           <h3 class="script-title">Installing RSAT Tools</h3>
         </div>
-        <p class="script-desc">Installed the RSAT Active Directory PowerShell module and Group Policy Management Console on the PAW, giving the workstation the tools it needs to manage AD and GPOs remotely against the domain controller.</p>
+        <p class="script-desc">RSAT (Remote Server Administration Tools) is Microsoft's set of tools for managing Windows Server roles from another machine, without signing in to the server itself. I installed two pieces on the PAW: the Active Directory PowerShell module for managing users and groups, and the Group Policy Management Console, which also includes the PowerShell commands the GPO scripts use.</p>
         <pre class="code-block"><code>Install-WindowsFeature RSAT-AD-PowerShell, GPMC</code></pre>
         <div class="shot-row">
           <div class="shot" onclick="openLightbox('Images/setup5.png', 'RSAT installation in progress')">
