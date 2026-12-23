@@ -51,6 +51,7 @@
 
     .script-item{
       width:100%;
+      box-sizing:border-box;
       background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
       border:1px solid var(--card-border);
       border-radius:18px;
@@ -285,9 +286,9 @@ foreach ($user in $users) {
 }
 Write-Output "Bulk provisioning complete: $($users.Count) Users processed."</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/ADUserProv1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/ADUserProv1.png', 'Script in ISE')">
             <img src="Images/ADUserProv1.png" alt="New-BulkADUsers.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/ADUserProv2.png', 'Input CSV')">
             <img src="Images/ADUserProv2.png" alt="NewUsers.csv input file" loading="lazy" />
@@ -321,9 +322,9 @@ Set-ADUser -Identity $Username -ChangePasswordAtLogon $true
 
 Write-Output "Password reset for $Username. Change-at-next-logon enforced."</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/passreset1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/passreset1.png', 'Script in ISE')">
             <img src="Images/passreset1.png" alt="Reset-UserPassword.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/passreset2.png', 'Script run')">
             <img src="Images/passreset2.png" alt="PowerShell output confirming password reset" loading="lazy" />
@@ -350,9 +351,9 @@ Backup-GPO -All -Path $backupFolder | Select-Object DisplayName, Id, BackupDirec
 
 Write-Output "GPO backup completed: $backupFolder"</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/gpobackup1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/gpobackup1.png', 'Script in ISE')">
             <img src="Images/gpobackup1.png" alt="GPO-Backup.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/gpobackup2.png', 'Script run')">
             <img src="Images/gpobackup2.png" alt="PowerShell output confirming GPO backup completed" loading="lazy" />
@@ -382,9 +383,9 @@ foreach ($gpo in $allGPOs) {
 }
 Write-Output "Generated $($allGPOs.Count) GPO reports in $reportFolder"</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/gporeport1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/gporeport1.png', 'Script in ISE')">
             <img src="Images/gporeport1.png" alt="GPO-Report.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/gporeport2.png', 'Script run')">
             <img src="Images/gporeport2.png" alt="PowerShell output confirming GPO reports generated" loading="lazy" />
@@ -438,9 +439,9 @@ $($diskReport | ConvertTo-Html -Fragment)
 $html | Out-File -FilePath $reportPath -Encoding UTF8
 Write-Output "Report generated: $reportPath"</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/adsysreport1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/adsysreport1.png', 'Script in ISE')">
             <img src="Images/adsysreport1.png" alt="AD-SystemReport.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/adsysreport2.png', 'Script run')">
             <img src="Images/adsysreport2.png" alt="PowerShell output confirming report generated" loading="lazy" />
@@ -463,7 +464,7 @@ Write-Output "Report generated: $reportPath"</code></pre>
           <span class="script-num">6</span>
           <h3 class="script-title">AD Daily Health Check</h3>
         </div>
-        <p class="script-desc">Pings a defined list of core lab hosts — the domain controller, admin server, client, NAS units, DNS Pi, and firewall — and appends an UP/DOWN status line for each to a daily log file.</p>
+        <p class="script-desc">Pings a defined list of core lab hosts (the domain controller, admin server, client, NAS units, DNS Pi, and firewall) and appends an UP/DOWN status line for each to a daily log file.</p>
         <pre class="code-block"><code>$targets = @{
     "DC01"        = "192.168.20.10"
     "SRV-ADMIN01" = "192.168.20.12"
@@ -484,9 +485,9 @@ foreach ($name in $targets.Keys) {
     "$timestamp`t$name ($ip)`t$status" | Out-File -FilePath $logPath -Append
 }</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/healthcheck1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/healthcheck1.png', 'Script in ISE')">
             <img src="Images/healthcheck1.png" alt="Daily-HealthCheck.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/healthcheck2.png', 'Script run')">
             <img src="Images/healthcheck2.png" alt="PowerShell prompt after running the health check script" loading="lazy" />
@@ -505,7 +506,7 @@ foreach ($name in $targets.Keys) {
           <span class="script-num">7</span>
           <h3 class="script-title">Scheduled Task Automation</h3>
         </div>
-        <p class="script-desc">Registers the health check and GPO backup scripts as native Windows scheduled tasks — the health check daily and the GPO backup weekly — so both run unattended under a limited service account.</p>
+        <p class="script-desc">Registers the health check and GPO backup scripts as native Windows scheduled tasks (the health check daily and the GPO backup weekly) so both run unattended under a limited service account.</p>
         <pre class="code-block"><code># Register the health check on a daily trigger
 $action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Daily-HealthCheck.ps1"
 $trigger = New-ScheduledTaskTrigger -Daily -At 7pm
@@ -532,9 +533,9 @@ $gpoTaskParams = @{
 }
 Register-ScheduledTask @gpoTaskParams</code></pre>
         <div class="shot-row">
-          <div class="shot" onclick="openLightbox('Images/schedau1.png', 'Script — ISE')">
+          <div class="shot" onclick="openLightbox('Images/schedau1.png', 'Script in ISE')">
             <img src="Images/schedau1.png" alt="ScheduledTaskAutomation.ps1 script in PowerShell ISE" loading="lazy" />
-            <span class="shot-caption">Script — ISE <span class="zoom-hint">&#128269;</span></span>
+            <span class="shot-caption">Script in ISE <span class="zoom-hint">&#128269;</span></span>
           </div>
           <div class="shot" onclick="openLightbox('Images/schedau2.png', 'Registered tasks')">
             <img src="Images/schedau2.png" alt="PowerShell output listing the two registered scheduled tasks" loading="lazy" />
