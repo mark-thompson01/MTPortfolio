@@ -339,7 +339,7 @@ Write-Output "Password reset for $Username. Change-at-next-logon enforced."</cod
           <span class="script-num">3</span>
           <h3 class="script-title">GPO Backup</h3>
         </div>
-        <p class="script-desc">Backs up every GPO in the domain into a timestamped folder and exports a manifest CSV mapping each policy's display name and GUID to its backup location, for easy restore reference.</p>
+        <p class="script-desc">Backs up every GPO in the domain into a timestamped folder and exports a manifest CSV mapping each policy's display name and backup ID to its backup location, for easy restore reference.</p>
         <pre class="code-block"><code>$backupRoot = "C:\GPOBackups"
 $timestamp = Get-Date -Format "yyyy-MM-dd_HHmm"
 $backupFolder = Join-Path $backupRoot $timestamp
