@@ -176,7 +176,7 @@
     <div class="meta-card">
       <p>This page walks through PowerShell-based administration of the mtlab.local home lab environment. Commands are executed against a Windows Server 2022 domain controller (DC01) and the Hyper-V host (SRV-HYPERV-01), covering the full stack of services deployed across the lab: Active Directory, DHCP, DNS, Hyper-V, and Group Policy.</p>
       <p>All commands are run under the <code>LAB\MT.Admin</code> privileged account. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. The point is to manage every service from one PowerShell window on DC01 instead of opening a separate console for each one.</p>
-      <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> verification via <code>Invoke-Command</code> is demonstrated against MTClient1 after enabling PSRemoting on it.</p>
+      <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> check via <code>Invoke-Command</code> is run against MTClient1 after enabling PSRemoting on it.</p>
       <div class="meta-grid">
         <div class="meta-item"><span class="k">Domain</span><span class="v">mtlab.local</span></div>
         <div class="meta-item"><span class="k">Domain Controller</span><span class="v">DC01</span></div>
@@ -305,7 +305,7 @@ hostname</code></pre>
       <!-- ============ SECTION 2 ============ -->
       <section class="section-block" id="sec2">
         <h2><span class="sec-num">2</span>Active Directory Administration</h2>
-        <p>Active Directory is the identity foundation of the lab. These cmdlets demonstrate querying and managing the domain structure, user accounts, and security groups, reflecting day-to-day AD administration tasks common in enterprise environments.</p>
+        <p>Active Directory is the identity foundation of the lab. These cmdlets query and manage the domain structure, user accounts, and security groups, which covers most day-to-day AD administration.</p>
 
         <div class="subsection" id="2-1">
           <h3>2.1 Domain Structure Query</h3>
@@ -329,7 +329,7 @@ hostname</code></pre>
 
         <div class="subsection" id="2-3">
           <h3>2.3 Security Group Membership</h3>
-          <p>Domain Admins and Protected Users group membership is verified. MT.Admin is confirmed in both groups, reflecting the privileged account configuration established during AD setup.</p>
+          <p>Domain Admins and Protected Users group membership is verified. MT.Admin is confirmed in both groups, as set up during the AD build.</p>
           <pre class="cmd-block"><code>Get-ADGroupMember -Identity 'Domain Admins' | Select-Object Name, SamAccountName, objectClass</code></pre>
           <figure class="shot">
             <img src="Images/AD3.png" alt="Get-ADGroupMember for Domain Admins showing Administrator and MT.Admin" loading="lazy" />
@@ -392,7 +392,7 @@ Get-ADUser -Identity 'Test.User' | Select-Object Name, Enabled</code></pre>
       <!-- ============ SECTION 3 ============ -->
       <section class="section-block" id="sec3">
         <h2><span class="sec-num">3</span>DHCP Administration</h2>
-        <p>The DHCP Server role is installed on DC01 and serves three VLAN scopes across the lab. These cmdlets query scope configuration, active lease data, and server authorization status, demonstrating programmatic visibility into DHCP without relying on the Server Manager GUI.</p>
+        <p>The DHCP Server role is installed on DC01 and serves three VLAN scopes across the lab. These cmdlets query scope configuration, active lease data, and server authorization status, all without opening the DHCP console.</p>
 
         <div class="subsection" id="3-1">
           <h3>3.1 Scope Inventory</h3>
@@ -531,11 +531,11 @@ whoami</code></pre>
       <!-- ============ SECTION 6 ============ -->
       <section class="section-block" id="sec6">
         <h2><span class="sec-num">6</span>System Health and Reporting</h2>
-        <p>A system health check is run against DC01 to confirm disk space, service status, recent event log errors, and server uptime. This reflects the kind of operational reporting a sysadmin would run routinely to validate server health.</p>
+        <p>A system health check is run against DC01 to confirm disk space, service status, recent event log errors, and server uptime. It's the same kind of routine check a sysadmin runs to confirm a server is healthy.</p>
 
         <div class="subsection" id="6-1">
           <h3>6.1 Disk Space</h3>
-          <p>Filesystem drives are queried to confirm available space on DC01. The C: drive shows approximately 16.7GB used and 109.8GB free.</p>
+          <p>Filesystem drives are queried to confirm available space on DC01. The C: drive shows approximately 16.7GB used and 109.6GB free.</p>
           <pre class="cmd-block"><code>Get-PSDrive -PSProvider FileSystem | Select-Object Name, Used, Free</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/SysH&R1.png" alt="Get-PSDrive output showing used and free space on the C and D drives" loading="lazy" />
@@ -578,7 +578,7 @@ whoami</code></pre>
       <!-- ============ SECTION 7 ============ -->
       <section class="section-block" id="sec7">
         <h2><span class="sec-num">7</span>Group Policy Administration</h2>
-        <p>Group Policy cmdlets require the GroupPolicy module, which is part of the GPMC RSAT tools installed on DC01. These commands demonstrate querying, auditing, and verifying GPO configuration across the mtlab.local domain.</p>
+        <p>Group Policy cmdlets require the GroupPolicy module, which is part of the GPMC RSAT tools installed on DC01. These commands query, audit, and verify GPO configuration across the mtlab.local domain.</p>
         <p>Remote policy verification via Invoke-Command requires WinRM to be enabled on the target client. MTClient1 is prepared by enabling PSRemoting before the remote gpresult command is run.</p>
 
         <div class="subsection" id="7-1">
