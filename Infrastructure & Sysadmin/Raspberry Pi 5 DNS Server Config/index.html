@@ -289,7 +289,7 @@
     <!-- 1. Overview -->
     <section class="section">
       <h2><span class="num">1</span>Overview</h2>
-      <p>The Raspberry Pi 5 serves as the secondary (backup) DNS server for the MTPortfolio lab network, running <strong>BIND9</strong> (Berkeley Internet Name Domain). It acts as a failover DNS resolver, forwarding external internet queries to upstream resolvers when the primary DNS server is available, and handling all DNS resolution when the primary goes offline.</p>
+      <p>The Raspberry Pi 5 serves as the secondary (backup) DNS server for the MTPortfolio lab network, running <strong>BIND9</strong> (Berkeley Internet Name Domain). It forwards internet queries to Google and Cloudflare, so clients can still resolve internet names if the Windows Server DC is unavailable. It doesn't hold the mtlab.local zone, so internal lookups still depend on the DC.</p>
       <p>All client devices across VLAN 10, VLAN 20, and VLAN 40 are configured to use the Windows Server DC at <span class="ip-pill">192.168.20.10</span> as their primary DNS server, with the Raspberry Pi 5 BIND9 at <span class="ip-pill">192.168.10.5</span> as the secondary backup DNS.</p>
     </section>
 
@@ -312,16 +312,19 @@
     <!-- 3. DNS Resolution Architecture -->
     <section class="section">
       <h2><span class="num">3</span>DNS Resolution Architecture</h2>
-      <p>The DNS chain for the MTPortfolio lab works as follows:</p>
+      <p>Clients ask the Windows Server DC first and use the Pi if the DC doesn't respond:</p>
       <div class="arch-box">Client DNS query
-     <span class="arrow">↓</span>
-<span class="node">Raspberry Pi 5 BIND9 (192.168.10.5)</span>  <span class="arrow">←</span> Secondary/Backup DNS (failover)
-     <span class="arrow">↓</span>
-     └── Internet queries  <span class="arrow">→</span>  Google DNS (8.8.8.8) / Cloudflare (1.1.1.1)</div>
+     │
+     ├── Primary: <span class="node">Windows Server DC (192.168.20.10)</span>
+     │        ├── mtlab.local       <span class="arrow">→</span>  answered by the DC
+     │        └── Internet queries  <span class="arrow">→</span>  Google DNS (8.8.8.8) / Cloudflare (1.1.1.1)
+     │
+     └── Backup: <span class="node">Raspberry Pi 5 BIND9 (192.168.10.5)</span>
+              └── Internet queries  <span class="arrow">→</span>  Google DNS (8.8.8.8) / Cloudflare (1.1.1.1)</div>
       <table>
-        <tr><th>Query Type</th><th>Queries</th><th>Forwards To</th><th>Resolves</th></tr>
-        <tr><td>External / Internet</td><td>192.168.10.5 (BIND9)</td><td>8.8.8.8 / 1.1.1.1 (Google &amp; Cloudflare)</td><td>Public internet hostnames (failover)</td></tr>
-        <tr><td>Internet / external</td><td>192.168.10.5 (BIND9)</td><td>8.8.8.8 / 1.1.1.1</td><td>Public internet hostnames</td></tr>
+        <tr><th>Query Type</th><th>Primary: Windows Server DC</th><th>Backup: Raspberry Pi 5</th></tr>
+        <tr><td>Internal (mtlab.local)</td><td>Answers from its own zone</td><td>Can't resolve</td></tr>
+        <tr><td>Internet</td><td>Forwards to 8.8.8.8 / 1.1.1.1</td><td>Forwards to 8.8.8.8 / 1.1.1.1</td></tr>
       </table>
     </section>
 
@@ -415,10 +418,10 @@
         <figcaption>Opening named.conf.options to set forwarders and query restrictions.</figcaption>
       </figure>
 
-      <p>The default template before edits:</p>
+      <p>An earlier version of the file, before these edits:</p>
       <figure>
-        <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns10.png" alt="Default named.conf.options template with commented forwarder examples">
-        <figcaption>Default named.conf.options template, prior to setting forwarders and locking down allow-query.</figcaption>
+        <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns10.png" alt="Earlier named.conf.options with 192.168.50.10 as a forwarder and allow-query set to any">
+        <figcaption>Earlier named.conf.options, before removing the old Windows Server forwarder and restricting allow-query.</figcaption>
       </figure>
 
       <p>Replacing the contents with the corrected configuration, forwarders pointed at Google and Cloudflare, with queries restricted to lab subnets only:</p>
@@ -471,7 +474,7 @@
         <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns14.png" alt="named.conf.local with no zones defined, comments explaining internal resolution is handled elsewhere">
         <figcaption>named.conf.local left with no zone definitions, internal mtlab.local resolution stays with the Windows Server DC.</figcaption>
       </figure>
-      <p class="note">Note: The named.conf.local file contains no zone definitions. The Pi does not handle internal mtlab.local resolution, that remains the responsibility of the Windows Server DC as the authoritative primary DNS. The Pi forwards all external queries to upstream public resolvers and serves as a failover DNS only.</p>
+      <p class="note">Note: The named.conf.local file contains no zone definitions. The Pi does not handle internal mtlab.local resolution, that remains the responsibility of the Windows Server DC as the authoritative primary DNS. The Pi forwards external queries to upstream public resolvers, so it's a backup for internet names only.</p>
     </section>
 
     <!-- 7. Verify Configuration & Enable Service -->
@@ -490,14 +493,12 @@
       </figure>
 
       <h3>7.2 – 7.4 Enable, Start, and Verify the Service</h3>
-      <pre><code>sudo systemctl unmask bind9
-sudo systemctl enable bind9
-sudo systemctl start bind9
-sudo systemctl restart bind9
-sudo systemctl status bind9
+      <pre><code>sudo systemctl enable named
+sudo systemctl start named
+sudo systemctl restart named
 sudo systemctl status named
 
-<span class="cmt"># Both bind9 and named should show active (running)</span></code></pre>
+<span class="cmt"># Should show active (running)</span></code></pre>
       <figure>
         <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns17.png" alt="systemctl status named showing the service active and running, with all zones loaded">
         <figcaption>named.service active (running), zones loaded, service started successfully.</figcaption>
@@ -531,14 +532,14 @@ dig @192.168.10.5 google.com</code></pre>
       <p>Commands to check and manage the BIND9 DNS service at any time:</p>
       <table>
         <tr><th>Command</th><th>Purpose</th></tr>
-        <tr><td><code>sudo systemctl status bind9</code></td><td>Check BIND9 service status</td></tr>
-        <tr><td><code>sudo systemctl restart bind9</code></td><td>Restart BIND9 after config changes</td></tr>
+        <tr><td><code>sudo systemctl status named</code></td><td>Check BIND9 service status</td></tr>
+        <tr><td><code>sudo systemctl restart named</code></td><td>Restart BIND9 after config changes</td></tr>
         <tr><td><code>sudo named-checkconf</code></td><td>Verify configuration file syntax</td></tr>
         <tr><td><code>sudo rndc flush</code></td><td>Flush the DNS cache</td></tr>
         <tr><td><code>sudo rndc status</code></td><td>Show BIND9 runtime status</td></tr>
         <tr><td><code>dig @192.168.10.5 google.com</code></td><td>Test internet DNS resolution</td></tr>
         <tr><td><code>dig @192.168.10.5 cloudflare.com</code></td><td>Test external DNS resolution (Cloudflare)</td></tr>
-        <tr><td><code>tail -f /var/log/syslog | grep named</code></td><td>Monitor BIND9 logs in real time</td></tr>
+        <tr><td><code>sudo journalctl -u named -f</code></td><td>Monitor BIND9 logs in real time</td></tr>
         <tr><td><code>ip addr show eth0</code></td><td>Verify static IP assignment</td></tr>
       </table>
     </section>
