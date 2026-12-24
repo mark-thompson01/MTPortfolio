@@ -175,7 +175,7 @@
 
     <div class="meta-card">
       <p>This page walks through PowerShell-based administration of the mtlab.local home lab environment. Commands are executed against a Windows Server 2022 domain controller (DC01) and the Hyper-V host (SRV-HYPERV-01), covering the full stack of services deployed across the lab: Active Directory, DHCP, DNS, Hyper-V, and Group Policy.</p>
-      <p>All commands are run under the <code>LAB\MT.Admin</code> privileged account. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. The point is to manage every service from one PowerShell window on DC01 instead of opening a separate console for each one.</p>
+      <p>Most commands are run under the <code>LAB\MT.Admin</code> privileged account. The exception is the Hyper-V host: it isn't domain-joined, so it can't authenticate domain accounts, and commands against it use a local account on the host (Lab-Client) instead. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. The point is to manage every service from one PowerShell window on DC01 instead of opening a separate console for each one.</p>
       <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> check via <code>Invoke-Command</code> is run against MTClient1 after enabling PSRemoting on it.</p>
       <div class="meta-grid">
         <div class="meta-item"><span class="k">Domain</span><span class="v">mtlab.local</span></div>
@@ -655,7 +655,7 @@ Get-GPO -Name 'Corp-Drive-Mapping' | Select-Object DisplayName, Id, GpoStatus</c
       <!-- ============ SUMMARY ============ -->
       <section class="section-block" id="summary">
         <h2>Summary</h2>
-        <p>This page covered PowerShell-based administration of the mtlab.local lab environment across seven operational subsections. All commands were executed under the LAB\MT.Admin privileged account from DC01.mtlab.local, with Hyper-V management performed via a remote PSSession to SRV-HYPERV-01.</p>
+        <p>This page covered PowerShell-based administration of the mtlab.local lab environment across seven operational subsections. Commands were run from DC01.mtlab.local under the LAB\MT.Admin privileged account, except Hyper-V management, which ran in a remote PSSession to SRV-HYPERV-01 under its local Lab-Client account.</p>
         <p>The following was demonstrated:</p>
         <ul class="summary-list">
           <li>Verified and configured PowerShell execution policy (RemoteSigned at LocalMachine scope)</li>
