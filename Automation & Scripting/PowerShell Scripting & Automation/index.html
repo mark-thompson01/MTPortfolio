@@ -253,7 +253,7 @@
 
     <header>
       <h1>PowerShell Scripting & Automation</h1>
-      <p class="lead">Seven PowerShell scripts written for the home lab, covering AD provisioning, password resets, GPO backup and reporting, system reporting, health monitoring, and scheduled task automation. Click any screenshot to view it full size.</p>
+      <p class="lead">Seven PowerShell scripts written for the home lab, covering AD provisioning, password resets, GPO backup and reporting, system reporting, health monitoring, and scheduled task automation.</p>
     </header>
 
     <section class="script-list" aria-label="PowerShell scripts">
@@ -458,11 +458,11 @@ Write-Output "Report generated: $reportPath"</code></pre>
         </div>
       </article>
 
-      <!-- 6: AD Daily Health Check -->
+      <!-- 6: Daily Lab Health Check -->
       <article class="script-item">
         <div class="script-head">
           <span class="script-num">6</span>
-          <h3 class="script-title">AD Daily Health Check</h3>
+          <h3 class="script-title">Daily Lab Health Check</h3>
         </div>
         <p class="script-desc">Pings a defined list of core lab hosts (the domain controller, admin server, client, NAS units, DNS Pi, and firewall) and appends an UP/DOWN status line for each to a daily log file.</p>
         <pre class="code-block"><code>$targets = @{
@@ -506,7 +506,7 @@ foreach ($name in $targets.Keys) {
           <span class="script-num">7</span>
           <h3 class="script-title">Scheduled Task Automation</h3>
         </div>
-        <p class="script-desc">Registers the health check and GPO backup scripts as native Windows scheduled tasks (the health check daily and the GPO backup weekly) so both run unattended under a limited service account.</p>
+        <p class="script-desc">Registers the health check and GPO backup scripts as native Windows scheduled tasks (the health check daily and the GPO backup weekly) so both run unattended under a dedicated automation account.</p>
         <pre class="code-block"><code># Register the health check on a daily trigger
 $action = New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\Scripts\Daily-HealthCheck.ps1"
 $trigger = New-ScheduledTaskTrigger -Daily -At 7pm
