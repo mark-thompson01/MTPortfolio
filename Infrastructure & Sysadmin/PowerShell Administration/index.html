@@ -506,12 +506,13 @@ Get-DhcpServerv4Lease -ScopeId 192.168.40.0</code></pre>
 
         <div class="subsection" id="5-4">
           <h3>5.4 VM Disk Path</h3>
-          <p>The VHDX path for the Ubuntu Server VM created earlier is queried to confirm the virtual disk location on the D: drive of SRV-HYPERV-01.</p>
+          <p>The virtual disk path for the Ubuntu Server VM created earlier is queried to confirm the disk location on the D: drive of SRV-HYPERV-01.</p>
           <pre class="cmd-block"><code>Get-VMHardDiskDrive -VMName 'Ubuntu Server' | Select-Object VMName, Path</code></pre>
           <figure class="shot shot-lg">
-            <img src="Images/hypervadmin5.png" alt="Get-VMHardDiskDrive output showing the Ubuntu Server VHDX path on the D: drive" loading="lazy" />
-            <figcaption><span>Ubuntu Server VHDX location</span></figcaption>
+            <img src="Images/hypervadmin5.png" alt="Get-VMHardDiskDrive output showing the Ubuntu Server virtual disk path (.avhdx) on the D: drive" loading="lazy" />
+            <figcaption><span>Ubuntu Server virtual disk location</span></figcaption>
           </figure>
+          <p>The path ends in .avhdx, which means the VM has a checkpoint: Hyper-V writes changes to this differencing disk, and the original .vhdx sits behind it as the parent.</p>
         </div>
 
         <div class="subsection" id="5-5">
@@ -666,7 +667,7 @@ Get-GPO -Name 'Corp-Drive-Mapping' | Select-Object DisplayName, Id, GpoStatus</c
           <li>Queried DHCP scopes and utilization statistics across VLAN 10, 20, and 40, and active leases on VLAN 40</li>
           <li>Confirmed DHCP server is domain-joined and authorized in Active Directory</li>
           <li>Queried DNS zones, forwarder configuration, and resource records in the mtlab.local forward zone</li>
-          <li>Managed Hyper-V remotely: VM inventory, virtual switch configuration, and VHDX disk path verification</li>
+          <li>Queried Hyper-V remotely: VM inventory, virtual switch configuration, and the Ubuntu Server's virtual disk path</li>
           <li>Performed a system health check covering disk space, critical service status, recent event log errors, and server uptime</li>
           <li>Queried the full GPO inventory, individual GPO GUIDs, OU inheritance chain, and security filtering permissions</li>
           <li>Enabled WinRM on MTClient1 and verified applied Group Policy via remote Invoke-Command gpresult</li>
