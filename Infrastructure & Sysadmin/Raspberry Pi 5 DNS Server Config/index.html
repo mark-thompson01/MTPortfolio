@@ -283,7 +283,7 @@
 
     <header>
       <h1>Raspberry Pi 5 DNS Server Config</h1>
-      <p class="lead">BIND9 configuration showcase, standing up a Raspberry Pi 5 as the secondary, failover DNS resolver for the MTPortfolio lab network.</p>
+      <p class="lead">BIND9 on a Raspberry Pi 5 as the backup DNS resolver for the MTPortfolio lab network.</p>
     </header>
 
     <!-- 1. Overview -->
@@ -538,7 +538,6 @@ dig @192.168.10.5 google.com</code></pre>
         <tr><td><code>sudo rndc flush</code></td><td>Flush the DNS cache</td></tr>
         <tr><td><code>sudo rndc status</code></td><td>Show BIND9 runtime status</td></tr>
         <tr><td><code>dig @192.168.10.5 google.com</code></td><td>Test internet DNS resolution</td></tr>
-        <tr><td><code>dig @192.168.10.5 cloudflare.com</code></td><td>Test external DNS resolution (Cloudflare)</td></tr>
         <tr><td><code>sudo journalctl -u named -f</code></td><td>Monitor BIND9 logs in real time</td></tr>
         <tr><td><code>ip addr show eth0</code></td><td>Verify static IP assignment</td></tr>
       </table>
