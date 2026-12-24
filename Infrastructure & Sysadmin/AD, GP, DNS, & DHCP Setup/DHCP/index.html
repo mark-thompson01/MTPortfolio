@@ -229,7 +229,7 @@
       <p>A DHCP server needs a static IP address. If its address changes, the DHCP relay on the switch and any scope option that lists it as a DNS server point to the wrong place.</p>
       <p>When the DHCP role was installed, DC01 was at 192.168.50.10, which is the address on the Server Selection screen below. It was then moved to VLAN 20. The screenshot shows its current static settings: IP address 192.168.20.10, subnet mask 255.255.255.0, default gateway 192.168.20.1, and preferred DNS server 127.0.0.1. The loopback address points DC01 at its own DNS service, which holds the mtlab.local zone. It's the only domain controller, so there's no second DNS server to list for the domain.</p>
 
-      <figure class="shot">
+      <figure class="shot" style="width:min(500px, 94vw)">
         <img src="Images/ac1-DomainStaticIP.png" alt="Ethernet Properties, IPv4 settings showing static IP 192.168.20.10, gateway 192.168.20.1, and preferred DNS 127.0.0.1" loading="lazy">
         <figcaption>Current static IP configuration on DC01, with DNS pointed at loopback.</figcaption>
       </figure>
