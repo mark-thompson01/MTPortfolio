@@ -367,9 +367,9 @@ Get-ADUser -Identity 'MT.Admin' -Properties * | Select-Object Name, SamAccountNa
         <div class="subsection" id="2-6">
           <h3>2.6 User Lifecycle: Create, Modify, Disable</h3>
           <p>A test user account is provisioned to demonstrate the full AD user management lifecycle. The account is created in the Corp\Users OU with a secure password, updated with department and title attributes, and then disabled to simulate an offboarding workflow.</p>
-          <pre class="cmd-block"><code>New-ADUser -Name 'Test.User' -SamAccountName 'Test.User' -UserPrincipalName 'Test.User@mtlab.local' \
-  -Path 'OU=Users,OU=Corp,DC=mtlab,DC=local' \
-  -AccountPassword (ConvertTo-SecureString 'Lab@12345!' -AsPlainText -Force) -Enabled $true
+          <pre class="cmd-block"><code>New-ADUser -Name 'Test.User' -SamAccountName 'Test.User' -UserPrincipalName 'Test.User@mtlab.local' `
+  -Path 'OU=Users,OU=Corp,DC=mtlab,DC=local' `
+  -AccountPassword (ConvertTo-SecureString 'Labs@1234!' -AsPlainText -Force) -Enabled $true
 
 Get-ADUser -Identity 'Test.User' | Select-Object Name, SamAccountName, Enabled
 
