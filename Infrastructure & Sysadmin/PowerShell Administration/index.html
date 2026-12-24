@@ -65,7 +65,7 @@
       box-shadow:var(--shadow); padding:22px 26px;
     }
     .toc h4{margin:0 0 12px;font-size:0.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-    .toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+    .toc ul{margin:0;padding-left:0;list-style:none;columns:2;column-gap:28px}
     .toc li{margin-bottom:8px;break-inside:avoid}
     .toc a{color:var(--text);text-decoration:none;font-size:0.94rem}
     .toc a:hover{color:var(--brand)}
@@ -187,7 +187,7 @@
 
     <nav class="toc" aria-label="Table of contents">
       <h4>On this page</h4>
-      <ol>
+      <ul>
         <li><a href="#sec1">1. Environment Setup</a></li>
         <li><a href="#sec2">2. Active Directory Administration</a></li>
         <li><a href="#sec3">3. DHCP Administration</a></li>
@@ -196,7 +196,7 @@
         <li><a href="#sec6">6. System Health and Reporting</a></li>
         <li><a href="#sec7">7. Group Policy Administration</a></li>
         <li><a href="#summary">Summary</a></li>
-      </ol>
+      </ul>
     </nav>
 
     <main>
@@ -583,7 +583,7 @@ whoami</code></pre>
 
         <div class="subsection" id="7-1">
           <h3>7.1 Preparing Remote Client for Policy Verification</h3>
-          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20) and DC01's TrustedHosts list is updated to include it. This allows Invoke-Command to run gpresult remotely against the client.</p>
+          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20, later moved to the Management VLAN as a jump host) and DC01's TrustedHosts list is updated to include it. This allows Invoke-Command to run gpresult remotely against the client.</p>
           <pre class="cmd-block"><code><span class="cmt"># On DC01:</span>
 Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'SRV-HYPERV-01,MTClient1' -Force
 
@@ -638,7 +638,7 @@ Get-GPO -Name 'Corp-Drive-Mapping' | Select-Object DisplayName, Id, GpoStatus</c
 
         <div class="subsection" id="7-6">
           <h3>7.6 Remote Policy Verification</h3>
-          <p>The applied Group Policy result set is queried remotely from MTClient1 using Invoke-Command. This confirms which GPOs have been applied to both the computer and the currently logged-in user, and identifies any policies that were filtered out.</p>
+          <p>The applied Group Policy result set is queried remotely from MTClient1 using Invoke-Command. This confirms which GPOs have been applied to the computer and to the account running the command (MT.Admin), and identifies any policies that were filtered out.</p>
           <pre class="cmd-block"><code>Invoke-Command -ComputerName MTClient1 -ScriptBlock { gpresult /r }</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/gppsadmin5.png" alt="Remote gpresult output showing computer settings and applied GPOs on MTClient1" loading="lazy" />
