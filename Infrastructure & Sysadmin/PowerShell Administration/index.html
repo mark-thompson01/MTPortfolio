@@ -444,7 +444,7 @@ Get-DhcpServerv4Lease -ScopeId 192.168.40.0</code></pre>
 
         <div class="subsection" id="4-2">
           <h3>4.2 Forwarder Configuration</h3>
-          <p>DNS forwarders are queried to confirm external resolution is configured correctly. DC01 forwards queries it cannot answer locally to 8.8.8.8 (Google) and 1.1.1.1 (Cloudflare). The absence of the Raspberry Pi or DC01's own IP in the forwarder list is expected: DC01 is authoritative and does not forward to itself, and the Pi is a peer resolver, not a forwarder.</p>
+          <p>DNS forwarders are queried to confirm external resolution is configured correctly. DC01 forwards queries it cannot answer locally to 8.8.8.8 (Google) and 1.1.1.1 (Cloudflare). The Raspberry Pi isn't in this list, which is expected: it's a separate backup resolver that clients use directly, not a server DC01 forwards to.</p>
           <pre class="cmd-block"><code>Get-DnsServerForwarder</code></pre>
           <figure class="shot">
             <img src="Images/dnsadmin2.png" alt="Get-DnsServerForwarder output showing 8.8.8.8 and 1.1.1.1" loading="lazy" />
