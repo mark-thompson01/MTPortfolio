@@ -267,21 +267,21 @@
       <p class="meta">
         <span>Domain: mtlab.local</span>·
         <span>Domain Controller: DC01.mtlab.local</span>·
-        <span>Host: SRV-HYPER-01</span>
+        <span>Host: SRV-HYPERV-01</span>
       </p>
     </header>
 
     <article class="article">
       <h2>Overview</h2>
-      <p>With the Hyper-V host configured and the Windows Server 2022 virtual machine deployed on SRV-HYPER-01, the next step in the lab build was to stand up Active Directory Domain Services (AD DS) and promote the server to a domain controller. This document covers the full process: installing the AD DS role through Server Manager, running the AD DS Configuration Wizard to promote the VM to a domain controller for a new forest, and then building out the initial Active Directory environment with an organizational unit structure, user accounts, and basic account security hardening.</p>
-      <p>The domain established for the lab is mtlab.local, with DC01.mtlab.local serving as the primary domain controller at IP address 192.168.20.10. All work documented here was performed inside the Windows Server 2022 VM running on the Hyper-V host.</p>
+      <p>With the Hyper-V host configured and the Windows Server 2022 virtual machine deployed on SRV-HYPERV-01, the next step in the lab build was to stand up Active Directory Domain Services (AD DS) and promote the server to a domain controller. This document covers the full process: installing the AD DS role through Server Manager, running the AD DS Configuration Wizard to promote the VM to a domain controller for a new forest, and then building out the initial Active Directory environment with an organizational unit structure, user accounts, and basic account security hardening.</p>
+      <p>The domain established for the lab is mtlab.local, with DC01.mtlab.local serving as the only domain controller at IP address 192.168.20.10. All work documented here was performed inside the Windows Server 2022 VM running on the Hyper-V host.</p>
 
       <table class="info-table">
         <tr><th>Domain</th><td>mtlab.local</td></tr>
         <tr><th>NetBIOS Name</th><td>LAB</td></tr>
         <tr><th>Domain Controller</th><td>DC01.mtlab.local</td></tr>
         <tr><th>DC IP Address</th><td>192.168.20.10</td></tr>
-        <tr><th>Host</th><td>SRV-HYPER-01</td></tr>
+        <tr><th>Host</th><td>SRV-HYPERV-01</td></tr>
         <tr><th>OS</th><td>Windows Server 2022 Standard Evaluation</td></tr>
         <tr><th>Forest Functional Level</th><td>Windows Server 2016</td></tr>
         <tr><th>Domain Functional Level</th><td>Windows Server 2016</td></tr>
@@ -291,14 +291,14 @@
       <p>Before the server can be promoted to a domain controller, the Active Directory Domain Services role must be installed. This is done through the Add Roles and Features Wizard in Server Manager.</p>
 
       <h3>Launching the Wizard</h3>
-      <p>From the Server Manager Dashboard, the Add Roles and Features Wizard was launched. At this point the server already had DHCP, DNS, and File and Storage Services roles in place, with AD DS still to be added.</p>
+      <p>From the Server Manager Dashboard, the Add Roles and Features Wizard was launched.</p>
       <figure class="shot large">
         <img src="Images/ADSetup1.png" alt="Server Manager Dashboard before AD DS role installation" loading="lazy" class="size-lg">
         <figcaption>Server Manager Dashboard before the AD DS role is added.</figcaption>
       </figure>
       <figure class="shot large">
         <img src="Images/ADSetup2.png" alt="Add Roles and Features Wizard, Before You Begin page, DC01.mtlab.local" loading="lazy" class="size-lg">
-        <figcaption>Add Roles and Features Wizard — Before You Begin page, DC01.mtlab.local.</figcaption>
+        <figcaption>Add Roles and Features Wizard: Before You Begin page, DC01.mtlab.local.</figcaption>
       </figure>
 
       <h3>Installation Type</h3>
@@ -340,7 +340,7 @@
       </figure>
 
       <h3>Features</h3>
-      <p>On the Features page, Azure Arc Setup and Group Policy Management were checked. All other features were left at their defaults.</p>
+      <p>No extra features were needed. Azure Arc Setup was already installed, and Group Policy Management was selected along with AD DS.</p>
       <figure class="shot">
         <img src="Images/ADSetup8.png" alt="Select features, Azure Arc Setup and Group Policy Management checked" loading="lazy">
         <figcaption>Azure Arc Setup and Group Policy Management checked on the Features page.</figcaption>
@@ -357,7 +357,7 @@
       <p>The Confirm Installation Selections page showed the full list of roles and features to be installed. Auto-restart was initially unchecked.</p>
       <figure class="shot">
         <img src="Images/ADSetup10.png" alt="Confirm installation selections, auto-restart unchecked" loading="lazy">
-        <figcaption>Confirm installation selections — auto-restart unchecked.</figcaption>
+        <figcaption>Confirm installation selections: auto-restart unchecked.</figcaption>
       </figure>
 
       <p>The auto-restart option was then enabled. A confirmation dialog appeared warning that the server would restart automatically without additional notification if required. Yes was clicked to allow automatic restarts.</p>
@@ -373,17 +373,17 @@
       <p>Installation was started. The progress bar advanced through the role installation.</p>
       <figure class="shot">
         <img src="Images/ADSetup13.png" alt="Installation progress, starting" loading="lazy">
-        <figcaption>Installation progress — starting.</figcaption>
+        <figcaption>Installation progress: starting.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/ADSetup14.png" alt="Installation progress, advancing" loading="lazy">
-        <figcaption>Installation progress — advancing.</figcaption>
+        <figcaption>Installation progress: advancing.</figcaption>
       </figure>
 
       <p>Installation completed successfully. The Results page showed the message: <em>Configuration required. Installation succeeded on DC01.mtlab.local.</em> A prompt to promote this server to a domain controller appeared as a next step.</p>
       <figure class="shot">
         <img src="Images/ADSetup15.png" alt="Installation complete, Promote this server to a domain controller link visible" loading="lazy">
-        <figcaption>Installation complete — Promote this server to a domain controller link visible.</figcaption>
+        <figcaption>Installation complete, with the Promote this server to a domain controller link visible.</figcaption>
       </figure>
 
       <h2>Part 2: Domain Controller Promotion</h2>
@@ -393,20 +393,20 @@
       <p>After the role installation completed, Server Manager displayed a post-deployment configuration alert under the flag icon: <em>Configuration required for Active Directory Domain Services at DC01.</em> The Promote this server to a domain controller link was clicked to launch the AD DS Configuration Wizard.</p>
       <figure class="shot large">
         <img src="Images/ADSetup16.png" alt="Server Manager Dashboard, post-deployment configuration notification" loading="lazy" class="size-lg">
-        <figcaption>Server Manager Dashboard — post-deployment configuration notification.</figcaption>
+        <figcaption>Server Manager Dashboard: post-deployment configuration notification.</figcaption>
       </figure>
 
       <h3>Deployment Configuration: Adding a New Forest</h3>
       <p>The AD DS Configuration Wizard opened to the Deployment Configuration page. The default selection of Add a domain controller to an existing domain was shown first, but since this is a new lab environment with no existing domain, Add a new forest was selected instead.</p>
       <figure class="shot">
         <img src="Images/ADSetup17.png" alt="Deployment Configuration, default Add a domain controller to existing domain shown" loading="lazy">
-        <figcaption>Deployment Configuration — default option shown before selecting Add a new forest.</figcaption>
+        <figcaption>Deployment Configuration: default option shown before selecting Add a new forest.</figcaption>
       </figure>
 
       <p>With Add a new forest selected, the Root domain name field was filled in as mtlab.local.</p>
       <figure class="shot">
         <img src="Images/ADSetup18.png" alt="Deployment Configuration, Add a new forest selected, Root domain name mtlab.local" loading="lazy">
-        <figcaption>Add a new forest selected — Root domain name: mtlab.local.</figcaption>
+        <figcaption>Add a new forest selected (Root domain name: mtlab.local).</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/ADSetup19.png" alt="Deployment Configuration, proceeding with Add a new forest" loading="lazy">
@@ -425,22 +425,22 @@
       <p>The Directory Services Restore Mode (DSRM) password was set on this page. This password is used to access the server in Directory Services Restore Mode for AD recovery purposes and is separate from the domain Administrator password.</p>
       <figure class="shot">
         <img src="Images/ADSetup20.png" alt="Domain Controller Options, functional levels set to Windows Server 2016, DNS and GC checked" loading="lazy">
-        <figcaption>Domain Controller Options — functional levels set to Windows Server 2016, DNS and GC checked.</figcaption>
+        <figcaption>Domain Controller Options: functional levels set to Windows Server 2016, DNS and GC checked.</figcaption>
       </figure>
 
       <h3>DNS Options</h3>
-      <div class="callout"><strong>Note:</strong> The DNS Options page displayed a warning banner: a delegation for this DNS server cannot be created because the authoritative parent zone cannot be found. This is expected behavior in a standalone lab environment — there is no parent DNS infrastructure for mtlab.local to delegate from, so the warning is informational only and requires no action.</div>
+      <div class="callout"><strong>Note:</strong> The DNS Options page displayed a warning banner: a delegation for this DNS server cannot be created because the authoritative parent zone cannot be found. This is expected behavior in a standalone lab environment. There is no parent DNS infrastructure for mtlab.local to delegate from, so the warning is informational only and requires no action.</div>
       <p>Create DNS delegation was left unchecked.</p>
       <figure class="shot">
         <img src="Images/ADSetup21.png" alt="DNS Options, delegation warning, Create DNS delegation unchecked" loading="lazy">
-        <figcaption>DNS Options — delegation warning, Create DNS delegation left unchecked.</figcaption>
+        <figcaption>DNS Options: delegation warning, Create DNS delegation left unchecked.</figcaption>
       </figure>
 
       <h3>Additional Options: NetBIOS Name</h3>
-      <p>The Additional Options page auto-populated the NetBIOS domain name as LAB, derived from the first segment of the mtlab.local domain name. This is the short name used for pre-Windows 2000 style logons in the format LAB\username.</p>
+      <p>The wizard suggests a NetBIOS name based on the first part of the domain name, which would be MTLAB. I changed it to LAB. This is the short name used in logons like LAB\username.</p>
       <figure class="shot">
         <img src="Images/ADSetup22.png" alt="Additional Options, NetBIOS domain name LAB" loading="lazy">
-        <figcaption>Additional Options — NetBIOS domain name: LAB.</figcaption>
+        <figcaption>Additional Options, NetBIOS domain name: LAB.</figcaption>
       </figure>
 
       <h3>Paths</h3>
@@ -452,7 +452,7 @@
       </table>
       <figure class="shot">
         <img src="Images/ADSetup23.png" alt="Paths, all default locations" loading="lazy">
-        <figcaption>Paths — all default storage locations kept.</figcaption>
+        <figcaption>Paths: all default storage locations kept.</figcaption>
       </figure>
 
       <h3>Review Options</h3>
@@ -469,7 +469,7 @@
       </ul>
       <figure class="shot">
         <img src="Images/ADSetup24.png" alt="Review Options summary" loading="lazy">
-        <figcaption>Review Options — full configuration summary.</figcaption>
+        <figcaption>Review Options: full configuration summary.</figcaption>
       </figure>
 
       <h3>Prerequisites Check</h3>
@@ -477,15 +477,15 @@
       <p>Two warnings were present in the results, both expected and non-blocking:</p>
       <ul>
         <li>Windows Server 2022 domain controllers have a default security setting that prevents weaker cryptography algorithms compatible with Windows NT 4.0. This is a default hardening setting and does not affect the lab.</li>
-        <li>A delegation for this DNS server cannot be created because the authoritative parent zone cannot be found — the same message as the DNS Options page, expected in a standalone lab with no parent DNS zone.</li>
+        <li>A delegation for this DNS server cannot be created because the authoritative parent zone cannot be found. This is the same message as the DNS Options page, expected in a standalone lab with no parent DNS zone.</li>
       </ul>
       <figure class="shot">
         <img src="Images/ADSetup25.png" alt="Prerequisites Check in progress" loading="lazy">
-        <figcaption>Prerequisites Check — verifying prerequisites for domain controller operation.</figcaption>
+        <figcaption>Prerequisites Check: verifying prerequisites for domain controller operation.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/ADSetup26.png" alt="Prerequisites Check in progress" loading="lazy">
-        <figcaption>Prerequisites Check — still in progress.</figcaption>
+        <figcaption>Prerequisites Check: still in progress.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/ADSetup27.png" alt="Prerequisites Check passed, green banner: All prerequisite checks passed successfully" loading="lazy">
@@ -496,23 +496,23 @@
       <p>Install was clicked to begin the DC promotion. The Installation page showed progress starting, then moved to configuring the DNS Server service as promotion proceeded.</p>
       <figure class="shot">
         <img src="Images/ADSetup28.png" alt="Installation, progress starting" loading="lazy">
-        <figcaption>Installation progress — starting.</figcaption>
+        <figcaption>Installation progress: starting.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/ADSetup29.png" alt="Installation, Configuring the DNS Server service" loading="lazy">
-        <figcaption>Installation progress — Configuring the DNS Server service.</figcaption>
+        <figcaption>Installation progress: Configuring the DNS Server service.</figcaption>
       </figure>
 
       <p>The Results page showed a green success banner: <em>This server was successfully configured as a domain controller.</em> Immediately after, a "You're about to be signed out" overlay appeared, indicating the server was restarting to complete the promotion.</p>
       <figure class="shot">
         <img src="Images/ADSetup30.png" alt="Results: successfully configured as domain controller, restart overlay" loading="lazy">
-        <figcaption>Domain controller promotion successful — restart overlay.</figcaption>
+        <figcaption>Domain controller promotion successful, with the restart overlay showing.</figcaption>
       </figure>
 
       <p>The VM restarted, applying computer settings during the boot process.</p>
       <figure class="shot">
         <img src="Images/ADSetup31.png" alt="Post-reboot: Applying computer settings" loading="lazy">
-        <figcaption>Post-reboot — applying computer settings.</figcaption>
+        <figcaption>Post-reboot: applying computer settings.</figcaption>
       </figure>
 
       <p>After the reboot, the login screen confirmed the domain promotion was complete. The login now showed LAB\Administrator rather than the local Administrator account, confirming the server was operating as the domain controller for the LAB domain.</p>
@@ -523,26 +523,27 @@
 
       <h2>Part 3: Active Directory Environment Setup</h2>
       <p>With the domain controller up and the domain live, the next step was to build out the initial Active Directory environment. This included opening Active Directory Users and Computers, creating an organizational unit structure to represent a corporate environment, creating user accounts, and hardening the default built-in accounts.</p>
+      <p>Some screenshots in this section come from an earlier lab domain with the same OU and account names.</p>
 
       <h3>Opening Active Directory Users and Computers</h3>
       <p>Active Directory Users and Computers (ADUC) was accessed from Server Manager via Tools &gt; Active Directory Users and Computers. At this stage, Server Manager showed four installed roles: AD DS, DHCP, DNS, and File and Storage Services.</p>
       <figure class="shot">
         <img src="Images/adenvsetup1.png" alt="Server Manager Dashboard, Tools menu, Active Directory Users and Computers highlighted" loading="lazy">
-        <figcaption>Server Manager Tools menu — Active Directory Users and Computers highlighted.</figcaption>
+        <figcaption>Server Manager Tools menu: Active Directory Users and Computers highlighted.</figcaption>
       </figure>
 
       <p>ADUC opened with the default domain structure for mtlab.local. The left pane showed the standard default containers created during domain promotion:</p>
       <ul>
-        <li><strong>Builtin</strong> — built-in domain local security groups</li>
-        <li><strong>Computers</strong> — default container for computer objects</li>
-        <li><strong>Domain Controllers</strong> — organizational unit for DC objects</li>
-        <li><strong>ForeignSecurityPrincipals</strong> — security principals from trusted external domains</li>
-        <li><strong>Managed Service Accounts</strong> — managed service account objects</li>
-        <li><strong>Users</strong> — default container for users and domain-level security groups</li>
+        <li><strong>Builtin</strong>: built-in domain local security groups</li>
+        <li><strong>Computers</strong>: default container for computer objects</li>
+        <li><strong>Domain Controllers</strong>: organizational unit for DC objects</li>
+        <li><strong>ForeignSecurityPrincipals</strong>: security principals from trusted external domains</li>
+        <li><strong>Managed Service Accounts</strong>: managed service account objects</li>
+        <li><strong>Users</strong>: default container for users and domain-level security groups</li>
       </ul>
       <figure class="shot">
         <img src="Images/adenvsetup2.png" alt="ADUC, mtlab.local selected, default containers visible" loading="lazy">
-        <figcaption>ADUC — default containers visible under mtlab.local.</figcaption>
+        <figcaption>ADUC: default containers visible under mtlab.local.</figcaption>
       </figure>
 
       <h3>Creating the Corp Organizational Unit</h3>
@@ -554,7 +555,7 @@
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup4.png" alt="New Object - Organizational Unit, Name Corp, Create in mtlab.local" loading="lazy">
-        <figcaption>New Object — Organizational Unit, Name: Corp.</figcaption>
+        <figcaption>New Object - Organizational Unit, Name: Corp.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup5.png" alt="Corp OU created, visible under mtlab.local" loading="lazy">
@@ -570,24 +571,24 @@
 
       <p>The following sub-OUs were created under Corp:</p>
       <ul>
-        <li><strong>Users</strong> — for standard domain user accounts</li>
-        <li><strong>Engineering</strong> — for engineering department users and resources</li>
-        <li><strong>HR</strong> — for human resources</li>
-        <li><strong>IT</strong> — for IT department accounts</li>
-        <li><strong>Sales</strong> — for sales department users</li>
+        <li><strong>Users</strong>: for standard domain user accounts</li>
+        <li><strong>Engineering</strong>: for engineering department users and resources</li>
+        <li><strong>HR</strong>: for human resources</li>
+        <li><strong>IT</strong>: for IT department accounts</li>
+        <li><strong>Sales</strong>: for sales department users</li>
       </ul>
       <figure class="shot">
         <img src="Images/adenvsetup7.png" alt="New Object - Organizational Unit, Name Users, Create in mtlab.local/Corp" loading="lazy">
-        <figcaption>New Object — Organizational Unit, Name: Users.</figcaption>
+        <figcaption>New Object - Organizational Unit, Name: Users.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup8.png" alt="Corp OU expanded, all sub-OUs visible: Users, Engineering, HR, IT, Sales" loading="lazy">
-        <figcaption>Corp OU expanded — all sub-OUs visible.</figcaption>
+        <figcaption>Corp OU expanded: all sub-OUs visible.</figcaption>
       </figure>
 
       <h3>Creating User Accounts</h3>
 
-      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">MT.User — Standard Domain User</h3>
+      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">MT.User: Standard Domain User</h3>
       <p>A standard domain user account was created in the Corp\Users OU to represent a typical end user. This account is used to demonstrate user object creation and will serve as a test account for policy and permission testing.</p>
       <figure class="shot">
         <img src="Images/adenvsetup16.png" alt="Right-click Corp Users, New > User" loading="lazy">
@@ -602,19 +603,19 @@
       </table>
       <figure class="shot">
         <img src="Images/adenvsetup17.png" alt="New Object - User, MT.User details" loading="lazy">
-        <figcaption>New Object — User, MT.User details.</figcaption>
+        <figcaption>New Object - User, MT.User details.</figcaption>
       </figure>
       <p>The password page was configured with User must change password at next logon checked, consistent with a real-world onboarding workflow.</p>
       <figure class="shot narrow">
         <img src="Images/adenvsetup18.png" alt="New Object - User, password page, must change at next logon checked" loading="lazy" class="size-sm">
-        <figcaption>Password page — must change at next logon checked.</figcaption>
+        <figcaption>Password page: must change at next logon checked.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup19.png" alt="Corp Users OU, MT.User visible in right pane" loading="lazy">
-        <figcaption>Corp\Users OU — MT.User visible in the right pane.</figcaption>
+        <figcaption>Corp\Users OU: MT.User visible in the right pane.</figcaption>
       </figure>
 
-      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Security Operations — Engineering User</h3>
+      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Security Operations: Engineering User</h3>
       <p>A second user was created in the Corp\Engineering OU to populate a department OU with a realistic user account.</p>
       <figure class="shot">
         <img src="Images/adenvsetup20.png" alt="Right-click Corp Engineering, New > User" loading="lazy">
@@ -630,28 +631,28 @@
       </table>
       <figure class="shot">
         <img src="Images/adenvsetup21.png" alt="New Object - User, Security Operations, Create in mtlab.local/Corp/Engineering" loading="lazy">
-        <figcaption>New Object — User, Security Operations.</figcaption>
+        <figcaption>New Object - User, Security Operations.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup22.png" alt="Corp Engineering OU, Security Operations visible in right pane" loading="lazy">
-        <figcaption>Corp\Engineering OU — Security Operations visible.</figcaption>
+        <figcaption>Corp\Engineering OU: Security Operations visible.</figcaption>
       </figure>
 
-      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">MT.Admin — Domain Admin Account</h3>
-      <p>A dedicated domain admin account was created to avoid using the built-in Administrator account for day-to-day administration. This follows the principle of least privilege at the admin level: the built-in Administrator is disabled, and a named admin account is used instead, making administrative actions attributable and auditable.</p>
+      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">MT.Admin: Domain Admin Account</h3>
+      <p>A dedicated domain admin account was created to avoid using the built-in Administrator account for day-to-day administration. Using a named admin account means changes can be traced to a specific account instead of a shared default one.</p>
       <figure class="shot">
         <img src="Images/adenvsetup9.png" alt="MT.Admin Properties, General tab, First name MT.Admin" loading="lazy">
-        <figcaption>MT.Admin Properties — General tab.</figcaption>
+        <figcaption>MT.Admin Properties: General tab.</figcaption>
       </figure>
       <p>MT.Admin was added to the Domain Admins security group to grant full domain administrative privileges.</p>
       <figure class="shot">
         <img src="Images/adenvsetup14.png" alt="MT.Admin Properties, Member Of tab: Domain Admins and Domain Users" loading="lazy">
-        <figcaption>MT.Admin Properties — Member Of tab: Domain Admins and Domain Users.</figcaption>
+        <figcaption>MT.Admin Properties, Member Of tab: Domain Admins and Domain Users.</figcaption>
       </figure>
-      <p>MT.Admin was also added to the Protected Users security group. Protected Users is a special security group in Windows Server 2012 R2 and later that applies additional authentication protections: it prevents the use of weaker authentication protocols such as NTLM, DES, and RC4, and limits credential caching. Adding privileged accounts to Protected Users is a security hardening best practice.</p>
+      <p>MT.Admin was also added to the Protected Users security group. Protected Users is a special security group in Windows Server 2012 R2 and later that applies additional authentication protections: it blocks NTLM sign-ins, blocks the weaker DES and RC4 encryption types in Kerberos, and limits credential caching. Adding privileged accounts to Protected Users is a security hardening best practice.</p>
       <figure class="shot">
         <img src="Images/adenvsetup15.png" alt="Select Groups dialog, Protected Users typed in object names field" loading="lazy">
-        <figcaption>Select Groups dialog — Protected Users.</figcaption>
+        <figcaption>Select Groups dialog: Protected Users.</figcaption>
       </figure>
 
       <h3>Reviewing the Built-in Groups Structure</h3>
@@ -660,55 +661,56 @@
       <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Users Container</h3>
       <p>The default Users container holds the domain-level security groups and the built-in Administrator and Guest accounts. Key groups visible include:</p>
       <ul>
-        <li><strong>Domain Admins</strong> — designated administrators of the domain</li>
-        <li><strong>Domain Users</strong> — all domain users (every user account is a member by default)</li>
-        <li><strong>Domain Computers</strong> — all workstations and servers joined to the domain</li>
-        <li><strong>Enterprise Admins</strong> — administrators of the entire Active Directory forest</li>
-        <li><strong>Schema Admins</strong> — accounts that can modify the AD schema</li>
-        <li><strong>Group Policy Creator Owners</strong> — accounts that can modify Group Policy for the domain</li>
-        <li><strong>Protected Users</strong> — accounts with additional authentication protections</li>
+        <li><strong>Domain Admins</strong>: designated administrators of the domain</li>
+        <li><strong>Domain Users</strong>: all domain users (every user account is a member by default)</li>
+        <li><strong>Domain Computers</strong>: all workstations and servers joined to the domain</li>
+        <li><strong>Enterprise Admins</strong>: administrators of the entire Active Directory forest</li>
+        <li><strong>Schema Admins</strong>: accounts that can modify the AD schema</li>
+        <li><strong>Group Policy Creator Owners</strong>: accounts that can create new GPOs and edit the ones they created</li>
+        <li><strong>Protected Users</strong>: accounts with additional authentication protections</li>
       </ul>
       <figure class="shot">
         <img src="Images/adenvsetup10.png" alt="Users container, full list of default domain groups and built-in accounts" loading="lazy">
-        <figcaption>Users container — full list of default domain groups and built-in accounts.</figcaption>
+        <figcaption>Users container: full list of default domain groups and built-in accounts.</figcaption>
       </figure>
 
       <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Builtin Container</h3>
       <p>The Builtin container holds domain local security groups that are built into the operating system. These groups define local server-level permissions and include groups such as:</p>
       <ul>
-        <li><strong>Administrators</strong> — full administrative access to the domain controllers</li>
-        <li><strong>Backup Operators</strong> — permission to back up and restore files regardless of permissions</li>
-        <li><strong>Remote Desktop Users</strong> — members can log on remotely via RDP</li>
-        <li><strong>Remote Management Users</strong> — members can access WMI resources remotely</li>
-        <li><strong>Event Log Readers</strong> — members can read event logs</li>
-        <li><strong>Server Operators</strong> — members can administer domain servers</li>
-        <li><strong>Print Operators</strong> — members can manage printers</li>
+        <li><strong>Administrators</strong>: full administrative access to the domain controllers</li>
+        <li><strong>Backup Operators</strong>: permission to back up and restore files regardless of permissions</li>
+        <li><strong>Remote Desktop Users</strong>: members can log on remotely via RDP</li>
+        <li><strong>Remote Management Users</strong>: members can access WMI resources remotely</li>
+        <li><strong>Event Log Readers</strong>: members can read event logs</li>
+        <li><strong>Server Operators</strong>: members can administer domain servers</li>
+        <li><strong>Print Operators</strong>: members can manage printers</li>
       </ul>
       <figure class="shot">
         <img src="Images/adenvsetup23.png" alt="Builtin container, full list of built-in domain local security groups" loading="lazy">
-        <figcaption>Builtin container — full list of built-in domain local security groups.</figcaption>
+        <figcaption>Builtin container: full list of built-in domain local security groups.</figcaption>
       </figure>
 
       <h3>Hardening Built-in Accounts</h3>
-      <p>As a security baseline, both of the built-in accounts in the domain were disabled. These accounts represent well-known targets and should not be left active in any environment, lab or production.</p>
+      <p>The built-in Administrator and Guest accounts exist in every domain, which makes them well-known targets. This section shows how to disable the Administrator account as an example of a common cybersecurity practice, and confirms that Guest is already disabled.</p>
 
-      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Disabling the Built-in Administrator Account</h3>
-      <p>The built-in Administrator account in the Users container was disabled. With MT.Admin in place as a named domain admin account with a known password and audit trail, the built-in Administrator account serves no operational purpose and represents an unnecessary attack surface.</p>
-      <p>The account was disabled by right-clicking Administrator &gt; Disable Account.</p>
+      <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Example: Disabling the Built-in Administrator Account</h3>
+      <p>Disabling the built-in Administrator account takes away a login name that attackers already know to try. Before doing this, another domain admin account needs to be in place and tested. In this lab, that's MT.Admin.</p>
+      <p>To disable the account, right-click Administrator &gt; Disable Account.</p>
+      <div class="callout"><strong>Note:</strong> Microsoft used to recommend disabling this account but has since <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-d--securing-built-in-administrator-accounts-in-active-directory" target="_blank" rel="noopener" style="color:var(--brand)">dropped that advice</a>, because the account can be needed for forest recovery. It's the only account that can sign in when no Global Catalog server is available. For that reason, the account is left enabled in the current lab domain, and MT.Admin is used for administration instead.</div>
       <figure class="shot">
         <img src="Images/adenvsetup11.png" alt="Right-click Administrator, context menu with Disable Account option" loading="lazy">
-        <figcaption>Right-click Administrator — Disable Account option.</figcaption>
+        <figcaption>Right-click Administrator: Disable Account option.</figcaption>
       </figure>
       <figure class="shot">
         <img src="Images/adenvsetup12.png" alt="Confirmation: Object Administrator has been disabled" loading="lazy">
-        <figcaption>Confirmation — Object Administrator has been disabled.</figcaption>
+        <figcaption>Confirmation: Object Administrator has been disabled.</figcaption>
       </figure>
 
       <h3 style="color:var(--text);font-size:1.05rem;margin-top:24px">Guest Account: Already Disabled</h3>
       <p>The Guest account was reviewed and confirmed to already be in a disabled state. The context menu showed Enable Account as the available action, confirming it was disabled by default and no further action was required.</p>
       <figure class="shot">
         <img src="Images/adenvsetup13.png" alt="Right-click Guest, context menu shows Enable Account, confirming it is currently disabled" loading="lazy">
-        <figcaption>Right-click Guest — Enable Account option confirms it's already disabled.</figcaption>
+        <figcaption>Right-click Guest: the Enable Account option confirms it's already disabled.</figcaption>
       </figure>
 
       <h2>Summary</h2>
@@ -725,7 +727,7 @@
           <li>Created the Corp organizational unit at the domain root, with sub-OUs for Users, Engineering, HR, IT, and Sales</li>
           <li>Created user accounts: MT.User (standard user in Corp\Users), Security Operations (dept user in Corp\Engineering), and MT.Admin (domain admin)</li>
           <li>Added MT.Admin to Domain Admins and Protected Users security groups</li>
-          <li>Disabled the built-in Administrator account and confirmed the Guest account was already disabled</li>
+          <li>Showed how to disable the built-in Administrator account as an example security practice, and confirmed the Guest account was already disabled</li>
         </ul>
       </div>
 
