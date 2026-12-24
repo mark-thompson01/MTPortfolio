@@ -434,8 +434,13 @@ static domain_name_servers=192.168.10.5 192.168.20.10</code></pre>
       <h3>5.3 Verify IP Configuration</h3>
       <pre><code>ip addr show eth0
 ip route show
-ping 192.168.10.1    <span class="cmt"># ping gateway</span>
-ping 192.168.20.10   <span class="cmt"># ping Windows Server DC</span></code></pre>
+ping -c 4 192.168.10.1    <span class="cmt"># ping gateway</span>
+ping -c 4 192.168.20.10   <span class="cmt"># ping Windows Server DC</span></code></pre>
+
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="../Fortigate%20Firewall%20Config/Images/ftg34PingTest4FromDC.png" alt="Command Prompt on the domain controller pinging 192.168.10.5, 192.168.10.10, and 192.168.10.20 with 0% loss">
+        <figcaption>The same connection tested from the other side. The last ping is the domain controller on VLAN 20 reaching the NAS at 192.168.10.20 with no packet loss.</figcaption>
+      </figure>
 
       <h3>5.4 Verify Samba Services Still Running</h3>
       <pre><code>sudo systemctl status smbd
@@ -445,6 +450,11 @@ sudo systemctl status nmbd</code></pre>
       <p>From a Windows client on the network, open Run (<code>Win+R</code>) and enter:</p>
       <pre><code>\\192.168.10.20\NAS</code></pre>
       <p class="note">You should be prompted for Samba credentials and then see the NAS share contents.</p>
+
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="../AD%2C%20GP%2C%20DNS%2C%20%26%20DHCP%20Setup/GP/Images/sfil8.png" alt="Windows 11 client with the NAS share mapped as the S: drive using net use and the pi account">
+        <figcaption>The share working from a Windows 11 client. Here it's mapped as the S: drive with net use, signed in with the pi Samba account.</figcaption>
+      </figure>
     </section>
 
     <!-- 6. Service Status Reference -->
