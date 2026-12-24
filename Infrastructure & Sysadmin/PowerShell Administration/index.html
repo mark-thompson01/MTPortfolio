@@ -406,7 +406,7 @@ Get-ADUser -Identity 'Test.User' | Select-Object Name, Enabled</code></pre>
 
         <div class="subsection" id="3-2">
           <h3>3.2 Scope Statistics and Active Leases</h3>
-          <p>Scope statistics show current utilization across all three VLANs. VLAN 10 (Servers) shows zero leases as expected, since all server addresses are statically assigned. VLAN 20 (Infrastructure) and VLAN 40 (Clients) show active leases, confirming the DHCP relay configuration on the 3550 is functioning correctly.</p>
+          <p>Scope statistics show current utilization across all three VLANs. VLAN 10 (Servers) shows zero leases and zero free addresses, as expected, since its whole range is excluded and every server has a static address. VLAN 40 (Clients) shows active leases, confirming the DHCP relay on the 3550 is working. VLAN 20 (Infrastructure) doesn't depend on the relay, because DC01 is on that VLAN.</p>
           <pre class="cmd-block"><code>Get-DhcpServerv4ScopeStatistics
 Get-DhcpServerv4Lease -ScopeId 192.168.40.0</code></pre>
           <figure class="shot shot-lg">
