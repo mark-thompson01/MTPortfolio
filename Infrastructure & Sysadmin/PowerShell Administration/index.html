@@ -175,8 +175,8 @@
 
     <div class="meta-card">
       <p>This page walks through PowerShell-based administration of the mtlab.local home lab environment. Commands are executed against a Windows Server 2022 domain controller (DC01) and the Hyper-V host (SRV-HYPERV-01), covering the full stack of services deployed across the lab: Active Directory, DHCP, DNS, Hyper-V, and Group Policy.</p>
-      <p>All commands are run under the <code>LAB\MT.Admin</code> privileged account. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. This reflects how PowerShell is used in enterprise environments: not as a series of one-off commands, but as a consistent administrative interface across all services from a single management point.</p>
-      <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> verification via <code>Invoke-Command</code> is demonstrated against MTClient1 after enabling PSRemoting and adding it to DC01's TrustedHosts list.</p>
+      <p>All commands are run under the <code>LAB\MT.Admin</code> privileged account. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. The point is to manage every service from one PowerShell window on DC01 instead of opening a separate console for each one.</p>
+      <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> verification via <code>Invoke-Command</code> is demonstrated against MTClient1 after enabling PSRemoting on it.</p>
       <div class="meta-grid">
         <div class="meta-item"><span class="k">Domain</span><span class="v">mtlab.local</span></div>
         <div class="meta-item"><span class="k">Domain Controller</span><span class="v">DC01</span></div>
@@ -229,7 +229,7 @@ Get-ExecutionPolicy</code></pre>
 
         <div class="subsection" id="1-2">
           <h3>1.2 Module Verification</h3>
-          <p>The key RSAT management modules are confirmed before proceeding. ActiveDirectory and DhcpServer were installed as part of the AD DS role setup. DnsServer is verified separately after importing the ActiveDirectory module.</p>
+          <p>The key RSAT management modules are confirmed before proceeding. ActiveDirectory and DhcpServer come with the AD DS and DHCP Server roles. DnsServer is added to the filter in a second check.</p>
           <pre class="cmd-block"><code>Get-Module -ListAvailable | Where-Object {$_.Name -in @('ActiveDirectory','DHCPServer')} | Select-Object Name, Version, ModuleType</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/start4.png" alt="Get-Module output listing ActiveDirectory and DhcpServer modules" loading="lazy" />
@@ -245,7 +245,7 @@ Get-Module -ListAvailable | Where-Object {$_.Name -in @('ActiveDirectory','DHCPS
 
         <div class="subsection" id="1-3">
           <h3>1.3 PSRemoting to SRV-HYPERV-01</h3>
-          <p>SRV-HYPERV-01 runs Windows 11 Pro and is not domain-joined. Establishing a remote PowerShell session requires two prerequisites: WinRM must be enabled on the host itself, and DC01 must trust it via the TrustedHosts list. Without TrustedHosts configured, Kerberos authentication fails because the host is outside the domain.</p>
+          <p>SRV-HYPERV-01 runs Windows 11 Pro and is not domain-joined. Establishing a remote PowerShell session requires two prerequisites: WinRM must be enabled on the host itself, and DC01 must trust it via the TrustedHosts list. Because the host is outside the domain, Kerberos can't be used. WinRM falls back to NTLM, which it only allows for hosts in TrustedHosts.</p>
           <p>The initial PSSession attempt fails with a Kerberos error because the switches were powered off, cutting the L2 path between the DC01 VM and SRV-HYPERV-01. Once network connectivity is restored, TrustedHosts is configured on DC01 and Enable-PSRemoting is run on the host.</p>
           <pre class="cmd-block"><code>Enter-PSSession -ComputerName SRV-HYPERV-01 -Credential (Get-Credential)</code></pre>
           <figure class="shot shot-lg">
