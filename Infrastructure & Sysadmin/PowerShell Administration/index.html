@@ -638,7 +638,7 @@ Get-GPO -Name 'Corp-Drive-Mapping' | Select-Object DisplayName, Id, GpoStatus</c
 
         <div class="subsection" id="7-6">
           <h3>7.6 Remote Policy Verification</h3>
-          <p>The applied Group Policy result set is queried remotely from MTClient1 using Invoke-Command. This confirms which GPOs have been applied to the computer and to the account running the command (MT.Admin), and identifies any policies that were filtered out.</p>
+          <p>From DC01, Invoke-Command runs gpresult on MTClient1 and sends the results back. This confirms which GPOs have been applied to the computer and to the account running the command (MT.Admin), and identifies any policies that were filtered out.</p>
           <pre class="cmd-block"><code>Invoke-Command -ComputerName MTClient1 -ScriptBlock { gpresult /r }</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/gppsadmin5.png" alt="Remote gpresult output showing computer settings and applied GPOs on MTClient1" loading="lazy" />
