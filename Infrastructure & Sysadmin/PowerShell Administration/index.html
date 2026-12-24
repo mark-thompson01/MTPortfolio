@@ -555,7 +555,7 @@ whoami</code></pre>
 
         <div class="subsection" id="6-3">
           <h3>6.3 System Event Log Errors</h3>
-          <p>The 10 most recent System event log errors are returned. The majority are NETLOGON errors from AGENT11 and LABCLIENT0E, which are expected in a lab environment where machines come online and offline. Two Microsoft-Windows-Time-Service entries from 6/22 indicate minor time sync events, both benign.</p>
+          <p>The 10 most recent System event log errors are returned. Most are NETLOGON errors from AGENT11 and LABCLIENT0E: DC01 has no matching computer account for either machine, so their secure channel to the domain is broken. Rejoining them to the domain would fix it. The two Microsoft-Windows-Time-Service errors from 6/22 report a 0-second time change and haven't recurred since.</p>
           <pre class="cmd-block"><code>Get-EventLog -LogName System -EntryType Error -Newest 10 | Select-Object TimeGenerated, Source, Message</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/SysH&R3.png" alt="Get-EventLog output listing the 10 most recent System error events" loading="lazy" />
