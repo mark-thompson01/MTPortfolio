@@ -235,7 +235,7 @@
       </figure>
 
       <h2>DHCP Server Role Installation</h2>
-      <p>The DHCP Server role was added through Server Manager on DC01.mtlab.local. At the time of installation, the server was already running three roles: AD DS, DNS, and File and Storage Services. The dashboard showed Roles: 3 in the server groups panel before the installation began.</p>
+      <p>The DHCP Server role was added through Server Manager on DC01.mtlab.local. At the time of installation, the server was already running three roles: AD DS, DNS, and File and Storage Services. The dashboard showed Roles: 3 in the server groups panel before the installation began. DNS was installed when DC01 was promoted to a domain controller. DHCP isn't part of that process, so it has to be added separately.</p>
 
       <figure class="shot">
         <img src="Images/dhcp1.png" alt="Server Manager dashboard showing Roles: 3, before the DHCP role is added" loading="lazy">
