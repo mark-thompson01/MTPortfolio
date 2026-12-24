@@ -503,7 +503,7 @@ sudo systemctl status named
         <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns17.png" alt="systemctl status named showing the service active and running, with all zones loaded">
         <figcaption>named.service active (running), zones loaded, service started successfully.</figcaption>
       </figure>
-      <p class="note">The "Unable to fetch DNSKEY" line at the bottom is a routine root-key refresh timeout and does not affect DNS resolution.</p>
+      <p class="note">The "Unable to fetch DNSKEY" line means BIND asked for the root zone's DNSSEC keys at startup and didn't get an answer in time. BIND retries on its own. If the message keeps coming back, it needs to be looked into, because BIND uses those keys to validate DNS answers.</p>
     </section>
 
     <!-- 8. Testing DNS Resolution -->
