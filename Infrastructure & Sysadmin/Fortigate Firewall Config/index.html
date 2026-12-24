@@ -301,8 +301,8 @@
           <figcaption><span class="inline-code">config system interface</span> → <span class="inline-code">edit wan1</span> → <span class="inline-code">set mode dhcp</span> → <span class="inline-code">set allowaccess ping</span></figcaption>
         </figure>
         <figure>
-          <img src="Images/ftg3.png" alt="show system interface output confirming WAN1 obtained an IP via DHCP">
-          <figcaption><span class="inline-code">show system interface</span> confirming WAN1 is up at <span class="inline-code">192.168.1.148</span> via DHCP</figcaption>
+          <img src="Images/ftg3.png" alt="get system interface physical output confirming WAN1 obtained an IP via DHCP">
+          <figcaption><span class="inline-code">get system interface physical</span> confirming WAN1 is up at <span class="inline-code">192.168.1.148</span> via DHCP</figcaption>
         </figure>
       </section>
 
@@ -328,7 +328,7 @@
         </ul>
         <figure>
           <img src="Images/ftg7-FortiGate-Config-Sys-Interface.png" alt="Reconfiguring the FortiGate internal interface onto the 192.168.100.0/30 transit subnet">
-          <figcaption>FortiGate internal interface reassigned to the transit subnet</figcaption>
+          <figcaption>FortiGate internal interface reassigned to the transit subnet. The mask shown here is <span class="inline-code">/24</span>; the final setting is <span class="inline-code">/30</span>.</figcaption>
         </figure>
       </section>
 
@@ -336,7 +336,7 @@
         <h2 class="numbered"><span class="step-num">5</span>3550 Fa0/24 Reconfiguration - Uplink to FortiGate</h2>
         <div class="callout">
           <p>After successfully configuring the FortiGate's internal interface at <span class="inline-code">192.168.50.1/24</span>, attempting to access the FortiGate WebGUI from the Hyper-V host at <span class="inline-code">https://192.168.50.1</span> failed. The Hyper-V host was able to ping the FortiGate's WAN1 address (<span class="inline-code">192.168.1.148</span>) via the SOHO network, but could not reach <span class="inline-code">192.168.50.1</span> at all.</p>
-          <p>Investigation revealed the root cause - the <span class="inline-code">192.168.50.0/24</span> subnet had never existed as a routed segment in the lab. Previously, <span class="inline-code">192.168.50.1</span> was pfSense's LAN address, which was connected directly via USB adapter and never integrated into the 3550's routing table. The FortiGate was now assigned that address but no path existed for lab devices to reach it.</p>
+          <p>Investigation revealed the root cause: there was no working path from the lab to the FortiGate's new <span class="inline-code">192.168.50.1</span> address. pfSense had used that address before, but the 3550 had never been set up to reach the FortiGate there.</p>
           <p><span class="inline-code">show interface fa0/24</span> on the 3550 confirmed the port still had its old configuration - a routed port with IP <span class="inline-code">192.168.1.2/24</span> and description "Uplink-to-SOHO-Router" - left over from when the 3550 connected directly to the SOHO router before the FortiGate was introduced.</p>
           <p>The fix was to reconfigure Fa0/24 as the dedicated uplink to the FortiGate on the <span class="inline-code">192.168.100.0/30</span> transit subnet, assign it <span class="inline-code">192.168.100.2/30</span>, and update the 3550's default route to point to the FortiGate at <span class="inline-code">192.168.100.1</span> rather than the SOHO router at <span class="inline-code">192.168.1.1</span>.</p>
         </div>
@@ -355,7 +355,7 @@
         <p>Two firewall policies were configured on the FortiGate:</p>
         <ul>
           <li><strong>LAN-to-WAN:</strong> allows all internal traffic to reach the internet with NAT enabled</li>
-          <li><strong>LAN-to-LAN:</strong> LAN-to-LAN: allows traffic between internal networks when it's routed through the FortiGate</li>
+          <li><strong>LAN-to-LAN:</strong> allows traffic between internal networks when it's routed through the FortiGate</li>
         </ul>
         <figure>
           <img src="Images/ftg10-Add-Fortigate-Policy.png" alt="Configuring the LAN-to-WAN firewall policy on the FortiGate 60E">
@@ -363,7 +363,7 @@
         </figure>
         <figure>
           <img src="Images/ftg30-PingFix-ConfigFirewallPolicy.png" alt="Configuring the LAN-to-LAN firewall policy on the FortiGate 60E">
-          <figcaption>LAN-to-LAN policy added to explicitly permit inter-VLAN traffic between internal segments</figcaption>
+          <figcaption>LAN-to-LAN policy added for internal traffic routed through the FortiGate</figcaption>
         </figure>
       </section>
 
@@ -384,9 +384,9 @@
 
       <section>
         <h2 class="numbered"><span class="step-num">8</span>Management VLAN Migration - VLAN 1 to VLAN 50</h2>
-        <p>During connectivity verification, ping tests from the FortiGate to the switch management IPs (<span class="inline-code">192.168.50.2</span>, <span class="inline-code">192.168.50.4</span>) failed. Investigation revealed that while the switches had management IPs assigned on the <span class="inline-code">192.168.50.0/24</span> subnet, they were configured on VLAN 1 rather than a dedicated management VLAN.</p>
-        <p>In enterprise environments, using VLAN 1 for management traffic is considered a security risk. VLAN 1 is the default VLAN on Cisco switches and is present on all ports by default, making it more susceptible to VLAN hopping attacks. Best practice is to configure a dedicated management VLAN and disable VLAN 1 where possible.</p>
-        <p>To align with enterprise security standards, VLAN 50 was created as a dedicated management VLAN on both switches. Switch management IPs were migrated from VLAN 1 SVIs to VLAN 50 SVIs, and VLAN 50 was added to the trunk allowed list on both the 3550 and 2950.</p>
+        <p>During connectivity verification, ping tests from the FortiGate to the switch management IPs (<span class="inline-code">192.168.50.2</span> on the 2950 and <span class="inline-code">192.168.50.4</span> on the Dell PowerConnect 6248P) failed. Investigation revealed that while the switches had management IPs assigned on the <span class="inline-code">192.168.50.0/24</span> subnet, they were configured on VLAN 1 rather than a dedicated management VLAN.</p>
+        <p>In enterprise environments, using VLAN 1 for management traffic is considered a security risk. VLAN 1 is the default VLAN on Cisco switches and is present on all ports by default, making it more susceptible to VLAN hopping attacks. Best practice is to configure a dedicated management VLAN and avoid using VLAN 1 where possible.</p>
+        <p>To align with enterprise security standards, VLAN 50 was created as a dedicated management VLAN on the 3550 and 2950. Their management IPs were migrated from VLAN 1 SVIs to VLAN 50 SVIs, and VLAN 50 was added to the trunk allowed list on both.</p>
         <ul>
           <li>3550 (Switch002) VLAN 50 SVI: <span class="inline-code">192.168.50.6/24</span></li>
           <li>2950 (Switch001) VLAN 50 SVI: <span class="inline-code">192.168.50.2/24</span></li>
@@ -406,7 +406,7 @@
         </figure>
         <figure>
           <img src="Images/ftg19-Move-Mgmt-VLAN.png" alt="Removing the VLAN 1 IP address and assigning the management IP to VLAN 50 on Switch002">
-          <figcaption>Switch002 (3550): management IP removed from VLAN 1 and reassigned to VLAN 50 (<span class="inline-code">192.168.50.6</span>)</figcaption>
+          <figcaption>Switch002 (3550): management IP removed from VLAN 1 and reassigned to VLAN 50 (<span class="inline-code">192.168.50.6</span>). The switch logged a duplicate address warning here. The cause wasn't identified, but later pings to this address succeeded.</figcaption>
         </figure>
         <p>The migration was confirmed with <span class="inline-code">show vlan brief</span> and <span class="inline-code">show ip interface brief</span>, and the trunk allowed-VLAN list was verified on both switches' Fa0/23 uplink:</p>
         <figure>
@@ -429,14 +429,14 @@
 
       <section>
         <h2 class="numbered"><span class="step-num">9</span>Connectivity Verification</h2>
-        <p>End-to-end connectivity was verified across all VLANs following the completion of all configurations:</p>
+        <p>Connectivity was verified following the completion of all configurations:</p>
         <ul>
           <li>FortiGate to internet (<span class="inline-code">8.8.8.8</span>): Success</li>
-          <li>FortiGate to all internal VLANs: Success</li>
+          <li>FortiGate to VLANs 10 and 20: Success</li>
           <li>FortiGate to management IPs (<span class="inline-code">192.168.50.2</span>, <span class="inline-code">192.168.50.6</span>): Success</li>
           <li>Windows Server DC to internet: Success</li>
           <li>Windows Server DC to VLAN 10 devices: Success</li>
-          <li>Raspberry Pi 5 to other VLANs and internet: Success</li>
+          <li>Raspberry Pi 5 to VLAN 20, the transit subnet, and internet: Success</li>
         </ul>
         <p>Note: the Hyper-V host (<span class="inline-code">192.168.20.11</span>) does not respond to inbound ping requests from other devices due to Windows Firewall blocking inbound ICMP by default. This is expected behavior and confirmed correct security posture - the Hyper-V host can successfully initiate outbound connections to all VLANs and the internet.</p>
 
@@ -461,7 +461,7 @@
         <p>It was during this pass that pings to the switch management IPs failed, leading to the VLAN 1 → VLAN 50 management migration covered above.</p>
 
         <h3>Post-Migration Diagnostics</h3>
-        <p>After the management VLAN migration, further diagnostics from both the FortiGate console and the Windows Server DC confirmed reachability across the management subnet, internal VLANs, and the internet, ahead of adding the dedicated LAN-to-LAN policy for inter-VLAN traffic:</p>
+        <p>After the management VLAN migration, further diagnostics from both the FortiGate console and the Windows Server DC confirmed reachability to the management subnet and VLANs 10 and 20, plus internet access from the DC, before the LAN-to-LAN policy was added:</p>
         <figure>
           <img src="Images/ftg24-pingswitches.png" alt="FortiGate pinging both switch management IPs 192.168.50.2 and 192.168.50.6 successfully">
           <figcaption>FortiGate → switch management IPs (<span class="inline-code">192.168.50.2</span>, <span class="inline-code">192.168.50.6</span>)</figcaption>
@@ -473,10 +473,6 @@
         <figure>
           <img src="Images/ftg26-ping.20-.10.png" alt="FortiGate pinging VLAN 10 and VLAN 20 hosts successfully">
           <figcaption>FortiGate → VLAN 10 / VLAN 20 hosts</figcaption>
-        </figure>
-        <figure>
-          <img src="Images/ftg27-ping8.8.8.8.png" alt="FortiGate confirming internet reachability during the post-migration diagnostic pass">
-          <figcaption>FortiGate → internet, re-confirmed after the management VLAN migration</figcaption>
         </figure>
         <figure>
           <img src="Images/ftg29-PingsFromDC.png" alt="Windows Server DC pinging the internet and both switch management IPs successfully">
@@ -511,7 +507,7 @@
         </figure>
         <figure>
           <img src="Images/ftg37PingTest7RaspberryPi5.png" alt="Ping test 7: Raspberry Pi 5 to VLAN 20, the transit subnet, and the internet">
-          <figcaption>Test 7 - Raspberry Pi 5 → VLAN 20, transit subnet, and internet</figcaption>
+          <figcaption>Test 7 - Raspberry Pi 5 (over SSH from the Ubuntu VM) → VLAN 20, transit subnet, and internet</figcaption>
         </figure>
       </section>
 
