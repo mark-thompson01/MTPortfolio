@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DHCP Server Role Setup · Mark Thompson Portfolio</title>
-  <meta name="description" content="Installing the DHCP Server role, building scopes for every VLAN, and getting cross-VLAN DHCP working on DC01.mtlab.local." />
+  <meta name="description" content="Installing the DHCP Server role, building scopes for VLANs 10, 20, and 40, and getting cross-VLAN DHCP working on DC01.mtlab.local." />
   <style>
     :root{
       --bg-1:#0f1115; --bg-2:#141821; --text:#E6E7EE; --muted:#A9ADBE;
@@ -198,7 +198,7 @@
     <article class="article">
 
       <h2>Overview</h2>
-      <p>With the core infrastructure of the lab in place — the FortiGate firewall, the Cisco managed switches, Hyper-V, and Active Directory — the next step was to bring DHCP under the domain controller. Without DHCP, clients cannot receive IP addresses automatically, and getting it right on a segmented VLAN environment required more than just clicking through wizards. It required understanding how DHCP broadcasts behave across layer 3 boundaries and configuring the switch infrastructure to relay them correctly.</p>
+      <p>With the core infrastructure of the lab in place (the firewall, the managed switches, Hyper-V, and Active Directory), the next step was to bring DHCP under the domain controller. Without DHCP, clients cannot receive IP addresses automatically. On a network split into VLANs, the layer 3 switch also has to relay DHCP requests, because broadcasts don't cross from one VLAN to another.</p>
       <p>This page covers three things:</p>
       <div class="step-list">
         <div class="step-item">
@@ -216,27 +216,26 @@
       </div>
 
       <h2>Environment Context</h2>
-      <p>The lab runs three active VLANs across the managed switch infrastructure:</p>
+      <p>When DHCP was set up, the lab had three active VLANs across the managed switch infrastructure:</p>
       <table class="info-table">
-        <tr><th>VLAN 10 — Servers</th><td>192.168.10.0/24 — server infrastructure, mostly statically assigned</td></tr>
-        <tr><th>VLAN 20 — Infrastructure</th><td>192.168.20.0/24 — DC01 lives here at 192.168.20.10</td></tr>
-        <tr><th>VLAN 40 — Clients</th><td>192.168.40.0/24 — client network, dynamic DHCP matters most here</td></tr>
+        <tr><th>VLAN 10: Servers</th><td>192.168.10.0/24, server infrastructure, mostly statically assigned</td></tr>
+        <tr><th>VLAN 20: Infrastructure</th><td>192.168.20.0/24, DC01 lives here at 192.168.20.10</td></tr>
+        <tr><th>VLAN 40: Clients</th><td>192.168.40.0/24, client network, where dynamic DHCP matters most</td></tr>
       </table>
-      <p>DC01.mtlab.local is the only server in the lab running DHCP. It also runs DNS and Active Directory Domain Services — all three roles coexist on the same VM, a common configuration in small environments and MSP client sites. The Raspberry Pi 5 at 192.168.10.5 handles BIND9 DNS as a secondary DNS resource, which is why it shows up alongside 192.168.50.10 in the DHCP scope options below — an artifact of an iterative DNS configuration process documented honestly rather than cleaned up after the fact.</p>
+      <p>DC01.mtlab.local is the only server in the lab running DHCP. It also runs DNS and Active Directory Domain Services. All three roles run on the same VM, which is common in small environments. Two DNS addresses show up in the scope options below: 192.168.50.10, which was DC01's address when the scopes were created, and 192.168.10.5, the Raspberry Pi 5 running BIND9 as a backup resolver for internet names.</p>
+      <p>VLAN 50 (Management) was added later and has no DHCP scope. The switches and the jump host on it all use static addresses.</p>
 
       <h2>Prerequisite: Static IP on the Domain Controller</h2>
-      <p>Before the DHCP role was installed, DC01 needed a static IP address. A DHCP server handing out addresses to clients can't rely on a dynamically assigned address itself — if the server's IP changed, every scope option pointing to it as a gateway or DNS server would become invalid.</p>
-      <p>The NIC on DC01 was configured with static settings through Network Connections in the Control Panel: IP address 192.168.20.10, subnet mask 255.255.255.0, default gateway 192.168.20.1, and preferred DNS server 127.0.0.1. The loopback address is standard practice for a domain controller running the DNS role — pointing the server at itself ensures it uses its own DNS service for internal domain queries rather than reaching out to an external resolver.</p>
+      <p>A DHCP server needs a static IP address. If its address changes, the DHCP relay on the switch and any scope option that lists it as a DNS server point to the wrong place.</p>
+      <p>When the DHCP role was installed, DC01 was at 192.168.50.10, which is the address on the Server Selection screen below. It was then moved to VLAN 20. The screenshot shows its current static settings: IP address 192.168.20.10, subnet mask 255.255.255.0, default gateway 192.168.20.1, and preferred DNS server 127.0.0.1. The loopback address points DC01 at its own DNS service, which holds the mtlab.local zone. It's the only domain controller, so there's no second DNS server to list for the domain.</p>
 
       <figure class="shot">
         <img src="Images/ac1-DomainStaticIP.png" alt="Ethernet Properties, IPv4 settings showing static IP 192.168.20.10, gateway 192.168.20.1, and preferred DNS 127.0.0.1" loading="lazy">
-        <figcaption>Static IP configuration on DC01, with DNS pointed at loopback.</figcaption>
+        <figcaption>Current static IP configuration on DC01, with DNS pointed at loopback.</figcaption>
       </figure>
 
-      <p>With the static IP set, the server was ready for the DHCP role installation.</p>
-
       <h2>DHCP Server Role Installation</h2>
-      <p>The DHCP Server role was added through Server Manager on DC01.mtlab.local. At the time of installation, the server was already running three roles: AD DS, DNS, and File and Storage Services — the dashboard showed Roles: 3 in the server groups panel before the installation began.</p>
+      <p>The DHCP Server role was added through Server Manager on DC01.mtlab.local. At the time of installation, the server was already running three roles: AD DS, DNS, and File and Storage Services. The dashboard showed Roles: 3 in the server groups panel before the installation began.</p>
 
       <figure class="shot">
         <img src="Images/dhcp1.png" alt="Server Manager dashboard showing Roles: 3, before the DHCP role is added" loading="lazy">
@@ -251,18 +250,18 @@
         <figcaption>Before You Begin.</figcaption>
       </figure>
 
-      <p>"Role-based or feature-based installation" was selected — the standard choice for adding a role to the local machine rather than deploying a Virtual Desktop Infrastructure configuration.</p>
+      <p>"Role-based or feature-based installation" was selected, the standard choice for adding a role to the local machine rather than deploying a Virtual Desktop Infrastructure configuration.</p>
 
       <figure class="shot">
         <img src="Images/dhcp3.png" alt="Installation Type step, Role-based or feature-based installation selected" loading="lazy">
         <figcaption>Installation Type.</figcaption>
       </figure>
 
-      <p>The server pool showed DC01.mtlab.local running Microsoft Windows Server 2022 Standard Evaluation — one server, one target.</p>
+      <p>The server pool showed DC01.mtlab.local running Microsoft Windows Server 2022 Standard Evaluation, at its earlier address of 192.168.50.10.</p>
 
       <figure class="shot">
         <img src="Images/dhcp4.png" alt="Server Selection step showing DC01.mtlab.local in the server pool" loading="lazy">
-        <figcaption>Server Selection.</figcaption>
+        <figcaption>Server Selection, showing DC01's earlier address.</figcaption>
       </figure>
 
       <p>From the roles list, DHCP Server was selected. AD DS and DNS were already marked as Installed.</p>
@@ -295,20 +294,20 @@
 
       <figure class="shot">
         <img src="Images/dhcp9.png" alt="Confirmation screen, restart automatically checkbox unchecked" loading="lazy">
-        <figcaption>Confirmation — restart checkbox unchecked.</figcaption>
+        <figcaption>Confirmation, restart checkbox unchecked.</figcaption>
       </figure>
 
       <p>A second pass through the confirmation screen prompted whether to allow automatic restarts, and the answer was yes.</p>
 
       <figure class="shot">
         <img src="Images/dhcp10.png" alt="Confirmation screen with popup asking whether to allow automatic restarts, checkbox now checked" loading="lazy">
-        <figcaption>Confirmation — automatic restart allowed.</figcaption>
+        <figcaption>Confirmation, automatic restart allowed.</figcaption>
       </figure>
 
       <p>Installation began on DC01.mtlab.local, moving through feature installation.</p>
 
       <figure class="shot">
-        <img src="Images/dhcp11.png" alt="Installation progress bar at roughly one third complete" loading="lazy">
+        <img src="Images/dhcp11.png" alt="Installation progress bar near the start" loading="lazy">
         <figcaption>Installation progress.</figcaption>
       </figure>
 
@@ -317,7 +316,7 @@
         <figcaption>Installation progress, continued.</figcaption>
       </figure>
 
-      <p>The installation completed with the message "Configuration required. Installation succeeded on DC01.mtlab.local," along with a link to <strong>Complete DHCP configuration</strong> — the next step.</p>
+      <p>The installation completed with the message "Configuration required. Installation succeeded on DC01.mtlab.local," along with a link to <strong>Complete DHCP configuration</strong>, the next step.</p>
 
       <figure class="shot">
         <img src="Images/dhcp13.png" alt="Results page showing installation succeeded with a link to complete DHCP configuration" loading="lazy">
@@ -332,14 +331,14 @@
       </figure>
 
       <h2>DHCP Post-Install Configuration</h2>
-      <p>Clicking "Complete DHCP configuration" launched the DHCP Post-Install Configuration Wizard. The Description page explained what the wizard would do: create the DHCP Administrators and DHCP Users security groups, and authorize the DHCP server in Active Directory. Active Directory environments require DHCP servers to be explicitly authorized before they can hand out leases — this prevents rogue DHCP servers from operating on the domain network.</p>
+      <p>Clicking "Complete DHCP configuration" launched the DHCP Post-Install Configuration Wizard. The Description page explained what the wizard would do: create the DHCP Administrators and DHCP Users security groups, and authorize the DHCP server in Active Directory. A domain-joined Windows DHCP server has to be authorized in Active Directory before it can hand out leases. This stops unauthorized Windows DHCP servers, but not other devices, such as a home router plugged into the network.</p>
 
       <figure class="shot">
         <img src="Images/dhcp15.png" alt="DHCP Post-Install Configuration Wizard, Description step" loading="lazy">
         <figcaption>Description.</figcaption>
       </figure>
 
-      <p>The Authorization page prompted for credentials to authorize the DHCP server in AD DS. The current user credentials were used: <code>LAB\MT.Admin</code> — the privileged domain admin account used for administrative tasks in the lab, following the tiered administration model established during the Active Directory configuration.</p>
+      <p>The Authorization page prompted for credentials to authorize the DHCP server in AD DS. The current user credentials were used: <code>LAB\MT.Admin</code>, the named domain admin account used for administrative tasks in the lab. It's the Tier 0 account in the tiered administration model covered on the <a href="/MTPortfolio/Security/Windows%20Server%20%26%20Security%20Hardening/" style="color:var(--brand)">Active Directory &amp; Group Policy Security Hardening</a> page.</p>
 
       <figure class="shot">
         <img src="Images/dhcp16.png" alt="Authorization step with LAB\MT.Admin credentials specified" loading="lazy">
@@ -375,7 +374,7 @@
       </figure>
 
       <h3>VLAN 10 Scope: Servers (192.168.10.0/24)</h3>
-      <p>The first scope created was for VLAN 10, the Servers subnet. Most devices on this VLAN are statically assigned: the Raspberry Pi DNS server at 192.168.10.5, TrueNAS at 192.168.10.10, and the Raspberry Pi 3 NAS at 192.168.10.20. Because of this, the scope was configured primarily to define the subnet parameters rather than to actively hand out many leases.</p>
+      <p>The first scope created was for VLAN 10, the Servers subnet. Most devices on this VLAN are statically assigned: the Raspberry Pi DNS server at 192.168.10.5, TrueNAS at 192.168.10.10, and the Raspberry Pi 3 NAS at 192.168.10.20. Because of this, the scope was configured primarily to define the subnet parameters rather than to hand out leases.</p>
 
       <figure class="shot">
         <img src="Images/dhcp21.png" alt="Right-click on IPv4 in the DHCP console, selecting New Scope" loading="lazy">
@@ -404,14 +403,14 @@
         <figcaption>IP Address Range filled in.</figcaption>
       </figure>
 
-      <p>The exclusion range was set to cover 192.168.10.10 through 192.168.10.254 — the entire upper portion of the scope excluded from dynamic distribution. This effectively reserved the address space for static assignments while still defining the subnet parameters within the DHCP server. Only addresses .1 through .9 remained outside the exclusion, providing a small dynamic pool if needed.</p>
+      <p>The exclusion range was set to 192.168.10.10 through 192.168.10.254, which is the whole scope. That leaves no addresses to hand out, so the subnet is defined in DHCP but every device on VLAN 10 needs a static address.</p>
 
       <figure class="shot">
         <img src="Images/dhcp26.png" alt="Add Exclusions and Delay step with 192.168.10.10 to 192.168.10.254 excluded" loading="lazy">
-        <figcaption>Exclusions: entire dynamic range reserved for statics.</figcaption>
+        <figcaption>Exclusions: the entire scope range is reserved for static addresses.</figcaption>
       </figure>
 
-      <p>Lease duration was set to 8 days, 0 hours, 0 minutes — appropriate for a stable server subnet where most devices are statically assigned.</p>
+      <p>Lease duration was set to 8 days, 0 hours, 0 minutes, the Windows default. It has no effect on this scope while every address is excluded.</p>
 
       <figure class="shot">
         <img src="Images/dhcp27.png" alt="Lease Duration step set to 8 days" loading="lazy">
@@ -455,7 +454,7 @@
       </figure>
 
       <h3>VLAN 20 Scope: Infrastructure (192.168.20.0/24)</h3>
-      <p>The second scope was for VLAN 20, the Infrastructure VLAN — where DC01 itself lives at 192.168.20.10, along with the Hyper-V host at 192.168.20.11. Like VLAN 10, most devices on this subnet are statically assigned, but defining the scope ensures the DHCP server has the subnet fully documented and can serve any infrastructure devices that come online dynamically.</p>
+      <p>The second scope was for VLAN 20, the Infrastructure VLAN, where DC01 itself lives at 192.168.20.10, along with the Hyper-V host at 192.168.20.11. Like VLAN 10, most devices on this subnet are statically assigned, but defining the scope ensures the DHCP server has the subnet fully documented and can serve any infrastructure devices that come online dynamically.</p>
 
       <figure class="shot">
         <img src="Images/dhcp35.png" alt="Right-click IPv4 to start a new scope, with VLAN10-Servers already shown Active" loading="lazy">
@@ -474,7 +473,7 @@
         <figcaption>IP Address Range.</figcaption>
       </figure>
 
-      <p>The exclusion step was visited but no exclusion range was added for this scope — the start field showed 192.168.20.1 prefilled but was not committed. Static address management on VLAN 20 would be handled by convention rather than exclusion.</p>
+      <p>No exclusion range was added for this scope. Looking back, it needed one: the range includes 192.168.20.10 and 192.168.20.11, which belong to DC01 and the Hyper-V host. Excluding the static addresses keeps DHCP from offering them to another device.</p>
 
       <figure class="shot">
         <img src="Images/dhcp37.png" alt="Add Exclusions and Delay step with 192.168.20.1 prefilled but not added" loading="lazy">
@@ -496,7 +495,7 @@
         <figcaption>Router: 192.168.20.1.</figcaption>
       </figure>
 
-      <p>Two DNS entries were configured here: 192.168.50.10 appeared as an existing entry in the list, and 192.168.10.5 (RPI-DNS) was added as the second.</p>
+      <p>Two DNS entries were configured here: 192.168.50.10, DC01's address at the time, and 192.168.10.5 (RPI-DNS) as the second. Once DC01 moved to 192.168.20.10, the first entry was out of date and needed to be changed to match.</p>
 
       <figure class="shot">
         <img src="Images/dhcp41.png" alt="Domain Name and DNS Servers step with 192.168.50.10 already listed, about to add 192.168.10.5" loading="lazy">
@@ -521,7 +520,7 @@
       </figure>
 
       <h3>VLAN 40 Scope: Clients (192.168.40.0/24)</h3>
-      <p>The third scope was for VLAN 40, the Clients VLAN — where dynamic DHCP assignment matters most. Client machines joining the lab network need to receive an IP address automatically, along with the correct gateway and DNS server information.</p>
+      <p>The third scope was for VLAN 40, the Clients VLAN, where dynamic DHCP assignment matters most. Client machines joining the lab network need to receive an IP address automatically, along with the correct gateway and DNS server information.</p>
 
       <figure class="shot">
         <img src="Images/dhcp45.png" alt="Scope Name step with VLAN40-Clients entered" loading="lazy">
@@ -539,7 +538,7 @@
 
       <figure class="shot">
         <img src="Images/dhcp47.png" alt="Add Exclusions and Delay step with 192.168.40.1 prefilled but not added" loading="lazy">
-        <figcaption>No exclusion committed — full range stays dynamic.</figcaption>
+        <figcaption>No exclusion committed, so the full range stays dynamic.</figcaption>
       </figure>
 
       <figure class="shot">
@@ -557,7 +556,7 @@
         <figcaption>Router: 192.168.40.1.</figcaption>
       </figure>
 
-      <p>The same dual DNS configuration was applied as on VLAN 20: 192.168.50.10 and 192.168.10.5 (RPI-DNS).</p>
+      <p>The same dual DNS configuration was applied as on VLAN 20: 192.168.50.10 and 192.168.10.5 (RPI-DNS). The first entry needed the same correction after DC01 moved.</p>
 
       <figure class="shot">
         <img src="Images/dchp51.png" alt="Domain Name and DNS Servers step with 192.168.50.10 already listed, about to add 192.168.10.5" loading="lazy">
@@ -585,10 +584,10 @@
       <p>At this point, the DHCP server was installed, authorized, and had three active scopes. But there was a problem: a Windows client on VLAN 40 would not receive a DHCP lease.</p>
       <p>The reason comes down to how DHCP works at a network level. DHCP discovery packets are broadcast traffic, and broadcast traffic does not cross layer 3 boundaries by default. In a segmented VLAN environment, a client on VLAN 40 sends a DHCPDISCOVER broadcast that never reaches the DHCP server sitting on VLAN 20, because the router or layer 3 switch between them drops broadcasts at the VLAN boundary.</p>
 
-      <div class="callout"><strong>The fix — an IP helper-address (DHCP relay):</strong> it tells the layer 3 device to intercept DHCP broadcasts on a given interface and forward them as unicast packets to a specified IP address — here, the DHCP server at 192.168.20.10. The DHCP server receives the forwarded request, determines which scope to respond from based on the originating subnet, and sends the lease back through the same path.</div>
+      <div class="callout"><strong>The fix, an IP helper-address (DHCP relay):</strong> it tells the layer 3 device to intercept DHCP broadcasts on a given interface and forward them as unicast packets to a specified IP address, in this case the DHCP server at 192.168.20.10. The DHCP server receives the forwarded request, determines which scope to respond from based on the originating subnet, and sends the lease back through the same path.</div>
 
       <h3>Configuring IP Helper-Address on Switch002</h3>
-      <p>Switch002 is the Catalyst 3550, which functions as the layer 3 core of the lab — inter-VLAN routing runs through its VLAN SVIs (switched virtual interfaces). Since Switch002 is the routing point between VLANs, it's also the right place to configure the DHCP relay.</p>
+      <p>Switch002 is the Catalyst 3550, which functions as the layer 3 core of the lab. Inter-VLAN routing runs through its VLAN SVIs (switched virtual interfaces). Since Switch002 is the routing point between VLANs, it's also the right place to configure the DHCP relay.</p>
       <p>The configuration was applied via PuTTY on COM4, entering privileged exec mode and then global configuration mode:</p>
 
       <div class="term">
@@ -613,23 +612,30 @@ Building configuration... [OK]</code></pre>
         <figcaption>ip helper-address applied to all three VLAN SVIs on Switch002.</figcaption>
       </figure>
 
-      <p>The <code>ip helper-address</code> command was applied to all three VLAN SVIs, each pointing to 192.168.20.10 — the static IP of DC01. The configuration was saved with <code>write memory</code>.</p>
-      <p>With the relay in place, DHCP broadcasts from clients on VLANs 10, 20, and 40 were now forwarded to the DHCP server as unicast packets. DC01 could receive the requests, identify which scope to respond from based on the originating subnet, and issue leases correctly. Cross-VLAN DHCP was working.</p>
+      <p>The <code>ip helper-address</code> command was applied to all three VLAN SVIs, each pointing to 192.168.20.10, the static IP of DC01. VLAN 20 doesn't strictly need it, because DC01 is on that VLAN and hears those broadcasts directly. It was added to keep the three interfaces consistent. The configuration was saved with <code>write memory</code>.</p>
+      <p>With the relay in place, DHCP broadcasts from VLAN 40 are forwarded to DC01 as unicast packets, and DC01 picks the matching scope based on the subnet the request came from.</p>
+      <p>The screenshot below, from the <a href="/MTPortfolio/Infrastructure%20%26%20Sysadmin/PowerShell%20Administration/" style="color:var(--brand)">PowerShell Administration</a> page, shows the result: four active leases on VLAN 40, handed out by DC01 on VLAN 20. It also shows VLAN 10 with 0 addresses free, because its whole range is excluded.</p>
+
+      <figure class="shot">
+        <img src="../../PowerShell%20Administration/Images/dhcpadmin2.png" alt="Get-DhcpServerv4ScopeStatistics and Get-DhcpServerv4Lease output showing four active leases on the VLAN 40 scope" loading="lazy">
+        <figcaption>Active leases on VLAN 40, confirming cross-VLAN DHCP works.</figcaption>
+      </figure>
 
       <h2>Summary</h2>
-      <p>The <code>ip helper-address</code> configuration on Switch002 was the piece that made the DHCP deployment actually functional. Installing the role and creating scopes is straightforward — getting DHCP to work across VLANs requires understanding how broadcast traffic behaves at layer 3 boundaries and configuring the relay correctly on the right device. In this lab, that meant Switch002, the Catalyst 3550 handling inter-VLAN routing, needed the relay configured on all three VLAN SVIs before clients on those VLANs could receive leases.</p>
+      <p>The <code>ip helper-address</code> configuration on Switch002 was the piece that got DHCP working for clients. DC01 is on VLAN 20 and the clients are on VLAN 40, so their requests couldn't reach it until Switch002, the Catalyst 3550 that routes between the VLANs, was set to relay them.</p>
 
       <div class="summary-card">
         <p style="margin-bottom:10px"><strong>The following was completed:</strong></p>
         <ul>
-          <li>Configured a static IP on DC01 as a prerequisite for the DHCP role</li>
+          <li>Configured a static IP on DC01 for the DHCP role</li>
           <li>Installed the DHCP Server role and completed post-install authorization in Active Directory</li>
-          <li>Created three IPv4 scopes — VLAN10-Servers, VLAN20-Infrastructure, VLAN40-Clients — each with appropriate exclusions and lease durations</li>
-          <li>Diagnosed the cross-VLAN broadcast problem and configured an IP helper-address relay on all three VLAN SVIs on Switch002</li>
+          <li>Created three IPv4 scopes: VLAN10-Servers, VLAN20-Infrastructure, and VLAN40-Clients</li>
+          <li>Diagnosed the cross-VLAN broadcast problem and configured an IP helper-address relay on Switch002</li>
+          <li>Confirmed active leases on VLAN 40</li>
         </ul>
       </div>
 
-      <p style="margin-top:24px">With DHCP and DNS both operational, the lab network is now fully functional as a domain environment: clients on any VLAN can receive IP addresses automatically, resolve both internal and external names, and communicate across the segmented network through the layer 3 infrastructure established on the managed switches.</p>
+      <p style="margin-top:24px">Clients on VLAN 40 now get their IP address, subnet mask, and gateway automatically from DC01, while servers and infrastructure devices keep static addresses.</p>
 
     </article>
 
