@@ -267,14 +267,14 @@
 
     <header>
       <h1>Raspberry Pi 3 NAS Server Config</h1>
-      <p class="lead">Samba configuration showcase, turning a Raspberry Pi 3 into a lightweight, low-power NAS for the MTPortfolio lab network.</p>
+      <p class="lead">A Raspberry Pi 3 running Samba as a lightweight, low-power NAS for the MTPortfolio lab network.</p>
     </header>
 
     <!-- 1. Overview -->
     <section class="section">
       <h2><span class="num">1</span>Overview</h2>
       <p>The Raspberry Pi 3 NAS serves as a lightweight, low-power network attached storage device within the MTPortfolio lab environment. It provides centralized file storage and backup capabilities accessible to all devices across the network via SMB/CIFS file sharing.</p>
-      <p>Rather than deploying a full NAS platform such as OpenMediaVault or TrueNAS on this device, a manual <strong>Samba</strong> configuration was chosen to keep the setup lightweight and demonstrate foundational Linux networking and file sharing skills.</p>
+      <p>I configured <strong>Samba</strong> by hand instead of using a NAS platform like OpenMediaVault, to keep the setup light and learn how Linux file sharing works.</p>
     </section>
 
     <!-- 2. Hardware & Software -->
@@ -284,7 +284,7 @@
         <tr><th>Component</th><th>Details</th></tr>
         <tr><td>Hardware</td><td>Raspberry Pi 3 Model B</td></tr>
         <tr><td>Operating System</td><td>Raspbian GNU/Linux 10 (Buster)</td></tr>
-        <tr><td>NAS Software</td><td>Samba 2.4.9 (SMB/CIFS)</td></tr>
+        <tr><td>NAS Software</td><td>Samba 4.9.5 (SMB/CIFS)</td></tr>
         <tr><td>File Services</td><td>smbd (SMB Daemon), nmbd (NetBIOS Name Daemon)</td></tr>
         <tr><td>Storage</td><td>28GB drive mounted at /mnt/nasdrive</td></tr>
         <tr><td>Network Interface</td><td>eth0 (wired Ethernet)</td></tr>
@@ -312,10 +312,10 @@
       <h2><span class="num">4</span>How It Was Configured</h2>
 
       <h3>4.1 Operating System</h3>
-      <p>Raspbian Buster was flashed to the Pi 3's SD card using Raspberry Pi Imager. SSH was enabled via a blank <code>ssh</code> file placed in the <code>/boot</code> partition, allowing headless management from the desktop.</p>
+      <p>The Pi 3 runs Raspbian Buster from its SD card. SSH was enabled via a blank <code>ssh</code> file placed in the <code>/boot</code> partition, allowing headless management from the desktop.</p>
 
       <h3>4.2 Samba Installation</h3>
-      <p>Samba was installed from the Raspbian package repository and configured to share the mounted NAS drive with appropriate permissions for network access:</p>
+      <p>Samba installs from the Raspbian package repository. It was already on this Pi from an earlier install, so I ran the command again to show the step:</p>
       <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
 sudo apt install samba samba-common-bin -y</code></pre>
 
@@ -326,12 +326,12 @@ sudo apt install samba samba-common-bin -y</code></pre>
 
       <figure>
         <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas2.2.png" alt="samba and samba-common-bin already installed at the newest version">
-        <figcaption>Samba install, packages already present on this image, confirmed at the newest available version.</figcaption>
+        <figcaption>The install command, run again for this walkthrough. Samba 4.9.5 was already installed.</figcaption>
       </figure>
 
       <figure>
-        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas2.png" alt="apt update failing on the disabled buster repo, followed by apt upgrade completing cleanly">
-        <figcaption>Repo cleanup, apt disables the dead buster line under apt-secure, and apt upgrade completes with nothing outstanding.</figcaption>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas2.png" alt="apt update failing on the Buster repository, followed by apt upgrade showing 0 packages upgraded">
+        <figcaption>The Buster repository is no longer available, so apt skips it. The 0 upgraded result doesn't mean the system is current. Buster is end of life.</figcaption>
       </figure>
 
       <h3>4.3 Drive Mounting</h3>
@@ -399,8 +399,8 @@ sudo systemctl start smbd nmbd</code></pre>
 
     <!-- 5. VLAN Integration -->
     <section class="section">
-      <h2><span class="num">5</span>VLAN Integration, Commands to Run</h2>
-      <p>These commands integrate the Pi 3 NAS into the MTPortfolio VLAN infrastructure. They configure the static IP on the network interface to place the device correctly on VLAN 10.</p>
+      <h2><span class="num">5</span>VLAN Integration</h2>
+      <p>Switch001 port Fa0/5 puts the Pi on VLAN 10. These steps give it a static IP that matches that VLAN's subnet.</p>
 
       <h3>5.1 Set Static IP via dhcpcd</h3>
       <pre><code>sudo nano /etc/dhcpcd.conf
