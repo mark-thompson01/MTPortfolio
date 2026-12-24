@@ -583,7 +583,7 @@ whoami</code></pre>
 
         <div class="subsection" id="7-1">
           <h3>7.1 Preparing Remote Client for Policy Verification</h3>
-          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20, later moved to the Management VLAN as a jump host) and DC01's TrustedHosts list is updated to include it. This allows Invoke-Command to run gpresult remotely against the client.</p>
+          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20, later moved to the Management VLAN as a jump host). This allows Invoke-Command to run gpresult remotely against the client. MTClient1 was also added to DC01's TrustedHosts list, though that isn't strictly needed: it's domain-joined, so Invoke-Command authenticates with Kerberos.</p>
           <pre class="cmd-block"><code><span class="cmt"># On DC01:</span>
 Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'SRV-HYPERV-01,MTClient1' -Force
 
