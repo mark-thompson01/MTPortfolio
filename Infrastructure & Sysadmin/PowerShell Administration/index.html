@@ -579,7 +579,7 @@ whoami</code></pre>
       <section class="section-block" id="sec7">
         <h2><span class="sec-num">7</span>Group Policy Administration</h2>
         <p>Group Policy cmdlets require the GroupPolicy module, which is part of the GPMC RSAT tools installed on DC01. These commands demonstrate querying, auditing, and verifying GPO configuration across the mtlab.local domain.</p>
-        <p>Remote policy verification via Invoke-Command requires WinRM to be enabled on the target client. MTClient1 is prepared by enabling PSRemoting and adding it to DC01's TrustedHosts list before the remote gpresult command is run.</p>
+        <p>Remote policy verification via Invoke-Command requires WinRM to be enabled on the target client. MTClient1 is prepared by enabling PSRemoting before the remote gpresult command is run.</p>
 
         <div class="subsection" id="7-1">
           <h3>7.1 Preparing Remote Client for Policy Verification</h3>
