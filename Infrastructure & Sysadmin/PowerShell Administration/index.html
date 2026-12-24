@@ -270,7 +270,7 @@ Get-Item WSMan:\localhost\Client\TrustedHosts</code></pre>
             <img src="Images/start9.png" alt="Set-Item and Get-Item confirming TrustedHosts value SRV-HYPERV-01 on DC01" loading="lazy" />
             <figcaption><span>Adding SRV-HYPERV-01 to DC01's TrustedHosts</span></figcaption>
           </figure>
-          <p>Here I learned that the Hyper-V host can't use domain credentials for authentication without it being domain connected. So the PSSession is retried using the local Lab-Client account on SRV-HYPERV-01, since the host is not domain-joined and cannot authenticate domain credentials.</p>
+          <p>Here I learned that a host that isn't domain-joined can't authenticate domain credentials, so the PSSession is retried using the local Lab-Client account on SRV-HYPERV-01.</p>
           <pre class="cmd-block"><code>Enter-PSSession -ComputerName SRV-HYPERV-01 -Credential (Get-Credential)</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/start10.png" alt="Credential prompt for the local Lab-Client account" loading="lazy" />
@@ -496,7 +496,7 @@ Get-DhcpServerv4Lease -ScopeId 192.168.40.0</code></pre>
 
         <div class="subsection" id="5-3">
           <h3>5.3 Virtual Switch Inventory</h3>
-          <p>All virtual switches are returned with their type and bound physical adapter. This confirms the Hyper-V networking configuration documented in the Hyper-V Configuration section.</p>
+          <p>All virtual switches are returned with their type and bound physical adapter. This shows the lab's full Hyper-V networking setup, including the External switch created on the <a href="/MTPortfolio/Infrastructure%20%26%20Sysadmin/Hyper-V%20Setup%20%26%20Win%20Server%20Config/" style="color:#7f8ec9">Hyper-V Setup &amp; Windows Server Install</a> page.</p>
           <pre class="cmd-block"><code>Get-VMSwitch | Select-Object Name, SwitchType, NetAdapterInterfaceDescription</code></pre>
           <figure class="shot shot-lg">
             <img src="Images/hypervadmin4.png" alt="Get-VMSwitch output listing SPAN-Monitor, WAN_SWITCH, LAB_INTERNAL, and the default internal switch" loading="lazy" />
@@ -663,7 +663,7 @@ Get-GPO -Name 'Corp-Drive-Mapping' | Select-Object DisplayName, Id, GpoStatus</c
           <li>Established a remote PSSession to SRV-HYPERV-01 using local Lab-Client credentials, after enabling PSRemoting on the host and configuring TrustedHosts on DC01</li>
           <li>Queried the full Active Directory environment: OU structure, user accounts, group membership, and detailed user attributes</li>
           <li>Demonstrated the complete user lifecycle: provisioned Test.User in Corp\Users, updated department and title attributes, and disabled the account</li>
-          <li>Queried DHCP scopes, utilization statistics, and active leases across VLAN 10, 20, and 40 subnets</li>
+          <li>Queried DHCP scopes and utilization statistics across VLAN 10, 20, and 40, and active leases on VLAN 40</li>
           <li>Confirmed DHCP server is domain-joined and authorized in Active Directory</li>
           <li>Queried DNS zones, forwarder configuration, and resource records in the mtlab.local forward zone</li>
           <li>Managed Hyper-V remotely: VM inventory, virtual switch configuration, and VHDX disk path verification</li>
