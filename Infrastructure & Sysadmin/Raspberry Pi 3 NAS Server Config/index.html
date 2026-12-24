@@ -316,7 +316,8 @@
 
       <h3>4.2 Samba Installation</h3>
       <p>Samba installs from the Raspbian package repository. It was already on this Pi from an earlier install, so I ran the command again to show the step:</p>
-      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+      <pre><code>sudo apt update
+sudo apt upgrade
 sudo apt install samba samba-common-bin -y</code></pre>
 
       <figure>
@@ -325,13 +326,13 @@ sudo apt install samba samba-common-bin -y</code></pre>
       </figure>
 
       <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas2.2.png" alt="samba and samba-common-bin already installed at the newest version">
-        <figcaption>The install command, run again for this walkthrough. Samba 4.9.5 was already installed.</figcaption>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas2.png" alt="apt update failing on the Buster repository, followed by apt upgrade showing 0 packages upgraded">
+        <figcaption>The Buster repository is no longer available, so apt skips it. The 0 upgraded result doesn't mean the system is current. Buster is end of life.</figcaption>
       </figure>
 
       <figure>
-        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas2.png" alt="apt update failing on the Buster repository, followed by apt upgrade showing 0 packages upgraded">
-        <figcaption>The Buster repository is no longer available, so apt skips it. The 0 upgraded result doesn't mean the system is current. Buster is end of life.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas2.2.png" alt="samba and samba-common-bin already installed at the newest version">
+        <figcaption>The install command, run again for this walkthrough. Samba 4.9.5 was already installed.</figcaption>
       </figure>
 
       <h3>4.3 Drive Mounting</h3>
