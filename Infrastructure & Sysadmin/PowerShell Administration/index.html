@@ -176,7 +176,7 @@
     <div class="meta-card">
       <p>This page walks through PowerShell-based administration of the mtlab.local home lab environment. Commands are executed against a Windows Server 2022 domain controller (DC01) and the Hyper-V host (SRV-HYPERV-01), covering the full stack of services deployed across the lab: Active Directory, DHCP, DNS, Hyper-V, and Group Policy.</p>
       <p>Most commands are run under the <code>LAB\MT.Admin</code> privileged account. The exception is the Hyper-V host: it isn't domain-joined, so it can't authenticate domain accounts, and commands against it use a local account on the host (Lab-Client) instead. The material below is organized into seven operational subsections, each targeting a distinct service layer of the environment. The point is to manage every service from one PowerShell window on DC01 instead of opening a separate console for each one.</p>
-      <p>The Group Policy subsection requires WinRM to be enabled on client machines. The remote <code>gpresult</code> check via <code>Invoke-Command</code> is run against MTClient1 after enabling PSRemoting on it.</p>
+      <p>The Group Policy subsection requires WinRM to be enabled on the target client. The remote <code>gpresult</code> check via <code>Invoke-Command</code> is run against MTClient1 after enabling PSRemoting on it.</p>
       <div class="meta-grid">
         <div class="meta-item"><span class="k">Domain</span><span class="v">mtlab.local</span></div>
         <div class="meta-item"><span class="k">Domain Controller</span><span class="v">DC01</span></div>
@@ -583,7 +583,7 @@ whoami</code></pre>
 
         <div class="subsection" id="7-1">
           <h3>7.1 Preparing Remote Client for Policy Verification</h3>
-          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20, later moved to the Management VLAN as a jump host). This allows Invoke-Command to run gpresult remotely against the client. MTClient1 was also added to DC01's TrustedHosts list, though that isn't strictly needed: it's domain-joined, so Invoke-Command authenticates with Kerberos.</p>
+          <p>WinRM is enabled on MTClient1 (the Win11-Client VM on VLAN 20, later moved to the Management VLAN as a jump host). This allows Invoke-Command to run gpresult remotely against the client. MTClient1 was also added to DC01's TrustedHosts list, though that isn't strictly needed: it's domain-joined, so Invoke-Command authenticates with Kerberos. Here it's enabled by hand on one VM. Across a whole environment, WinRM would be turned on with a Group Policy instead.</p>
           <pre class="cmd-block"><code><span class="cmt"># On DC01:</span>
 Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'SRV-HYPERV-01,MTClient1' -Force
 
