@@ -535,7 +535,7 @@
       <figcaption>Final profile list: certificate-inspection-custom sits alongside the original read-only profiles, ready to be applied to a policy.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <p>With the profile configured, it was applied to the LAN-to-WAN policy, the internet-bound traffic path where certificate inspection actually matters.</p>
+    <p>I applied the profile to the LAN-to-WAN policy, because that's where lab devices connect to websites I don't control. Traffic between VLANs is routed by the 3550 and doesn't go through the FortiGate.</p>
 
     <figure>
       <img src="Images/FGSSSLCertClone8.png" alt="Firewall policy list showing LAN-to-WAN" onclick="openLightbox(this)">
