@@ -362,7 +362,7 @@
     <p>Here I'm verifying that the Guest account is disabled. It usually is by default, and it is, as indicated by the <em>"Enable account"</em> option appearing when right-clicking on it.</p>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec4.png" alt="Verifying the Guest account is disabled — right-click shows Enable Account option" loading="lazy" />
+      <img src="Images/ADSec4.png" alt="Verifying the Guest account is disabled: right-click shows Enable Account option" loading="lazy" />
     </div><br>
 
     <p>Here, I have my separate administrative account as a member of the Built-in <strong>Domain Admins</strong> Global Security Group to be able to carry out administrative tasks with this account on the domain.</p>
@@ -1251,29 +1251,28 @@
       <img src="Images/ASR1.png" alt="PowerShell stopping and disabling the Print Spooler service" style="width: auto; height: 475px;" loading="lazy" />
     </div>
 
-    <p>Disabling this service as a best practice in a Windows domain environment was influenced by the PrintNightmare vulnerability (CVE-2021-1675 / CVE-2021-34527), a critical Windows Print Spooler vulnerability that enabled attackers to carry out remote code execution and local privilege escalation. Operationally on a domain controller, there is almost never a need to have this service enabled and running.</p>
+    <p>Disabling this service as a best practice in a Windows domain environment was influenced by PrintNightmare, the name commonly used for two related Print Spooler vulnerabilities from 2021 (CVE-2021-1675 and CVE-2021-34527). They let any authenticated domain user run code as SYSTEM, including on a domain controller. Operationally on a domain controller, there is almost never a need to have this service enabled and running.</p>
     <p>This aligns with the principle of reducing unnecessary services on Tier 0 systems.</p><br>
 
     <ul style="margin:0 0 14px;padding-left:20px;color:var(--muted);">
-      <li style="margin-bottom:4px;"><strong style="color:var(--text);">RemoteRegistry</strong></li>
-      <li style="margin-bottom:4px;"><strong style="color:var(--text);">WerSvc</strong></li>
-      <li style="margin-bottom:4px;"><strong style="color:var(--text);">Bthserv</strong></li>
-      <li><strong style="color:var(--text);">RemoteAccess</strong></li>
+      <li style="margin-bottom:4px;"><strong style="color:var(--text);">RemoteRegistry:</strong> lets admins read or change the registry from another computer. Some monitoring and backup tools need it, so test before disabling it in production.</li>
+      <li style="margin-bottom:4px;"><strong style="color:var(--text);">WerSvc:</strong> Windows Error Reporting, which collects crash reports. This one is optional. Microsoft recommends leaving it on for troubleshooting.</li>
+      <li style="margin-bottom:4px;"><strong style="color:var(--text);">Bthserv:</strong> Bluetooth support, which a virtual server doesn't use.</li>
+      <li><strong style="color:var(--text);">RemoteAccess:</strong> routing and VPN, covered in the note below.</li>
     </ul>
 
     <div class="security-note">
       <strong>Note</strong>
       The RemoteAccess service refers to Windows Routing and Remote Access Service (RRAS), separate from
-      Remote Desktop Protocol (RDP). RRAS handles routing and VPN gateway functionality. On a dedicated
-      domain controller, this service isn't always necessary and disabling it goes a long way
-      in system hardening. With that being said, in smaller environments where the domain controller
+      Remote Desktop Protocol (RDP). RRAS handles routing and VPN gateway functionality. It's already disabled by default
+      on Windows Server, so this step only confirms it. With that being said, in smaller environments where the domain controller
       is also configured as a VPN gateway or router, RemoteAccess needs to be enabled. It isn't
       really encouraged to have a domain controller also acting as a routing or VPN device. It's a
       best practice to keep these roles separated onto dedicated infrastructure.
     </div>
 
     <div class="figure sz-xl">
-      <img src="Images/ASR2.png" alt="PowerShell stopping and disabling RemoteRegistry, WerSvc, Bthserv, and RemoteAccess services" loading="lazy" />
+      <img src="Images/ASR2.png" alt="PowerShell showing RemoteRegistry, WerSvc, Bthserv, and RemoteAccess already stopped, then setting each one to Disabled" loading="lazy" />
     </div><br><br>
 
     <h3>Securing Remote Desktop Connections</h3>
