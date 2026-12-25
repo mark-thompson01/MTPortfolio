@@ -248,7 +248,7 @@ Switch001#write memory</code></pre>
     <p>The TCP retransmissions in these captures most likely aren't a network problem. Traffic between VLANs crosses the Fa0/23 trunk twice, once on the way to the 3550 and once on the way back, so SPAN copies the same packet before and after it's routed. The pings show it clearly: each request appears with a TTL of 64 and again with 63. Wireshark sees the same TCP sequence number twice and marks the second one as a retransmission. Mirroring a single access port instead of the trunk avoids this.</p>
 
     <h2><span class="step-num">6</span>Protocol-Level Analysis</h2>
-    <p>With a clean feed established, protocol-specific filters were used to dig into what individual hosts were actually doing.</p>
+    <p>With the capture running, protocol-specific filters were used to look at what individual hosts were doing.</p>
 
     <div class="findings">
       <div class="finding-card">
@@ -257,7 +257,7 @@ Switch001#write memory</code></pre>
       </div>
       <div class="finding-card">
         <h4>DNS</h4>
-        <p>Filtering on <code>dns</code> showed the Raspberry Pi at 192.168.10.5 returning <strong>Server failure</strong> for <code>1.debian.pool.ntp.org</code>. NTP wasn't the real problem. Queries to 1.1.1.1 and 8.8.8.8 were leaving, but no answers were coming back in these captures. The Pi was also still forwarding some queries to 192.168.50.10, the domain controller's old address.</p>
+        <p>Filtering on <code>dns</code> showed the Raspberry Pi at 192.168.10.5 returning <strong>Server failure</strong> for <code>1.debian.pool.ntp.org</code>. It's a time server's name, but the lookup is what failed, so this was a DNS problem and not an NTP one. Queries to 1.1.1.1 and 8.8.8.8 were leaving, but no answers to them show up in these screenshots. The Pi was also still forwarding some queries to 192.168.50.10, the domain controller's old address.</p>
       </div>
       <div class="finding-card">
         <h4>SMB / SMB2</h4>
@@ -275,19 +275,23 @@ Switch001#write memory</code></pre>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span18.png" alt="Wireshark SMB filter showing Host Announcement browser traffic naming DC01" onclick="openLightbox(this)">
-      <figcaption>SMB filter: NetBIOS Host Announcements identifying DC01 as Workstation, Server, and Domain Controller.</figcaption>
+      <figcaption>SMB filter: Host Announcements naming DC01 as a Workstation, Server, and Domain Controller. The last row is 192.168.40.10 starting the SMB connection shown in the next screenshot.</figcaption>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span19.png" alt="Wireshark SMB2 filter showing a negotiate and NTLMSSP authentication exchange ending in STATUS_LOGON_FAILURE" onclick="openLightbox(this)">
       <figcaption>SMB2 filter: negotiate, NTLMSSP authentication, then STATUS_LOGON_FAILURE for the computer account AGENT11$.</figcaption>
     </figure>
 
+    <div class="callout">
+      <p><strong>Follow-up:</strong> AGENT11 most likely still belongs to an earlier build of my lab domain. The current domain has the same name but a different security identifier (SID), so the computer's old membership doesn't work anymore. The NETLOGON errors on the PowerShell Administration page point to the same cause, and they show a second computer, LABCLIENT0E, with the same problem. The DHCP leases on that page also show two computers using the name AGENT11. The fix is to give one of them a new name, then rejoin all three to the domain.</p>
+    </div>
+
     <h2><span class="step-num">7</span>Takeaways</h2>
     <ul>
       <li>SPAN plus a dedicated capture NIC on the Hyper-V host gives real visibility into switched traffic without changing the lab's VLANs or risking a loop on the destination port.</li>
       <li>A capture VM behind a virtual switch only sees a fraction of a SPAN feed unless the switch's external port is set as a mirroring source. Capturing on the host's adapter avoids that extra setup.</li>
       <li>STP and ARP add a lot of background noise. The filter <code>not stp and not arp</code> hides it.</li>
-      <li>Protocol-specific filters (<code>icmp</code>, <code>dns</code>, <code>smb2</code>) turned up concrete, actionable findings: outside DNS queries going unanswered, a DNS forwarder pointing at an old address, and a computer that had lost its domain membership.</li>
+      <li>Protocol-specific filters (<code>dns</code>, <code>smb2</code>) turned up concrete, actionable findings: outside DNS queries going unanswered, a DNS forwarder pointing at an old address, and a computer with no account in the domain.</li>
     </ul>
 
     <footer>
