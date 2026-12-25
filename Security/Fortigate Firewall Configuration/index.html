@@ -212,15 +212,15 @@
       <figcaption>Same VLAN configuration confirmed.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <h3>Discovering the Fa0/2 Access-Mode Misconfiguration</h3>
-    <p>With the VM tagged and addressed, it still could not reach its gateway. Systematic troubleshooting (confirming the VM's own configuration, checking ARP, checking the VLAN 50 SVI on Switch002, and finally checking the MAC address table on Switch001) traced the problem back to Switch001 Fa0/2, the port connecting SRV-HYPERV-01 to the switch stack.</p>
+    <h3>Discovering the Fa0/2 Access-Mode Limitation</h3>
+    <p>With the VM tagged and addressed, it still could not reach its gateway. Troubleshooting (confirming the VM's own configuration, checking ARP, checking the VLAN 50 SVI on Switch002, and finally checking the MAC address table on Switch001) traced the problem back to Switch001 Fa0/2, the port connecting SRV-HYPERV-01 to the switch stack.</p>
 
     <figure>
       <img class="img-narrow" src="Images/FGS5.png" alt="Original configuration on Switch001 Fa0/2" onclick="openLightbox(this)">
-      <figcaption>Original configuration on Switch001 Fa0/2: switchport mode access, VLAN 20, with port security enabled (five-MAC maximum, sticky addressing).<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Original configuration on Switch001 Fa0/2: switchport mode access, VLAN 20, with port security enabled (five-MAC maximum, sticky addressing). VLAN 50 isn't in the allowed list because this screenshot was taken before it was added.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <p>This was a real misconfiguration, not a new problem introduced by this work: Fa0/2 was set to access mode with a single VLAN (20) assigned, despite already needing to carry traffic for a Hyper-V host running VMs across multiple VLANs (10, 20, 40, and now 50). An access port can carry exactly one VLAN; trunk-allowed-VLAN and native-VLAN lines were present in the configuration but completely inert, since access mode ignores them entirely.</p>
+    <p>Fa0/2 was set to access mode on VLAN 20. That worked while the VMs on this host were all on VLAN 20, but the jump host needed VLAN 50, and an access port can carry only one VLAN. Trunk-allowed-VLAN and native-VLAN lines were present in the configuration but completely inert, since access mode ignores them entirely.</p>
 
     <p>A first attempt to fix this by simply adding VLAN 50 to the trunk-allowed list did not resolve the issue, since the port was still in access mode:</p>
 
