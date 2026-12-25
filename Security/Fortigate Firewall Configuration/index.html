@@ -632,7 +632,7 @@
     </figure>
 
     <h3>Correcting Scope and NAT</h3>
-    <p>Two settings on the initial policy were tightened after review. NAT was disabled: with NAT enabled, VPN client traffic reaching internal resources would have been source-translated to the FortiGate's own internal address, obscuring which VPN session actually generated any given connection in downstream logs. Service was narrowed from ALL to HTTPS and SSH specifically, matching the intended administrative use case rather than leaving the policy open to any protocol.</p>
+    <p>I changed two settings after reviewing the first version of this policy. I turned NAT off, so devices on the Management VLAN see the VPN client's own address. With NAT on, every VPN connection would look like it came from the FortiGate. I also narrowed the service from ALL to HTTPS and SSH, because that's all this VPN is for.</p>
 
     <figure>
       <img src="Images/FGS51.png" alt="SSL-to-Management policy after correction" onclick="openLightbox(this)">
