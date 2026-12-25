@@ -1491,7 +1491,7 @@
 
     <div class="security-note">
       <strong>Note</strong>
-      MT.User is in this list because I added it to Domain Admins in section 4 to generate Event ID 4728. It should have been removed right after that test, and leaving it there breaks the tier model. My current lab domain has only Administrator and MT.Admin in Domain Admins. In a real deployment, Domain Admins membership should be tightly controlled and limited only to explicitly authorized administrative accounts.
+      MT.User is in this list because I added it to Domain Admins in section 4 to generate Event ID 4728. It should have been removed right after that test, and leaving it there breaks the tier model. My current lab domain has only Administrator and MT.Admin in Domain Admins. MT.Admin is also listed directly here, even though it now gets the same access through SG-Tier0-Admins. The direct entry should be removed, so access is managed in one place. In a real deployment, Domain Admins membership should be tightly controlled and limited only to explicitly authorized administrative accounts.
     </div>
 
     <br>
@@ -1500,7 +1500,8 @@
 
     <div class="figure sz-md">
       <img src="Images/TAM15.png" alt="Domain Users Properties showing Select Users dialog adding SG-Tier2-Users as a nested member" loading="lazy" />
-    </div><br>
+    </div>
+    <p>Every new domain account is already in Domain Users, so this step doesn't give MT.User any extra access. The group is still useful as a target for policies and permissions later on.</p><br>
 
     <h3>Creating and Setting up MT.srv.mgmt with the Security Group SG-Tier1-Servers</h3>
     <p>Here I'm going to create a dedicated non-privileged domain account called MT.srv.mgmt for server administration in Tier 1. It's meant for Tier 1 servers. The next step would be giving SG-Tier1-Servers local admin rights on those servers.</p>
@@ -1542,7 +1543,7 @@
 
     <div class="security-note">
       <strong>Security Approach</strong>
-      Nesting tier-specific Security Groups (SG-Tier0-Admins, SG-Tier2-Users) into their respective built-in domain groups rather than assigning accounts directly to Domain Admins or Domain Users provides a clean, scalable structure. The groups make it easier to manage access and check membership as the environment grows. They don't block anything by themselves. To enforce the tiers, I'd add a GPO that denies Tier 0 accounts the right to sign in to Tier 1 and Tier 2 computers, both locally and over Remote Desktop.
+      Nesting tier-specific Security Groups (SG-Tier0-Admins, SG-Tier2-Users) into their respective built-in domain groups rather than assigning accounts directly to Domain Admins or Domain Users provides a clean, scalable structure. The groups make it easier to manage access and check membership as the environment grows. They don't block anything by themselves. Domain Admins are also local administrators on every domain-joined Windows computer by default, so MT.Admin can still sign in to a workstation. To enforce the tiers, I'd add a GPO that denies Tier 0 accounts the right to sign in to Tier 1 and Tier 2 computers, both locally and over Remote Desktop.
     </div>
 
   </section>
