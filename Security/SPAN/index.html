@@ -222,7 +222,7 @@ Switch001#write memory</code></pre>
     <p>An unfiltered capture immediately showed a lot of Layer 2 background traffic mixed in with real traffic: PVST+ BPDUs (the messages Cisco switches send each other to prevent loops, one set per VLAN), ARP requests, DNS lookups, and pings between lab hosts.</p>
     <figure class="figure-wide">
       <img src="Images/span11.png" alt="Unfiltered Wireshark capture showing mixed DNS, ARP, ICMP, TCP, and STP traffic" onclick="openLightbox(this)">
-      <figcaption>Unfiltered capture: DNS, ARP, ICMP, TCP, and STP traffic, all visible in the mirrored feed.</figcaption>
+      <figcaption>Unfiltered capture: DNS, ARP, ICMP, and TCP traffic in the mirrored feed, plus one STP packet (377) in light gray at the bottom. The next capture shows more of them.</figcaption>
     </figure>
     <p>The ARP request turned out to be the most useful line. pfSense (192.168.50.1) was asking for 192.168.50.3, an address Switch002 no longer used. Its routes back to the lab VLANs still pointed there, as covered on the Managed Switch Configuration page. That's most likely why answers from outside DNS servers never made it back.</p>
     <figure class="figure-wide">
