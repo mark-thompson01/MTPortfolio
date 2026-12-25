@@ -379,10 +379,10 @@
       </figure>
 
       <h4>Troubleshooting: Unintended Scope and Security Filtering</h4>
-      <p>After configuring the restriction, it became clear the policy was also affecting the MT.Admin account, blocking access to Control Panel and Credential Manager on the Windows 11 client. The root cause was that the GPO was linked at the domain root and applied to Authenticated Users by default, meaning it reached every authenticated account in the domain, not just standard users.</p>
-      <p>The resolution was to use security filtering to scope the GPO precisely to MT.User only.</p>
+      <p>After configuring the restriction, it became clear the policy was also affecting the MT.Admin account, blocking access to Control Panel and Credential Manager on the Windows 11 client. I meant to block Control Panel for standard users only. But I had linked the GPO to the whole domain, and by default a GPO applies to Authenticated Users, which includes every account that signs in. That meant privileged accounts got it too.</p>
+      <p>To fix it, I used security filtering so the GPO applies only to MT.User.</p>
 
-      <p>The Corp-Users-Restrictions GPO is selected in GPMC. The Scope tab shows the current state: the GPO is linked to mtlab.local and Security Filtering shows Authenticated Users, which is why it applied broadly.</p>
+      <p>The Scope tab for Corp-Users-Restrictions shows the cause: the GPO is linked to mtlab.local, and Security Filtering is set to Authenticated Users.</p>
       <figure class="shot">
         <img src="Images/sfil1.png" alt="Corp-Users-Restrictions Scope tab, Security Filtering shows Authenticated Users" loading="lazy">
         <figcaption>Scope tab: Security Filtering currently set to Authenticated Users.</figcaption>
@@ -406,13 +406,15 @@
         <figcaption>Select User, Computer, or Group: MT.User entered as the Security Filtering target.</figcaption>
       </figure>
 
+      <div class="callout"><strong>Note:</strong> I added a single account here because this is a lab. In a domain with many standard users, I wouldn't add each account one by one. I'd create a security group, such as SG-Standard-Users, add the standard accounts to it, and put that group in Security Filtering instead. New users would then get the restriction by being added to the group.</div>
+
       <p><code>gpupdate /force</code> is run on the client to apply the corrected security filtering.</p>
       <figure class="shot">
         <img src="Images/sfil5.png" alt="gpupdate /force run on Win11 client after security filtering change" loading="lazy">
         <figcaption>gpupdate /force: applying the corrected Security Filtering.</figcaption>
       </figure>
 
-      <p>After <code>gpupdate /force</code> on the client, MT.Admin is now able to open Control Panel successfully, confirming the security filter is working correctly. MT.User still receives the restriction message when attempting to open Control Panel, confirming the policy continues to apply correctly to the intended account.</p>
+      <p>After <code>gpupdate /force</code> on the client, MT.Admin can open Control Panel again.</p>
 
       <div class="lesson"><strong>Key lesson:</strong> Group Policy scope must be intentional. The default Authenticated Users security filtering means a GPO linked at the domain root will reach every account in the domain. Security filtering is the mechanism for scoping a policy precisely to the intended principals. In production environments, this distinction matters significantly: misscoped policies can disrupt administrative accounts, service accounts, or entire OUs. Always verify the intended scope before linking a GPO, and use security filtering or OU-level linking rather than domain-root links for policies that target specific groups of users or computers.</div>
 
@@ -436,7 +438,7 @@
         <figcaption>New GPO dialog, Name: Corp-Drive-Mapping.</figcaption>
       </figure>
 
-      <p>The GPO was created at the domain level, so it was linked there first. I then linked it to the Corp OU as well.</p>
+      <p>The GPO was created at the domain level, so it was linked there first. I then linked it to the Corp OU as well. Drive Maps are a user setting, so this link reaches the user accounts in Corp, such as MT.User, on any domain computer they sign in to.</p>
       <figure class="shot">
         <img src="Images/gpadmin41.png" alt="Right-click Corp OU, Link an Existing GPO" loading="lazy">
         <figcaption>Right-click the Corp OU: Link an Existing GPO.</figcaption>
