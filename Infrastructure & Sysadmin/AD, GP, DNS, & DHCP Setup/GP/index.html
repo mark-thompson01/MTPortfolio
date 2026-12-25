@@ -518,7 +518,9 @@
         <figcaption>S: drive mapping confirmed persistent after reboot.</figcaption>
       </figure>
 
-      <div class="lesson"><strong>Key lesson:</strong> GPO Preferences drive maps work well for domain-joined file shares. When mapping to non-domain shares such as a Samba NAS, two factors must be accounted for: the credentials must be stored in Windows Credential Manager for the target user session, and the net use command must be executed in the same non-elevated user context that File Explorer runs in. Attempting to map a drive in an elevated session will not make it visible in a standard user File Explorer window. In production environments, this scenario is common when mapping drives to Linux-based NAS devices or third-party file servers that are not integrated with Active Directory.</div>
+      <div class="lesson"><strong>Key lesson:</strong> GPO drive maps work best when the file server is joined to the domain, because Windows signs users in automatically. My NAS isn't joined, so each user needs the NAS username and password, either saved in their own Credential Manager or typed in when the drive is mapped. The drive also has to be mapped in the user's normal session, because a drive mapped in an elevated window won't show up in File Explorer. This can come up in small offices that use a NAS or file server that isn't joined to Active Directory.</div>
+
+      <div class="callout"><strong>Note:</strong> This setup fits a small office or a home lab. In a larger organization, I'd use storage that's joined to the domain, such as a Windows file server. Users would get to it with their normal sign-in, access would be managed through AD groups, and nobody would need to save a second password. One GPO could then map the drive for everyone, without setting up each machine.</div>
 
       <h2>Summary</h2>
       <p>This lab demonstrated four Group Policy configurations representing common administrative use cases in a Windows domain environment. Each GPO was created, configured, and linked in the lab. The logon banner and Control Panel restriction were tested on a Windows 11 client.</p>
