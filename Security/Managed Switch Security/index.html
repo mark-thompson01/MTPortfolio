@@ -259,7 +259,7 @@ copy running-config startup-config</code></pre>
     </figure>
 
     <div class="callout gap">
-      <p><strong>Documentation Gap:</strong> No verification screenshot exists for 1/g25 (ThinkPad E15 #2). The configuration command was issued and saved alongside 1/g11 in the same session, but a corresponding <code>show ports security ethernet 1/g25</code> was not captured. The configuration is presumed applied based on the shared configuration screenshot, and a follow-up verification screenshot is a known outstanding item for this section.</p>
+      <p><strong>Note:</strong> The configuration screenshot shows the same commands accepted and saved on 1/g25 (ThinkPad E15 #2). I only have the verification screenshot for 1/g11 so far, so 1/g25 still needs one.</p>
     </div>
 
     <h3>1.4 Cisco IOS vs. Dell PowerConnect: Command Comparison</h3>
@@ -278,7 +278,7 @@ copy running-config startup-config</code></pre>
     </table>
 
     <h2><span class="step-num">2</span>Trunk Security</h2>
-    <p>Trunk security governs how VLAN traffic is carried across the switch-to-switch links that form the backbone of the lab network. Two trunk links exist in the current topology: Switch001 to Switch002 over Fa0/23 on both ends, and Switch002 to Switch003 over Fa0/20 (Cisco trunk) to 1/g48 (Dell general-mode port). The core security concern on any trunk is consistent handling of the native VLAN. Both ends should agree on which VLAN is native and whether it's tagged. If they don't, traffic can be dropped or land in the wrong VLAN. This section covers one mismatch that I found and corrected.</p>
+    <p>Trunk security governs how VLAN traffic is carried across the switch-to-switch links that form the backbone of the lab network. Two trunk links exist in the current topology: Switch001 to Switch002 over Fa0/23 on both ends, and Switch002 to Switch003 over Fa0/20 (Cisco trunk) to 1/g48 (Dell general-mode port). Securing a trunk comes down to three things: which ports can become trunks, which VLANs they carry, and how the native VLAN is handled. Both ends should agree on which VLAN is native and whether it's tagged. If they don't, traffic can be dropped or land in the wrong VLAN. This section covers one mismatch that I found and corrected.</p>
 
     <h3>2.1 Switch001 to Switch002 (Fa0/23)</h3>
     <p>Both ends of this link are Cisco Catalyst switches, so the commands are almost the same on both sides. The 3550 also needs <code>switchport trunk encapsulation dot1q</code>, because it supports two trunk types. The 2950 only supports 802.1Q. The commands below are from Switch001. VLAN 99 is used as the native VLAN, with VLANs 1, 10, 20, 40, and 99 permitted across the link. VLAN 50 (Management) does not appear in the allowed list shown below because these screenshots were captured before VLAN 50 existed as a concept in this lab at all. VLAN 50 was created later, during the FortiGate 60E deployment documented in the Infrastructure &amp; Sysadmin section, after ping tests from the FortiGate to the switch management IPs failed. The root cause was that switch management was still running on VLAN 1, the default VLAN present on every port by default and a recognized security risk. That failure prompted a dedicated Management VLAN migration: VLAN 50 was created on Switch001 and Switch002, their management interfaces were moved off VLAN 1 onto new VLAN 50 SVIs (Switch001 at 192.168.50.2, Switch002 at 192.168.50.6), and VLAN 50 was added to the Fa0/23 trunk allowed list on both switches at that time. Switch003 was not part of that migration; its own VLAN 50 gap was a separate, later discovery covered in Section 2.2.</p>
@@ -339,7 +339,7 @@ switchport general allowed vlan add 10,20,40 tagged</code></pre>
 show interfaces fa0/20 switchport</code></pre>
 
     <div class="callout gap">
-      <p><strong>Documentation Gap:</strong> The initial diagnostic pass on Fa0/20 reported an Administrative Mode of trunk but an Operational Mode of down, because the Dell PowerConnect 6248P was powered off at the time and Fa0/20 had no active link partner to negotiate trunking with. No screenshot of that initial down-state output was captured; the diagnostic screenshots that follow were taken after the 6248P was confirmed powered on and the same two commands were re-run.</p>
+      <p><strong>Note:</strong> The first time I checked Fa0/20, it showed as down because the Dell was powered off. I didn't take a screenshot of that. The ones below are from after I turned it on and ran the same two commands again.</p>
     </div>
 
     <figure>
@@ -383,7 +383,7 @@ copy running-config startup-config</code></pre>
     </figure>
 
     <div class="callout resolved">
-      <p><strong>Resolved:</strong> The Switch002-to-Switch003 trunk link now has consistent native VLAN handling on both ends. I kept the whole process here, because checking both ends of a trunk between two vendors is something a production network would need too.</p>
+      <p><strong>Resolved:</strong> Both ends of the Switch002-to-Switch003 trunk now send VLAN 99 untagged. I left the whole process in, because Cisco and Dell set this up differently, and comparing the two ends is how I caught it.</p>
     </div>
 
     <h2><span class="step-num">3</span>VLAN Security</h2>
