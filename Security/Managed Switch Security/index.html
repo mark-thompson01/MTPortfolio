@@ -152,10 +152,10 @@
       <p class="lead">Hardening Layer 2 access controls across all three managed switches in the lab: the Cisco Catalyst 2950 (Switch001), the Cisco Catalyst 3550 (Switch002), and the Dell PowerConnect 6248P (Switch003), covering switch port security, trunk security, and VLAN segmentation, including the VLAN 999 blackhole for unused ports.</p>
     </header><br>
 
-    <p>This document does not sanitize the process. Two genuine issues were discovered during verification: a pair of ports where sticky MAC learning had not yet occurred at the time of the verification snapshot, and a native VLAN tagging mismatch on the Switch002-to-Switch003 trunk link that was found, diagnosed, and corrected in the course of this work. Both are documented in full below, including the diagnostic commands used and the reasoning behind each fix.</p><br>
+    <p>I ran into two problems during this work, and both are covered below. Port security on the Hyper-V host's port cut my domain controller off from the network, and the native VLAN was tagged on one end of the trunk between Switch002 and Switch003 but not on the other.</p><br>
 
     <h2><span class="step-num">1</span>Switch Port Security</h2>
-    <p>Switch port security limits which device is allowed to communicate on a given access port. Rather than trusting any device plugged into a live jack, each secured port is configured with a maximum number of allowed MAC addresses. Using sticky learning, the switch treats whatever device is transmitting on the port at the time of configuration as the authorized device, writes that MAC address into the running configuration as a static entry, and rejects traffic from any other MAC address that later appears on that port.</p>
+    <p>Switch port security limits which device is allowed to communicate on a given access port. Each secured port is configured with a maximum number of allowed MAC addresses. Using sticky learning, the switch treats whatever device is transmitting on the port at the time of configuration as the authorized device, writes that MAC address into the running configuration as a static entry, and rejects traffic from any other MAC address that later appears on that port. That entry is only in the running configuration, so it has to be saved with <code>write memory</code> after the address is learned. Otherwise, it's gone after a restart.</p>
     <p>This control is applied only to active, in-use access ports. Ports that are unused are handled separately, through administrative shutdown and reassignment to the VLAN 999 blackhole (see Section 3), since a port that is already down and isolated has no need for MAC-based restriction on top of that.</p>
 
     <h3>1.1 Switch001 (Cisco Catalyst 2950)</h3>
@@ -185,12 +185,12 @@ write memory</code></pre>
 
     <h4>Issue Discovered: Shared Hypervisor Uplink Exceeded Port Security Limit</h4>
     <p>After the entire lab was powered off for several days and then brought back online, Domain Controller DC01 showed a valid IP assignment but could not reach any host on the network, not even its own default gateway. DC01 runs as a VM on the SRV-HYPERV-01 Hyper-V host, and its traffic path runs from the VM through the Hyper-V external vSwitch, out a dedicated USB-to-Ethernet adapter, into Switch001 Fa0/2, the same port secured earlier in this section with a maximum of one MAC address.</p>
-    <p>That maximum of one is the root cause. Fa0/2 is not a single-device access port; it is a shared uplink carrying traffic for every VM bridged onto that external vSwitch, DC01 included, each with its own distinct MAC address. With the port limited to one MAC and sticky learning enabled, whichever VM transmitted first after power-on had its MAC locked in as the sole authorized address. Every other VM sharing that same physical adapter, including DC01, had its frames silently discarded under the restrict violation action from that point forward. The port itself stayed up throughout, which is why DC01 showed a normal IP configuration while remaining completely unreachable.</p>
+    <p>That maximum of one is the root cause. Fa0/2 isn't a single-device port. It carries the Hyper-V host and every VM on that external vSwitch, and each one has its own MAC address. The one allowed address had already gone to the host's own network adapter (00e0.4c68.011d, in the verification screenshot above). After that, any VM's traffic was a violation, including DC01's. Restrict mode drops those frames and logs them, but it leaves the port up. That's why DC01 had a normal IP configuration and still couldn't reach anything.</p>
     <figure>
       <img src="Images/MistakeFix.png" alt="Switch001 PSECURE_VIOLATION log entry for Fa0/2 followed by the fix" onclick="openLightbox(this)">
       <figcaption>Switch001: PSECURE_VIOLATION log entry for Fa0/2, followed by the fix: maximum raised to 5 and the sticky table cleared.</figcaption>
     </figure>
-    <p>The console log confirms the violation directly: a security violation on Fa0/2 caused by a specific MAC address that exceeded the port's one-address limit. The fix raises the maximum to account for every MAC expected to transit that shared uplink, three current VMs plus headroom for a planned fourth, and clears the existing sticky entry so the port can relearn from a clean state rather than staying pinned to whichever device won the race after the last reboot:</p>
+    <p>The console log confirms it: a security violation on Fa0/2 caused by 0015.5d01.770b. Addresses that start with 0015.5d belong to Hyper-V virtual machines. The fix raises the maximum to account for every MAC expected to transit that shared uplink, the host's own adapter, three current VMs, and room for a fourth. It also clears the existing sticky entry, so the port can relearn instead of staying pinned to the host's address:</p>
     <pre><code>enable
 configure terminal
 interface fa0/2
@@ -200,18 +200,15 @@ clear port-security sticky interface fa0/2
 write memory</code></pre>
 
     <div class="callout resolved">
-      <p><strong>Resolved:</strong> Raising the maximum to 5 and clearing the stale sticky entry restored connectivity for DC01 and every other VM sharing Fa0/2. The underlying lesson matters more than the fix itself: port security's default model assumes one device per port, and that assumption does not hold on a port that is structurally a shared hypervisor uplink. The maximum on a port like this is not a value to set once; it is a running total tied to how many VMs live on that host, and it needs to be revisited every time that inventory changes, or the same outage will recur after the next reboot.</p>
+      <p><strong>Resolved:</strong> Raising the maximum to 5 and clearing the stale sticky entry restored connectivity for DC01. The underlying lesson matters more than the fix itself: port security's default model assumes one device per port, and that assumption does not hold on a port that is structurally a shared hypervisor uplink. The maximum on a port like this is not a value to set once; it is a running total tied to how many VMs live on that host, and it needs to be revisited every time that inventory changes, or the same outage can happen again.</p>
     </div>
 
     <div class="callout correction">
-      <p><strong>Correction:</strong> Later on in this lab, switch port security was removed from the Hyper-V uplink port fa0/2 entirely. Primarily due to the fact that applying switch port security on a Hyper-V uplink isn't a
-      feasible practice in active production environments, where there are often too many MAC addresses traversing the port to realistically assign a maximum number to. Along with that, a managed switch configured with a 
-      Hyper-V uplink is generally stored in a heavily secured <strong>MDF - Main Distribution Frame</strong>, where an intruder physically plugging into that port wouldn't be the first consideration of concern in a secured
-      MDF running Hyper-V infrastructure. Port fa0/2 on the Cisco Catalyst 2950 also became a trunk port later on in this lab to be able to function with Hyper-V VMs configured with different VLANs.</p>
+      <p><strong>Correction:</strong> Port security was later removed from Fa0/2. The port had to become a trunk so the Hyper-V host could run VMs in different VLANs, and the 2950 only supports port security on access ports. It also wasn't a good fit. A Hyper-V uplink carries a MAC address for every VM, so the limit would need to change every time a VM is added. In a business, that switch would normally be in a locked server room or MDF (Main Distribution Frame), so physical security protects the port.</p>
     </div>
 
     <h3>1.2 Switch002 (Cisco Catalyst 3550)</h3>
-    <p>Switch002 has a single active client access port, Fa0/2, connected to the HT Technology Mini PC on VLAN 40. The remaining relevant ports on this switch are either trunk links (Fa0/20, Fa0/23) or a Layer 3 routed uplink to the FortiGate 60E (Fa0/24), none of which take port security since it applies only to Layer 2 access ports.</p>
+    <p>Switch002 has one client access port in use, Fa0/2, connected to the HT Technology Mini PC on VLAN 40. Fa0/1 is set aside for management access and doesn't have port security yet. The other active ports are trunk links (Fa0/20, Fa0/23) and a Layer 3 routed uplink to the FortiGate 60E (Fa0/24).</p>
     <pre><code>interface fa0/2
 switchport mode access
 switchport port-security
@@ -244,10 +241,10 @@ interface ethernet 1/g11
 port security max 1
 port security
 exit
-configure
 interface ethernet 1/g25
 port security max 1
 port security
+exit
 exit
 copy running-config startup-config</code></pre>
     <figure>
@@ -262,7 +259,7 @@ copy running-config startup-config</code></pre>
     </figure>
 
     <div class="callout gap">
-      <p><strong>Documentation Gap:</strong> No verification screenshot exists for 1/g25 (ThinkPad E15 #2). The configuration command was issued and saved alongside 1/g11 in the same session, but a corresponding <code>show ports security ethernet 1/g25</code> was not captured. This is noted honestly rather than omitted. The configuration is presumed applied based on the shared configuration screenshot, and a follow-up verification screenshot is a known outstanding item for this section.</p>
+      <p><strong>Documentation Gap:</strong> No verification screenshot exists for 1/g25 (ThinkPad E15 #2). The configuration command was issued and saved alongside 1/g11 in the same session, but a corresponding <code>show ports security ethernet 1/g25</code> was not captured. The configuration is presumed applied based on the shared configuration screenshot, and a follow-up verification screenshot is a known outstanding item for this section.</p>
     </div>
 
     <h3>1.4 Cisco IOS vs. Dell PowerConnect: Command Comparison</h3>
@@ -281,13 +278,12 @@ copy running-config startup-config</code></pre>
     </table>
 
     <h2><span class="step-num">2</span>Trunk Security</h2>
-    <p>Trunk security governs how VLAN traffic is carried across the switch-to-switch links that form the backbone of the lab network. Two trunk links exist in the current topology: Switch001 to Switch002 over Fa0/23 on both ends, and Switch002 to Switch003 over Fa0/20 (Cisco trunk) to 1/g48 (Dell general-mode port). The core security concern on any trunk is consistent handling of the native VLAN. A mismatch between what one end sends untagged and what the other end expects tagged is a textbook VLAN hopping exposure, and this section documents one such mismatch being found and corrected.</p>
+    <p>Trunk security governs how VLAN traffic is carried across the switch-to-switch links that form the backbone of the lab network. Two trunk links exist in the current topology: Switch001 to Switch002 over Fa0/23 on both ends, and Switch002 to Switch003 over Fa0/20 (Cisco trunk) to 1/g48 (Dell general-mode port). The core security concern on any trunk is consistent handling of the native VLAN. Both ends should agree on which VLAN is native and whether it's tagged. If they don't, traffic can be dropped or land in the wrong VLAN. This section covers one mismatch that I found and corrected.</p>
 
     <h3>2.1 Switch001 to Switch002 (Fa0/23)</h3>
-    <p>Both ends of this link are Cisco Catalyst switches, which keeps the configuration syntax identical on both sides. VLAN 99 is used as the native VLAN, with VLANs 1, 10, 20, 40, and 99 permitted across the link. VLAN 50 (Management) does not appear in the allowed list shown below because these screenshots were captured before VLAN 50 existed as a concept in this lab at all. VLAN 50 was created later, during the FortiGate 60E deployment documented in the Infrastructure &amp; Sysadmin section, after ping tests from the FortiGate to the switch management IPs failed. The root cause was that switch management was still running on VLAN 1, the default VLAN present on every port by default and a recognized security risk. That failure prompted a dedicated Management VLAN migration: VLAN 50 was created on Switch001 and Switch002, their management interfaces were moved off VLAN 1 onto new VLAN 50 SVIs (Switch001 at 192.168.50.2, Switch002 at 192.168.50.6), and VLAN 50 was added to the Fa0/23 trunk allowed list on both switches at that time. Switch003 was not part of that migration; its own VLAN 50 gap was a separate, later discovery covered in Section 2.2.</p>
+    <p>Both ends of this link are Cisco Catalyst switches, so the commands are almost the same on both sides. The 3550 also needs <code>switchport trunk encapsulation dot1q</code>, because it supports two trunk types. The 2950 only supports 802.1Q. The commands below are from Switch001. VLAN 99 is used as the native VLAN, with VLANs 1, 10, 20, 40, and 99 permitted across the link. VLAN 50 (Management) does not appear in the allowed list shown below because these screenshots were captured before VLAN 50 existed as a concept in this lab at all. VLAN 50 was created later, during the FortiGate 60E deployment documented in the Infrastructure &amp; Sysadmin section, after ping tests from the FortiGate to the switch management IPs failed. The root cause was that switch management was still running on VLAN 1, the default VLAN present on every port by default and a recognized security risk. That failure prompted a dedicated Management VLAN migration: VLAN 50 was created on Switch001 and Switch002, their management interfaces were moved off VLAN 1 onto new VLAN 50 SVIs (Switch001 at 192.168.50.2, Switch002 at 192.168.50.6), and VLAN 50 was added to the Fa0/23 trunk allowed list on both switches at that time. Switch003 was not part of that migration; its own VLAN 50 gap was a separate, later discovery covered in Section 2.2.</p>
     <pre><code>interface fa0/23
 description Trunk-to-Switch002-3550
-switchport trunk encapsulation dot1q
 switchport mode trunk
 switchport trunk native vlan 99
 switchport trunk allowed vlan 1,10,20,40,99
@@ -312,7 +308,7 @@ exit</code></pre>
     <p>Both sides report identical trunking status, encapsulation, native VLAN, and allowed VLAN list. This link required no troubleshooting. VLAN 50's presence on this link following the Management VLAN migration is confirmed in the final trunk verification shown at the end of Section 2.2, once Switch003 was also brought into agreement.</p>
 
     <h3>2.2 Switch002 to Switch003 (Fa0/20 / 1/g48)</h3>
-    <p>This link connects a Cisco trunk port to a Dell PowerConnect port running in General mode, the Dell equivalent used for links that need explicit tagged and untagged VLAN membership rather than Cisco's single native-VLAN model. The original configuration on 1/g48 declared VLAN 99 as untagged and VLANs 10, 20, and 40 as tagged. VLAN 50 (Management) does not appear yet in this initial configuration; it was added to this trunk in a later pass, described immediately below, so its absence here is expected rather than an oversight.</p>
+    <p>This link connects a Cisco trunk port to a Dell PowerConnect port running in General mode, the Dell equivalent used for links that need explicit tagged and untagged VLAN membership rather than Cisco's single native-VLAN model. The original configuration on 1/g48 declared VLAN 99 as untagged and VLANs 10, 20, and 40 as tagged. VLAN 50 (Management) does not appear yet in this initial configuration; it was added to this trunk in a later pass, described immediately below, so its absence here is expected.</p>
     <pre><code>interface ethernet 1/g48
 description Trunk-to-Switch002-3550
 switchport mode general
@@ -324,10 +320,10 @@ switchport general allowed vlan add 10,20,40 tagged</code></pre>
       <figcaption>Switch003: original 1/g48 configuration, VLAN 99 declared untagged, VLAN 50 not yet present.</figcaption>
     </figure>
 
-    <p>VLAN 50 (Management) was added to this trunk later, during the VLAN 999 blackhole audit documented in the Infrastructure &amp; Sysadmin section. When that addition was applied, VLAN 99 was re-added in the same command alongside 10, 20, 40, and 50, which changed its tagging state from untagged to tagged in the process. The two verification screenshots below capture that resulting state, with VLAN 50 now present.</p>
+    <p>During the VLAN 999 work documented in the Infrastructure &amp; Sysadmin section, I removed VLAN 1 from this port and re-entered its VLAN list with one command: <code>switchport general allowed vlan add 10,20,40,99 tagged</code>. That changed VLAN 99 from untagged to tagged. VLAN 50 was added right after. The two screenshots below show the result.</p>
     <figure>
-      <img src="Images/6248P-TrunkVerify1.png" alt="Switch003 show interfaces switchport ethernet 1/g48, showing VLAN 99 as Tagged following the VLAN 50 addition" onclick="openLightbox(this)">
-      <figcaption>Switch003: <code>show interfaces switchport ethernet 1/g48</code>, showing VLAN 99 as Tagged following the VLAN 50 addition.</figcaption>
+      <img src="Images/6248P-TrunkVerify1.png" alt="Switch003 show interfaces switchport ethernet 1/g48, showing VLAN 99 as Tagged after the VLAN list was re-entered" onclick="openLightbox(this)">
+      <figcaption>Switch003: <code>show interfaces switchport ethernet 1/g48</code>, showing VLAN 99 as Tagged after the VLAN list was re-entered.</figcaption>
     </figure>
     <figure>
       <img src="Images/6248P-TrunkVerify2.png" alt="Switch003 show running-config interface ethernet 1/g48, VLANs 10, 20, 40, 50, and 99 all tagged" onclick="openLightbox(this)">
@@ -335,11 +331,7 @@ switchport general allowed vlan add 10,20,40 tagged</code></pre>
     </figure>
 
     <h4>Issue Discovered: Native VLAN Tagging Mismatch</h4>
-    <p>Reviewing the running configuration on 1/g48 side by side with the Switch002 trunk configuration surfaced a genuine inconsistency. Switch002's Fa0/20 is a true Cisco trunk port with a native VLAN of 99, meaning it sends VLAN 99 traffic untagged by default, standard IEEE 802.1Q behavior. Switch003's 1/g48, however, had VLAN 99 explicitly declared as tagged following the VLAN 50 update. One end of the link was sending VLAN 99 untagged while the other end expected to receive it tagged.</p>
-    <figure>
-      <img src="Images/6248P-TrunkVerify2.png" alt="Switch003 running-config confirming VLAN 99 still tagged, the state that prompted the mismatch investigation" onclick="openLightbox(this)">
-      <figcaption>Switch003: running-config confirming VLAN 99 still tagged, the state that prompted the mismatch investigation.</figcaption>
-    </figure>
+    <p>Reviewing the running configuration on 1/g48 side by side with the Switch002 trunk configuration surfaced a genuine inconsistency. Switch002's Fa0/20 is a true Cisco trunk port with a native VLAN of 99, meaning it sends VLAN 99 traffic untagged by default, standard IEEE 802.1Q behavior. Switch003's 1/g48, however, had VLAN 99 explicitly declared as tagged after the VLAN list was re-entered. Switch002 was sending VLAN 99 untagged, while Switch003 was sending it tagged. No devices use VLAN 99, so nothing broke, but the two ends of a trunk should handle the native VLAN the same way.</p>
 
     <h4>Diagnosis</h4>
     <p>To confirm the mismatch before making any changes, two read-only commands were run on Switch002 to check the Fa0/20 side of the link directly, since no prior screenshot had captured that port from Switch002's perspective:</p>
@@ -347,7 +339,7 @@ switchport general allowed vlan add 10,20,40 tagged</code></pre>
 show interfaces fa0/20 switchport</code></pre>
 
     <div class="callout gap">
-      <p><strong>Documentation Gap:</strong> The initial diagnostic pass on Fa0/20 reported an Administrative Mode of trunk but an Operational Mode of down, because the Dell PowerConnect 6248P was powered off at the time and Fa0/20 had no active link partner to negotiate trunking with. No screenshot of that initial down-state output was captured; the diagnostic screenshots that follow were taken after the 6248P was confirmed powered on and the same two commands were re-run. Noted honestly rather than reconstructed after the fact.</p>
+      <p><strong>Documentation Gap:</strong> The initial diagnostic pass on Fa0/20 reported an Administrative Mode of trunk but an Operational Mode of down, because the Dell PowerConnect 6248P was powered off at the time and Fa0/20 had no active link partner to negotiate trunking with. No screenshot of that initial down-state output was captured; the diagnostic screenshots that follow were taken after the 6248P was confirmed powered on and the same two commands were re-run.</p>
     </div>
 
     <figure>
@@ -366,6 +358,7 @@ configure
 interface ethernet 1/g48
 switchport general allowed vlan add 99 untagged
 exit
+exit
 copy running-config startup-config</code></pre>
     <figure>
       <img src="Images/IssueFix3.png" alt="Switch003 VLAN 99 tagging corrected to untagged on 1/g48" onclick="openLightbox(this)">
@@ -383,21 +376,21 @@ copy running-config startup-config</code></pre>
       <img src="Images/IssueFix5.png" alt="Switch003 running-config for 1/g48 after the fix, showing the split tagged and untagged declarations" onclick="openLightbox(this)">
       <figcaption>Switch003: running-config for 1/g48 after the fix, showing the split tagged/untagged declarations.</figcaption>
     </figure>
-    <p>As a final consistency check, Switch002's trunk table was reviewed once more to confirm both trunk links now report matching status, native VLAN, and allowed VLAN lists:</p>
+    <p>As a final check, Switch002's trunk table shows both of its trunks up, with native VLAN 99 and VLAN 50 allowed. VLAN 1 is still allowed on Switch002's side, but Switch003's side had it removed.</p>
     <figure>
-      <img src="Images/IssueFix6.png" alt="Switch002 show interfaces trunk confirming Fa0/20 and Fa0/23 both trunking with matching native VLAN and allowed VLAN lists" onclick="openLightbox(this)">
-      <figcaption>Switch002: <code>show interfaces trunk</code>, confirming Fa0/20 and Fa0/23 both trunking with matching native VLAN and allowed VLAN lists.</figcaption>
+      <img src="Images/IssueFix6.png" alt="Switch002 show interfaces trunk showing Fa0/20 and Fa0/23 both trunking with native VLAN 99 and VLAN 50 allowed" onclick="openLightbox(this)">
+      <figcaption>Switch002: <code>show interfaces trunk</code>, showing Fa0/20 and Fa0/23 both trunking with native VLAN 99 and VLAN 50 allowed.</figcaption>
     </figure>
 
     <div class="callout resolved">
-      <p><strong>Resolved:</strong> The Switch002-to-Switch003 trunk link now has consistent native VLAN handling on both ends. The discovery, diagnosis, and correction of this issue is retained here in full rather than only documenting the final clean state, since it reflects the kind of cross-vendor trunk verification a production environment would require.</p>
+      <p><strong>Resolved:</strong> The Switch002-to-Switch003 trunk link now has consistent native VLAN handling on both ends. I kept the whole process here, because checking both ends of a trunk between two vendors is something a production network would need too.</p>
     </div>
 
     <h2><span class="step-num">3</span>VLAN Security</h2>
     <p>VLAN security in this lab covers two related pieces of work: establishing the segmentation scheme itself across all three switches, and eliminating the attack surface presented by unused switch ports by shutting them down and reassigning them to an isolated, non-routed blackhole VLAN.</p>
 
     <h3>3.1 VLAN Creation and Naming</h3>
-    <p>The same four functional VLANs, plus the native VLAN, were created and named consistently across all three switches: VLAN 10 (Servers), VLAN 20 (Infrastructure), VLAN 40 (Clients), and VLAN 99 (Native). Consistent naming across switches matters operationally; it means <code>show vlan brief</code> output is self-documenting on any switch in the topology without needing to cross-reference a separate naming key.</p>
+    <p>The same VLANs were created on all three switches: VLAN 10 (Servers), VLAN 20 (Infrastructure), VLAN 40 (Clients), and VLAN 99 (Native). On the two Cisco switches they're also named, so <code>show vlan brief</code> explains itself. On Switch003 they were created without names.</p>
     <pre><code>vlan 10
 name Servers
 exit
@@ -418,7 +411,7 @@ exit</code></pre>
       <img src="Images/switch002-15.png" alt="Switch002 VLAN creation and naming, including ip routing for Layer 3 support" onclick="openLightbox(this)">
       <figcaption>Switch002: VLAN creation and naming, including <code>ip routing</code> for Layer 3 support.</figcaption>
     </figure>
-    <p>The Dell PowerConnect syntax for VLAN creation differs slightly, entering a dedicated VLAN database configuration mode rather than creating VLANs directly under global configuration:</p>
+    <p>The Dell PowerConnect syntax for VLAN creation differs slightly, with VLANs created in a separate VLAN database mode:</p>
     <pre><code>vlan database
 vlan 10
 vlan 20
@@ -431,7 +424,7 @@ exit</code></pre>
     </figure>
 
     <h3>3.2 VLAN 999 Blackhole: Unused Port Isolation</h3>
-    <p>Every port not actively carrying traffic across all three switches was administratively shut down and reassigned to VLAN 999, a dedicated blackhole VLAN with no routing, no DHCP scope, and no legitimate purpose beyond acting as a dead end for any device plugged into an unused jack. This is a deliberate defense against an attacker, or a curious houseguest, simply plugging into an open port and receiving a live network connection. Combining shutdown with VLAN reassignment is intentionally redundant: even if the port were manually re-enabled, it would still land in an isolated VLAN with no path anywhere.</p>
+    <p>Unused ports on all three switches were administratively shut down and reassigned to VLAN 999, a dedicated blackhole VLAN with no routing, no DHCP scope, and no legitimate purpose beyond acting as a dead end for any device plugged into an unused jack. This is a deliberate defense against an attacker, or a curious houseguest, simply plugging into an open port and receiving a live network connection. Combining shutdown with VLAN reassignment is intentionally redundant: even if the port were manually re-enabled, it would still land in an isolated VLAN with no path anywhere.</p>
 
     <h4>Switch001</h4>
     <figure>
@@ -443,7 +436,7 @@ exit</code></pre>
       <img src="Images/Switch001vlan999-2.png" alt="Switch001 show vlan id 1, confirming ports still on the default VLAN" onclick="openLightbox(this)">
       <figcaption>Switch001: <code>show vlan id 1</code>, confirming ports still on the default VLAN.</figcaption>
     </figure>
-    <pre><code>interface range fa0/1
+    <pre><code>interface range fa0/1 - 1
 switchport mode access
 switchport access vlan 999
 shutdown
@@ -495,6 +488,11 @@ write memory</code></pre>
     </figure>
 
     <h4>Switch002</h4>
+    <p>The default VLAN 1 port membership was checked first, the same way as on Switch001:</p>
+    <figure>
+      <img src="Images/Switch002vlan999-9.png" alt="Switch002 show vlan id 1, confirming default VLAN membership prior to reassignment" onclick="openLightbox(this)">
+      <figcaption>Switch002: <code>show vlan id 1</code>, confirming default VLAN membership prior to reassignment.</figcaption>
+    </figure>
     <figure>
       <img src="Images/Switch002vlan999-10.png" alt="Switch002 VLAN 999 created and named Blackhole" onclick="openLightbox(this)">
       <figcaption>Switch002: VLAN 999 created and named Blackhole.</figcaption>
@@ -529,13 +527,9 @@ write memory</code></pre>
       <img src="Images/Switch002vlan999-13.png" alt="Switch002 Gi0/1-2 reassigned to VLAN 999, configuration saved" onclick="openLightbox(this)">
       <figcaption>Switch002: Gi0/1-2 reassigned to VLAN 999, configuration saved.</figcaption>
     </figure>
-    <figure>
-      <img src="Images/Switch002vlan999-9.png" alt="Switch002 show vlan id 1, confirming default VLAN membership prior to reassignment" onclick="openLightbox(this)">
-      <figcaption>Switch002: <code>show vlan id 1</code>, confirming default VLAN membership prior to reassignment.</figcaption>
-    </figure>
 
     <h4>Switch003</h4>
-    <p>The Dell PowerConnect 6248P was addressed in three interface ranges to cover its full 48-port layout, using the platform's ethernet range syntax rather than Cisco's <code>fa0/x - y</code> notation:</p>
+    <p>The Dell PowerConnect 6248P was addressed in three interface ranges to cover its unused gigabit ports, using the platform's ethernet range syntax rather than Cisco's <code>fa0/x - y</code> notation:</p>
     <figure>
       <img src="Images/Switch003vlan999-20.png" alt="Switch003 VLAN 999 created and named Blackhole" onclick="openLightbox(this)">
       <figcaption>Switch003: VLAN 999 created and named Blackhole.</figcaption>
@@ -558,6 +552,7 @@ switchport access vlan 999
 shutdown
 exit
 
+exit
 copy running-config startup-config</code></pre>
     <figure>
       <img src="Images/Switch003vlan999-21.png" alt="Switch003 1/g1-1/g10 reassigned to VLAN 999" onclick="openLightbox(this)">
@@ -573,7 +568,7 @@ copy running-config startup-config</code></pre>
     </figure>
 
     <div class="callout">
-      <p><strong>Coverage Note:</strong> Across all three switches, the blackholed ranges intentionally exclude every port with an active role documented elsewhere in this section: client and server access ports (Switch Port Security), trunk links (Trunk Security), and the FortiGate uplink and SPAN destination port on Switch001/Switch002. Every remaining physical port is accounted for and isolated.</p>
+      <p><strong>Coverage Note:</strong> The blackholed ranges leave out the ports with an active role: client and server access ports, trunk links, and the FortiGate uplink. Three things need follow-up. The Switch001 range included Fa0/6, which is the SPAN destination port. Switch002's Fa0/1, a management access port, was left on. Switch003's four 10-gigabit ports (1/xg1 to 1/xg4) weren't part of this pass.</p>
     </div>
 
     <footer>
