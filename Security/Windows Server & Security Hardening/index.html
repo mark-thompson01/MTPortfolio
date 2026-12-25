@@ -884,9 +884,9 @@
       <img src="Images/ADSec63.5.5.png" alt="Let Everyone permissions apply to anonymous users policy confirmed Disabled" loading="lazy" />
     </div><br>
 
-    <h3>Putting These Security Settings to the Test</h3>
+    <h3>Testing Anonymous Access to the Domain Controller</h3>
 
-    <p>To further test these security settings, I'm going to install the following tools on my Ubuntu server VM to carry out some active reconnaissance on the domain controller.</p>
+    <p>To see what someone without credentials could learn about the domain controller, I'm going to install the following tools on my Ubuntu server VM and run some active reconnaissance against it.</p>
 
     <ul style="margin:0 0 14px;padding-left:20px;color:var(--muted);">
       <li style="margin-bottom:4px;"><strong style="color:var(--text);">enum4linux</strong></li>
@@ -961,6 +961,11 @@
     </div><br>
 
     <h3>Attempting Active Recon on the Domain Controller</h3>
+
+    <div class="security-note">
+      <strong>Note</strong>
+      I ran these tests in March 2026, when the domain controller's address was 192.168.50.10. It has since moved to VLAN 20 at 192.168.20.10, so the address in these screenshots won't match the newer pages.
+    </div>
 
     <h3>enum4linux</h3>
 
