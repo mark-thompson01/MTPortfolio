@@ -316,7 +316,7 @@
     </div>
 
     <h3>Idle Timeout and Password Policy</h3>
-    <p>Admin idle timeout was reduced from the default to 5 minutes. A password policy was configured requiring a 12-character minimum. An initial pass at enforcing character complexity did not fully apply as intended; this was caught during a screenshot review and corrected to properly enforce upper case, lower case, numeric, and special character requirements, with password reuse disabled.</p>
+    <p>Admin idle timeout was reduced from the default to 5 minutes. A password policy was configured requiring a 12-character minimum.</p>
 
     <figure>
       <img src="Images/FGS18.png" alt="Admin idle timeout set to 5 minutes" onclick="openLightbox(this)">
@@ -324,8 +324,8 @@
     </figure>
 
     <figure>
-      <img src="Images/FGS19.png" alt="Password policy corrected" onclick="openLightbox(this)">
-      <figcaption>Password policy, corrected: 12-character minimum, character complexity requirements enforced, password reuse disabled.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <img src="Images/FGS19.png" alt="Password policy with a 12-character minimum" onclick="openLightbox(this)">
+      <figcaption>Password policy: 12-character minimum, password reuse disabled.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <h3>Admin Account Replacement</h3>
@@ -389,6 +389,8 @@
       <figcaption>Final, clean firewall policy list: one accept rule and one explicit, logged deny-all for each of the three active interface pairings, with the built-in implicit deny beneath all of them.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
+    <p>The two internal deny rules don't catch anything yet, because the accept rules above them allow all sources, destinations, and services. They start to matter once those accept rules are narrowed to specific services. The wan1 to internal rule is the only one that can match right now.</p>
+
     <hr class="divider">
 
     <h2>DoS Protection Policies</h2>
@@ -430,14 +432,9 @@
     <hr class="divider">
 
     <h2>Certificate Management</h2>
-    <p>The FortiGate ships with a self-signed factory default certificate (Fortinet_Factory) for admin GUI access. Replacing it with a device-specific certificate is legitimate hardening that requires no license, but current FortiOS firmware only exposes a Certificate Signing Request (CSR) workflow in both the GUI and CLI, meaning a certificate cannot be self-signed and completed on the device alone without an external certificate authority to sign the request.</p>
+    <p>The FortiGate ships with default certificates for admin GUI access. I replaced the default with one I made for this device. This doesn't need a license.</p>
 
-    <div class="callout callout-constraint">
-      <div class="callout-title">Constraint</div>
-      <p>Attempting to generate a certificate directly, both through the GUI (Generate CSR is the only generation option present) and through the CLI (<code>execute vpn certificate local generate</code>, which is documented as producing a CSR as well, despite living under the vpn certificate command namespace for historical reasons), confirmed that current FortiOS firmware does not offer a one-step self-signed local certificate option the way older versions did.</p>
-    </div>
-
-    <p>The workaround: a self-signed certificate and private key were generated externally using PowerShell's <code>New-SelfSignedCertificate</code>, exported as a password-protected PKCS #12 (.pfx) file, and imported into the FortiGate directly as a complete local certificate, bypassing the CSR flow entirely.</p>
+    <p>FortiOS can do this on the device. Generate Certificate creates one signed by the FortiGate's built-in CA, Fortinet_CA_SSL. I made mine outside of it instead, using PowerShell's <code>New-SelfSignedCertificate</code>, exported it as a password-protected PKCS #12 (.pfx) file, and imported it.</p>
 
     <figure>
       <img src="Images/FGS35.png" alt="Generating a self-signed certificate in PowerShell" onclick="openLightbox(this)">
@@ -446,7 +443,7 @@
 
     <figure>
       <img src="Images/FGS36.png" alt="FortiGate certificate creation options" onclick="openLightbox(this)">
-      <figcaption>FortiGate's certificate creation options: Let's Encrypt (requires DDNS or a purchased domain), Generate Certificate (CSR-based, requires external signing), and Import Certificate.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>FortiGate's certificate options: Let's Encrypt (needs DDNS or a purchased domain), Generate Certificate (signed by the built-in Fortinet_CA_SSL), and Import Certificate, which I used.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <figure>
@@ -583,7 +580,7 @@
     <hr class="divider">
 
     <h2>VPN</h2>
-    <p>SSL-VPN is a core, unlicensed FortiGate feature, and was configured to provide remote administrative access to the lab's Management VLAN. Like DoS Policy, SSL-VPN's GUI presence required enabling first.</p>
+    <p>SSL-VPN doesn't need a license. I configured it for administrative access to the lab's Management VLAN. It isn't reachable from the internet, because the SOHO router in front of the FortiGate doesn't forward any ports to it, and I haven't tested a client connection yet. Like DoS Policy, SSL-VPN's GUI presence required enabling first.</p>
 
     <figure>
       <img src="Images/FGS46.png" alt="Existing user groups prior to creating the VPN group" onclick="openLightbox(this)">
@@ -695,7 +692,7 @@
     <h3>Compensating Network Design</h3>
     <p>The absence of licensed threat-inspection features is partially offset by the network's layered design. The FortiGate sits behind the SOHO router's own NAT boundary with no inbound port forwarding, meaning it is not directly reachable from the internet; opportunistic scanning and exploit attempts targeting known FortiGate CVEs cannot reach it from outside. The SOHO router's own LAN segment and the lab's internal VLANs are also separate broadcast domains, so a device on the SOHO segment has no Layer 2 visibility into the lab's VLANs without an explicit FortiGate policy permitting it.</p>
 
-    <p>This does not eliminate risk. It does not protect against lateral movement originating from an already-compromised device inside the lab's own VLANs, which is precisely why the administrative-access trusted-host restrictions and local-in policy scoping documented on this page matter as a compensating control, not the network segmentation alone. Reduced attack surface from unsolicited external traffic, combined with deliberate internal access controls, is the accurate way to describe this device's security posture; it is not accurate to describe it as invulnerable.</p>
+    <p>This does not eliminate risk. It does not protect against lateral movement originating from an already-compromised device inside the lab's own VLANs, which is why the trusted-host restrictions on this page matter as a compensating control, not the network segmentation alone. Reduced attack surface from unsolicited external traffic, combined with deliberate internal access controls, is the accurate way to describe this device's security posture; it is not accurate to describe it as invulnerable.</p>
 
     <footer>
       <div>Mark Thompson · MTPortfolio</div>
