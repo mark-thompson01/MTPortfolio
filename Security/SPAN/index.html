@@ -190,7 +190,7 @@ Switch001(config)#monitor session 1 source interface fa0/23 both
 Switch001(config)#monitor session 1 destination interface fa0/6
 Switch001(config)#end
 Switch001#write memory</code></pre>
-    <p>Fa0/2 through Fa0/5 (the Hyper-V host, TrueNAS, and the two Raspberry Pis) and the Fa0/23 trunk were set as sources in <code>both</code> directions (RX and TX), with Fa0/6 as the dedicated destination port feeding the capture NIC. <code>show monitor session 1</code> confirms the session is active with ingress learning disabled on the destination port, which is expected since a SPAN destination port doesn't participate in normal switching.</p>
+    <p>Fa0/2 through Fa0/5 (the Hyper-V host, TrueNAS, and the two Raspberry Pis) and the Fa0/23 trunk were set as sources in <code>both</code> directions (RX and TX), with Fa0/6 as the dedicated destination port feeding the capture NIC. <code>show monitor session 1</code> confirms the source and destination ports. Ingress: Disabled means the switch won't accept traffic coming in on Fa0/6, so the port only sends copies out to the capture NIC. That's the default for a SPAN destination port.</p>
 
     <figure>
       <img src="Images/span1.png" alt="Cisco switch CLI configuring monitor session 1 with source and destination interfaces" onclick="openLightbox(this)">
