@@ -252,6 +252,11 @@
       <figcaption>Final Fa0/2 configuration: trunk mode, native VLAN 99, allowed VLANs 1, 10, 20, 40, 50, 99. Port security is off. One leftover line, maximum 5, has no effect.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
+    <div class="callout callout-note">
+      <div class="callout-title">Note</div>
+      <p>Port security is off on this port, even though <code>switchport port-security maximum 5</code> is still in the configuration. The line that turns it on, <code>switchport port-security</code>, is gone. The maximum is only a saved setting and does nothing by itself. It stayed because this switch rejected the number at the end of the removal command.</p>
+    </div>
+
     <h3>Verifying the Fix</h3>
 
     <figure>
