@@ -1046,11 +1046,11 @@
 
     <div class="security-note">
       <strong>The "Golden Rule" of Auditing</strong>
-      When moving to Advanced Auditing, there is one critical thing to keep in mind: the two policy types do not merge. By default, legacy settings can sometimes interfere with advanced ones. To ensure Windows uses your new granular settings, you must explicitly tell the OS to ignore the legacy categories by enabling this specific security option:<br><br>
-      <strong style="color:var(--text);">Computer Configuration &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; Security Options</strong><br><br>
-      Audit: Force audit policy subcategory settings (Windows Vista or later) to override audit policy category settings.<br><br>
+      When moving to Advanced Auditing, there is one critical thing to keep in mind: the two policy types do not merge. They control the same settings underneath, so a legacy category can overwrite the subcategories you set. This security option tells Windows to ignore the legacy categories:<br><br>
+      <strong style="color:var(--text);">Audit: Force audit policy subcategory settings (Windows Vista or later) to override audit policy category settings</strong>
+      It's under Computer Configuration &gt; Policies &gt; Windows Settings &gt; Security Settings &gt; Local Policies &gt; Security Options.<br><br>
       <strong style="color:var(--text);">Why this matters:</strong>
-      <p>Enabling this setting (which triggers the <code>SCENoApplyLegacyAuditPolicy</code> registry flag) is what actually "kills" the legacy policy. Without this specific toggle, simply configuring Advanced Audit settings won't guarantee the legacy policies are ignored, which can lead to inconsistent or "double" logging.</p>
+      <p>Enabling this setting sets the <code>SCENoApplyLegacyAuditPolicy</code> registry value, which makes Windows skip the nine legacy categories. It's on by default, but setting it in Group Policy makes sure it stays on for every computer the policy reaches.</p>
     </div>
 
     <div class="figure sz-xl">
