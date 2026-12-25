@@ -745,11 +745,7 @@
     </div><br>
 
     <h3>Microsoft network client: Digitally sign communications (always)</h3>
-    <p>This setting is associated with SMB signing, a direct countermeasure to mitigate against SMB relay attacks.
-    Enabling this policy cryptographically validates that packets haven't been 
-    tampered with in transit between the domain controller and network connected
-    client hosts. 
-    </p>
+    <p>This setting requires SMB signing for the connections a computer makes to others. Each message carries a signature, so the other side can tell if it was changed along the way. Signing also stops SMB relay attacks, because an attacker in the middle doesn't have the key needed to sign. To protect a server from relay, the matching server setting has to be on for that server: <strong>Microsoft network server: Digitally sign communications (always)</strong>.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec52.png" alt="Security Options showing Microsoft network client Digitally sign communications highlighted" loading="lazy" />
