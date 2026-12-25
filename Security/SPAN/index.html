@@ -227,7 +227,7 @@ Switch001#write memory</code></pre>
     <p>The ARP request turned out to be the most useful line. pfSense (192.168.50.1) was asking for 192.168.50.3, an address Switch002 no longer used. Its routes back to the lab VLANs still pointed there, as covered on the Managed Switch Configuration page. That's most likely why answers from outside DNS servers never made it back.</p>
     <figure class="figure-wide">
       <img src="Images/span12.png" alt="Wireshark capture showing PVST+ configuration BPDUs and an ARP who-has request" onclick="openLightbox(this)">
-      <figcaption>PVST+ configuration BPDUs advertising root bridge priority per VLAN, alongside an ARP "who has" broadcast.</figcaption>
+      <figcaption>Seven STP configuration BPDUs at the top (packets 9515 to 9521), each naming Switch002 as the root bridge. In 4096/10, 4096 is the root's priority and 10 is the VLAN. The highlighted line is an ARP "who has" request from pfSense.</figcaption>
     </figure>
 
     <h3>Cutting the noise: filtering out STP and ARP</h3>
