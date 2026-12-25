@@ -200,7 +200,7 @@ clear port-security sticky interface fa0/2
 write memory</code></pre>
 
     <div class="callout resolved">
-      <p><strong>Resolved:</strong> Raising the maximum to 5 and clearing the stale sticky entry restored connectivity for DC01. The underlying lesson matters more than the fix itself: port security's default model assumes one device per port, and that assumption does not hold on a port that is structurally a shared hypervisor uplink. The maximum on a port like this is not a value to set once; it is a running total tied to how many VMs live on that host, and it needs to be revisited every time that inventory changes, or the same outage can happen again.</p>
+      <p><strong>Resolved:</strong> Raising the maximum to 5 and clearing the stale sticky entry restored connectivity for DC01 and every other VM sharing Fa0/2. The underlying lesson matters more than the fix itself: port security's default model assumes one device per port, and that assumption does not hold on a port that is structurally a shared hypervisor uplink. The maximum on a port like this is not a value to set once; it is a running total tied to how many VMs live on that host, and it needs to be revisited every time that inventory changes, or the same outage can happen again.</p>
     </div>
 
     <div class="callout correction">
@@ -208,7 +208,7 @@ write memory</code></pre>
     </div>
 
     <h3>1.2 Switch002 (Cisco Catalyst 3550)</h3>
-    <p>Switch002 has one client access port in use, Fa0/2, connected to the HT Technology Mini PC on VLAN 40. Fa0/1 is set aside for management access and doesn't have port security yet. The other active ports are trunk links (Fa0/20, Fa0/23) and a Layer 3 routed uplink to the FortiGate 60E (Fa0/24).</p>
+    <p>Switch002 has one client access port in use, Fa0/2, connected to the HT Technology Mini PC on VLAN 40. Fa0/1 was set aside for management access, but nothing is plugged into it and it hasn't been shut down yet. The other active ports are trunk links (Fa0/20, Fa0/23) and a Layer 3 routed uplink to the FortiGate 60E (Fa0/24).</p>
     <pre><code>interface fa0/2
 switchport mode access
 switchport port-security
@@ -568,7 +568,7 @@ copy running-config startup-config</code></pre>
     </figure>
 
     <div class="callout">
-      <p><strong>Coverage Note:</strong> The blackholed ranges leave out the ports with an active role: client and server access ports, trunk links, and the FortiGate uplink. Three things need follow-up. The Switch001 range included Fa0/6, which is the SPAN destination port. Switch002's Fa0/1, a management access port, was left on. Switch003's four 10-gigabit ports (1/xg1 to 1/xg4) weren't part of this pass.</p>
+      <p><strong>Coverage Note:</strong> The blackholed ranges leave out the ports with an active role: client and server access ports, trunk links, and the FortiGate uplink. Three things need follow-up. The Switch001 range included Fa0/6, which is the SPAN destination port. Switch002's Fa0/1, set aside for management access with nothing plugged into it, was left on. Switch003's four 10-gigabit ports (1/xg1 to 1/xg4) weren't part of this pass.</p>
     </div>
 
     <footer>
