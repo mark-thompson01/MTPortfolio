@@ -394,7 +394,7 @@
       <figcaption>Final firewall policy list: an explicit, logged deny-all for each of the three interface pairs, below the accept rule where there is one, with the built-in implicit deny beneath all of them.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <p>The two internal deny rules don't catch anything yet, because the accept rules above them allow all sources, destinations, and services. They start to matter once those accept rules are narrowed to specific services. The wan1 to internal rule is the only one that can match right now.</p>
+    <p>The two internal deny rules don't catch anything yet, because the accept rules above them allow all sources, destinations, and services. The internal to wan1 rule starts to matter once LAN-to-WAN is narrowed to specific services. The internal to internal rule may never be checked, because this FortiOS version can let traffic that enters and leaves the same interface skip the policy list. The wan1 to internal rule is the only one that can match right now.</p>
 
     <hr class="divider">
 
