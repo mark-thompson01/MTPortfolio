@@ -158,22 +158,22 @@
     <p>The first design cabled a second physical NIC on the Hyper-V host (a USB-to-Gigabit adapter) to the SPAN destination port, bound that adapter to a dedicated external virtual switch named <strong>SPAN-Monitor</strong>, and attached a second virtual NIC on a Windows 11 client VM. That virtual NIC was set to Hyper-V's <strong>Port Mirroring: Destination</strong> mode, with Wireshark running inside the VM.</p>
 
     <h3>Why it didn't work</h3>
-    <p>The VM saw only a thin slice of the mirrored traffic, while capturing on the host's adapter directly showed far more. The limitation comes from how the virtual switch works:</p>
+    <p>The VM saw only a thin slice of the mirrored traffic, while capturing on the host's adapter directly showed far more. It comes down to how the virtual switch works by default:</p>
     <ul>
       <li>A Hyper-V virtual switch forwards frames like a Layer 2 switch. A frame arriving from the physical port is delivered to a VM only if it is broadcast, multicast, or addressed to that VM's MAC address. Mirrored frames belonging to other devices are addressed elsewhere, so they never reach the VM's virtual NIC.</li>
-      <li>The Port Mirroring Destination setting mirrors traffic between VMs on the same virtual switch. It does not turn a virtual NIC into a listener for frames arriving from the physical adapter, so it did not solve the problem.</li>
-      <li>The traffic worth analyzing here crosses the physical switch: the inter-switch trunk and the devices on the mirrored ports. Traffic between two VMs on the same host never leaves the virtual switch, so SPAN could not see it anyway. Hyper-V port mirroring is the right tool for that case, and a physical SPAN feed is the right tool for everything else.</li>
+      <li>I set the VM's network adapter to Port Mirroring: Destination, but that's only half of the setup. The virtual switch's external port also has to be set as the mirroring source, which is done in PowerShell and isn't shown in Hyper-V Manager. I didn't know that at the time.</li>
+      <li>Traffic between two VMs in the same VLAN on this host never leaves the virtual switch, so SPAN can't see it. Hyper-V port mirroring is the right tool for that case.</li>
     </ul>
 
     <h3>The design decision: capture on the host</h3>
     <p>The fix was to remove the virtual switch and the VM from the capture path entirely. The <strong>Hyper-V host is the destination capture machine</strong> in this lab: the SPAN destination port (Fa0/6) is cabled to a dedicated physical adapter on the host, and Wireshark runs directly on the host and captures on that adapter. The host sees every frame the adapter receives, with no virtual switch deciding what to forward. Every capture on this page was taken this way.</p>
 
     <div class="callout">
-      <p><strong>Takeaway:</strong> a virtual switch is a poor place to receive a SPAN feed. Put the capture tool on the physical interface that receives the mirrored traffic, and use Hyper-V port mirroring only for VM-to-VM traffic.</p>
+      <p><strong>Takeaway:</strong> capturing on the physical adapter is the simplest way to receive a SPAN feed. A VM can do it too, but the virtual switch has to be set up to pass mirrored traffic to it.</p>
     </div>
 
     <h3>A note on the capture hardware</h3>
-    <p>The capture NIC here is a USB-to-Gigabit adapter, which works for a lab but is the weak link in the design. USB adapters used for this capture path have dropped the link under sustained mirrored load, and one had to be replaced. Mirroring a trunk as a source makes that worse, since it carries every VLAN on the link. For sustained captures, a PCIe NIC (an Intel i210 or i350 class card) is the better choice, and keeping the source list narrow helps.</p>
+    <p>The capture NIC here is a USB-to-Gigabit adapter, which works for a lab but is the weak link in the design. USB adapters used for this capture path have dropped the link during captures, and one had to be replaced. I didn't confirm the cause. Mirroring a trunk also adds traffic, since it carries every VLAN allowed on the link. For sustained captures, a PCIe NIC (an Intel i210 or i350 class card) is the better choice, and keeping the source list narrow helps.</p>
 
     <h2><span class="step-num">2</span>Objective</h2>
     <p>Port mirroring (SPAN, or Switch Port Analyzer) copies traffic from one or more source ports to a destination port, so a packet analyzer can see traffic it would never normally receive on a switched network. The goal here was to mirror the uplinks and trunk carrying inter-VLAN and lab traffic to a capture point, then use Wireshark to baseline normal traffic and spot anything worth investigating: retransmissions, failed auth, unexpected broadcast/multicast chatter, DNS failures, and so on.</p>
@@ -233,17 +233,18 @@ Switch001#write memory</code></pre>
     <p>Since Fa0/23 (the inter-switch trunk) was one of the mirrored sources, STP BPDUs and ARP broadcasts dominated the capture. A simple display filter cleared that out and left the traffic actually worth reading:</p>
     <pre><code>not stp and not arp</code></pre>
     <figure class="figure-wide">
-      <img src="Images/span13.png" alt="Wireshark filtered to exclude STP and ARP, showing TCP retransmissions and DNS/TLS traffic" onclick="openLightbox(this)">
-      <figcaption>With STP and ARP filtered out, TCP retransmissions and TLS application data stand out clearly.</figcaption>
+      <img src="Images/span13.png" alt="Wireshark filtered to exclude STP and ARP, showing DNS, TLS, and ICMP traffic, with some packets marked as TCP retransmissions" onclick="openLightbox(this)">
+      <figcaption>With STP and ARP filtered out, DNS, TLS, and ICMP traffic is easier to read. The lines marked as retransmissions are explained below.</figcaption>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span14.png" alt="Filtered capture showing DNS queries and ICMP echo traffic" onclick="openLightbox(this)">
       <figcaption>DNS queries to Cloudflare (1.1.1.1) alongside ICMP echo request/reply pairs between lab hosts.</figcaption>
     </figure>
     <figure class="figure-wide">
-      <img src="Images/span15.png" alt="Filtered capture showing SSDP notify traffic and DNS queries with TCP retransmissions" onclick="openLightbox(this)">
-      <figcaption>SSDP discovery traffic and DNS queries, with TCP retransmissions to 192.168.10.5 worth a closer look.</figcaption>
+      <img src="Images/span15.png" alt="Filtered capture showing SSDP notify traffic and DNS queries, with some packets marked as TCP retransmissions" onclick="openLightbox(this)">
+      <figcaption>SSDP discovery traffic and DNS queries, including DNS over TCP to the Raspberry Pi at 192.168.10.5.</figcaption>
     </figure>
+    <p>The TCP retransmissions in these captures most likely aren't a network problem. Traffic between VLANs crosses the Fa0/23 trunk twice, once on the way to the 3550 and once on the way back, so SPAN copies the same packet before and after it's routed. The pings show it clearly: each request appears with a TTL of 64 and again with 63. Wireshark sees the same TCP sequence number twice and marks the second one as a retransmission. Mirroring a single access port instead of the trunk avoids this.</p>
 
     <h2><span class="step-num">6</span>Protocol-Level Analysis</h2>
     <p>With a clean feed established, protocol-specific filters were used to dig into what individual hosts were actually doing.</p>
@@ -251,15 +252,15 @@ Switch001#write memory</code></pre>
     <div class="findings">
       <div class="finding-card">
         <h4>ICMP</h4>
-        <p>Filtering on <code>icmp</code> surfaced steady echo request/reply pairs between 192.168.20.10 and 192.168.10.20, plus a <strong>Destination Unreachable (Port Unreachable)</strong> response from 192.168.10.5, a clear sign that host was rejecting traffic on a closed port rather than silently dropping it.</p>
+        <p>Filtering on <code>icmp</code> showed steady echo request and reply pairs between 192.168.10.20 and 192.168.20.10, plus a <strong>Destination Unreachable (Port Unreachable)</strong> message from TrueNAS (192.168.10.10) to the Raspberry Pi 5 (192.168.10.5). The Pi is a DNS server, so this was most likely a DNS answer that arrived after TrueNAS had stopped waiting for it.</p>
       </div>
       <div class="finding-card">
         <h4>DNS</h4>
-        <p>Filtering on <code>dns</code> showed repeated queries for <code>1.debian.pool.ntp.org</code> and <code>0.freebsd.pool.ntp.org</code> returning <strong>Server failure</strong> responses from the internal resolver at 192.168.10.5, a useful flag that NTP resolution wasn't fully healthy for at least one lab host.</p>
+        <p>Filtering on <code>dns</code> showed the Raspberry Pi at 192.168.10.5 returning <strong>Server failure</strong> for <code>1.debian.pool.ntp.org</code>. NTP wasn't the real problem. Queries to 1.1.1.1 and 8.8.8.8 were leaving, but no answers were coming back in these captures. The Pi was also still forwarding some queries to 192.168.50.10, the domain controller's old address.</p>
       </div>
       <div class="finding-card">
         <h4>SMB / SMB2</h4>
-        <p>Filtering on <code>smb</code> caught NetBIOS Host Announcements naming DC01 as a Domain Controller. Filtering on <code>smb2</code> traced a full negotiate-and-authenticate exchange ending in <strong>STATUS_LOGON_FAILURE</strong> for a service account, worth following up as a possible stale credential or misconfigured account.</p>
+        <p>Filtering on <code>smb</code> caught NetBIOS Host Announcements naming DC01 as a Domain Controller. Filtering on <code>smb2</code> showed a full sign-in attempt from 192.168.40.10 that ended in <strong>STATUS_LOGON_FAILURE</strong>. The account is LAB\AGENT11$, and the $ means it's a computer account. This matches the NETLOGON errors on the PowerShell Administration page: the domain controller has no computer account for AGENT11, so it needs to be rejoined to the domain.</p>
       </div>
     </div>
 
@@ -269,7 +270,7 @@ Switch001#write memory</code></pre>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span17.png" alt="Wireshark DNS filter showing standard queries and Server failure responses for NTP pool hostnames" onclick="openLightbox(this)">
-      <figcaption>DNS filter: NTP pool hostname lookups returning Server failure from the internal resolver.</figcaption>
+      <figcaption>DNS filter: lookups for 1.debian.pool.ntp.org returning Server failure from the Raspberry Pi, and queries still going to 192.168.50.10.</figcaption>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span18.png" alt="Wireshark SMB filter showing Host Announcement browser traffic naming DC01" onclick="openLightbox(this)">
@@ -277,15 +278,15 @@ Switch001#write memory</code></pre>
     </figure>
     <figure class="figure-wide">
       <img src="Images/span19.png" alt="Wireshark SMB2 filter showing a negotiate and NTLMSSP authentication exchange ending in STATUS_LOGON_FAILURE" onclick="openLightbox(this)">
-      <figcaption>SMB2 filter: negotiate → NTLMSSP authentication → STATUS_LOGON_FAILURE for a lab service account.</figcaption>
+      <figcaption>SMB2 filter: negotiate, NTLMSSP authentication, then STATUS_LOGON_FAILURE for the computer account AGENT11$.</figcaption>
     </figure>
 
     <h2><span class="step-num">7</span>Takeaways</h2>
     <ul>
       <li>SPAN plus a dedicated capture NIC on the Hyper-V host gives real visibility into switched traffic without touching production VLANs or risking a loop on the destination port.</li>
-      <li>A capture VM behind a virtual switch only sees a fraction of a SPAN feed. Capturing on the host's physical adapter avoids that limitation.</li>
+      <li>A capture VM behind a virtual switch only sees a fraction of a SPAN feed unless the switch's external port is set as a mirroring source. Capturing on the host's adapter avoids that extra setup.</li>
       <li>Mirroring a trunk means STP and ARP will dominate the raw capture, and <code>not stp and not arp</code> is the fastest way back to signal.</li>
-      <li>Protocol-specific filters (<code>icmp</code>, <code>dns</code>, <code>smb2</code>) turned up concrete, actionable findings: a port-unreachable host, unhealthy NTP resolution, and a failing service account logon, exactly the kind of thing packet analysis is for.</li>
+      <li>Protocol-specific filters (<code>icmp</code>, <code>dns</code>, <code>smb2</code>) turned up concrete, actionable findings: outside DNS queries going unanswered, a DNS forwarder pointing at an old address, and a computer that had lost its domain membership.</li>
     </ul>
 
     <footer>
