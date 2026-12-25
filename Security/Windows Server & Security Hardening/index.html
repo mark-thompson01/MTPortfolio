@@ -1312,7 +1312,7 @@
 
     <div class="security-note">
       <strong>Security Approach</strong>
-      Creating a scoped inbound firewall rule that restricts RDP access to a specific admin subnet (192.168.50.0/24) and then disabling the broad default Remote Desktop rule ensures that RDP is not openly accessible from any IP on the network. This reduces exposure to network-based brute-force attacks and lateral movement attempts targeting RDP on the domain controller.
+      Creating a scoped inbound firewall rule that restricts RDP access to a specific admin subnet (192.168.50.0/24) and then disabling the broad default Remote Desktop rules means RDP is no longer open to any IP on the network. Both steps are needed, because the default rules would still let everyone in. This reduces exposure to brute-force attacks and lateral movement over RDP from outside the admin subnet. It doesn't protect against a compromised machine inside that subnet, so only trusted admin systems should be on it.
     </div>
 
   </section>
