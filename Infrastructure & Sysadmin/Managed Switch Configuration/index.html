@@ -1048,7 +1048,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">7</span><h3 class="step-title">Final VLAN 1 check</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Switch003vlan999-19.png', 'show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Switch003vlan999-19.png', 'show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes')" aria-label="Zoom image: show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes"><img src="Images/Switch003vlan999-19.png" alt="show vlan id 1 confirming remaining default VLAN 1 port membership after the fixes"></div>
-          <p class="step-caption">With the trunk and management gap corrected, a final <code>show vlan id 1</code> confirmed the remaining default-VLAN port membership ahead of the blackhole pass, with 1/g11, 1/g25, and 1/g48 excluded as active ports. The Switch003 blackhole commands themselves weren't captured. The result shows up in Final Verification, where VLAN 999 covers its remaining unused gigabit ports.</p>
+          <p class="step-caption">With the trunk and management gap corrected, a final <code>show vlan id 1</code> confirmed the remaining default-VLAN port membership ahead of the blackhole pass, with 1/g11, 1/g25, and 1/g48 excluded as active ports. The Switch003 blackhole commands are on the <a href="/MTPortfolio/Security/Managed%20Switch%20Security" style="color:inherit;text-decoration:underline">Managed Switch Security</a> page. The result shows up in Final Verification, where VLAN 999 covers its remaining unused gigabit ports.</p>
         </article>
       </div>
 
@@ -1186,7 +1186,7 @@
         <article class="step">
           <div class="step-header"><span class="step-num">2</span><h3 class="step-title">Verifying trunk port membership</h3></div>
           <div class="step-shot" onclick="openLightbox('Images/Verify11.png', 'show interfaces switchport ethernet 1/g48 confirming tagged membership in VLANs 10, 20, 40, 50, and 99')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox('Images/Verify11.png', 'show interfaces switchport ethernet 1/g48 confirming tagged membership in VLANs 10, 20, 40, 50, and 99')" aria-label="Zoom image: show interfaces switchport ethernet 1/g48 confirming tagged membership in VLANs 10, 20, 40, 50, and 99"><img src="Images/Verify11.png" alt="show interfaces switchport ethernet 1/g48 confirming tagged membership in VLANs 10, 20, 40, 50, and 99"></div>
-          <p class="step-caption"><code>show interfaces switchport ethernet 1/g48</code> confirms the trunk carries VLANs 10, 20, 40, 50, and 99 all tagged, with PVID 99, matching Switch002's Fa0/20 on the other end.</p>
+          <p class="step-caption"><code>show interfaces switchport ethernet 1/g48</code> confirms the trunk carries VLANs 10, 20, 40, 50, and 99 all tagged, with PVID 99. Switch002's Fa0/20 sends VLAN 99 untagged, so the two ends didn't fully match yet. That was corrected later, on the <a href="/MTPortfolio/Security/Managed%20Switch%20Security" style="color:inherit;text-decoration:underline">Managed Switch Security</a> page.</p>
         </article>
         <article class="step">
           <div class="step-header"><span class="step-num">3</span><h3 class="step-title">Verifying the management interface: gateway issue found</h3></div>
