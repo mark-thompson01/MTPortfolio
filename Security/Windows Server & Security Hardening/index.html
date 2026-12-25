@@ -299,7 +299,7 @@
 
   <!-- Intro -->
   <section class="card">
-    <p>Active Directory can be looked at differently between IT operations, Systems Administration, DevOps, Cybersecurity, and other technical disciplines. It is one of those systems that has historically shaped domain management on corporate networks, has continued to keep environments productive and running, and is a complex hierarchical system, identity gatekeeper, and an imperative system to not only properly maintain administratively, but securely as well.</p>
+    <p>Active Directory can be looked at differently between IT operations, Systems Administration, DevOps, Cybersecurity, and other technical disciplines. It is one of those systems that has historically shaped domain management on corporate enterprise networks, has continued to keep environments productive and running, and is a complex hierarchical system, identity gatekeeper, and an imperative system to not only properly maintain administratively, but securely as well.</p>
 
     <p>An out-of-the-box installation of the <strong>AD DS (Active Directory Domain Services)</strong> server role on a given Windows Server operating system has a lot of set default configurations that leave open a handful of security loopholes.</p>
 
@@ -910,8 +910,7 @@
 
     <h3>Run Updates on Ubuntu Server VM</h3>
     <p>Before I install these tools I'm going to use the <strong>apt</strong> command <strong>Advanced Package Tool</strong>
-    on the Linux Ubuntu server to run any available updates and upgrades beforehand. Then the same utility will be utilized to carry out the installation of 
-    these tools.</p>
+    on the Linux Ubuntu server to run any available updates and upgrades beforehand. I'll use it to install the tools too, except enum4linux. It isn't in Ubuntu's apt packages, so I installed it with snap.</p>
     <p>Running any available updates/upgrades on your Linux system prior to installing new software is a best practice as it 
     synchronizes the system's local package index with remote repositories and ensures that any newer software installations
     against the most stable, secure, and compatible version of existing system dependencies.</p>
@@ -971,7 +970,7 @@
     <h3>Verification of Installation</h3>
 
     <div class="figure sz-sm">
-      <img src="Images/ADSec73.png" alt="Verifying all tools installed successfully on Ubuntu Server" loading="lazy" />
+      <img src="Images/ADSec73.png" alt="The which command showing enum4linux, smbclient, and rpcclient installed on Ubuntu Server" loading="lazy" />
     </div><br>
 
     <h3>Attempting Active Recon on the Domain Controller</h3>
