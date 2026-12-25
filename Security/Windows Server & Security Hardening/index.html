@@ -330,7 +330,7 @@
     <p>To start things off, I've created a separate administrative account to manage this domain controller with, instead of using the built-in Administrator account.</p>
 
     <div class="figure sz-xl">
-      <img src="Images/ADSec0.png" alt="MT account properties showing the Account tab in Active Directory Users and Computers" loading="lazy" />
+      <img src="Images/ADSec0.png" alt="MT.Admin properties showing the General tab in Active Directory Users and Computers" loading="lazy" />
     </div>
 
     <div class="security-note">
@@ -356,7 +356,7 @@
       <strong>Note</strong>
       In many environments, the built-in domain Administrator account is either disabled or renamed and heavily locked down and monitored, as it is a well-known target for attackers. 
       In this lab environment, I chose to disable the account entirely and use a separate administrative account to reduce exposure of a commonly targeted domain account. 
-      In production environments, this decision may vary depending on operational and recovery requirements.
+      This page uses an earlier version of my lab domain. In my current one the account stays enabled, because Microsoft <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-d--securing-built-in-administrator-accounts-in-active-directory" target="_blank" rel="noopener" style="color:var(--brand)">dropped this advice</a>: it can be needed for forest recovery.
     </div><br><br>
 
     <p>Here I'm verifying that the Guest account is disabled. It usually is by default, and it is, as indicated by the <em>"Enable account"</em> option appearing when right-clicking on it.</p>
@@ -368,7 +368,7 @@
     <p>Here, I have my separate administrative account as a member of the Built-in <strong>Domain Admins</strong> Global Security Group to be able to carry out administrative tasks with this account on the domain.</p>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec5.png" alt="Domain Admins Properties showing MT and Test Account as members" loading="lazy" />
+      <img src="Images/ADSec5.png" alt="MT.Admin Properties, Member Of tab, showing Domain Admins and Domain Users" loading="lazy" />
     </div><br>
 
     <div class="security-note">
@@ -398,7 +398,7 @@
     </div>
 
     <div class="figure sz-md">
-      <img src="Images/ADSec15.png" alt="Password configuration screen for the new MT.User account" style="width: 430px; height: 430px" loading="lazy" />
+      <img src="Images/ADSec15.png" alt="Password configuration screen for the new MT.User account" style="width: 430px; height: auto" loading="lazy" />
     </div>
 
     <div class="figure sz-md">
@@ -420,7 +420,7 @@
 
     <p>You can't go over AD Security Hardening without covering the implementation of a strong password policy for an AD deployment.</p>
 
-    <p>A domain-wide Password Policy can be set within the <strong>Group Policy Manager</strong>, under the <strong>Computer Configuration</strong> hierarchy of the <strong>Group Policy Management Editor</strong>.</p>
+    <p>A domain-wide Password Policy can be set in <strong>Group Policy Management</strong>, under the <strong>Computer Configuration</strong> hierarchy of the <strong>Group Policy Management Editor</strong>.</p>
 
     <p><strong>Group Policy Management</strong> can be found under <strong>Server Manager &gt; Tools:</strong></p>
 
@@ -465,16 +465,16 @@
     <p>In this example, I'm going to set the:</p>
 
     <ul style="margin:0 0 14px;padding-left:20px;color:var(--muted);">
-      <li style="margin-bottom:6px;"><strong style="color:var(--text);">Maximum password age</strong> – 60 days</li>
-      <li><strong style="color:var(--text);">Minimum password length</strong> – 12 characters</li>
+      <li style="margin-bottom:6px;"><strong style="color:var(--text);">Maximum password age</strong> – 42 days</li>
+      <li><strong style="color:var(--text);">Minimum password length</strong> – 14 characters</li>
     </ul>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec24.png" alt="Setting Maximum password age to 60 days" loading="lazy" />
+      <img src="Images/ADSec24.png" alt="Setting Maximum password age to 42 days" loading="lazy" />
     </div>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec25.png" alt="Setting Minimum password length to 12 characters" loading="lazy" />
+      <img src="Images/ADSec25.png" alt="Setting Minimum password length to 14 characters" loading="lazy" />
     </div>
 
     <div class="figure sz-md">
@@ -514,19 +514,16 @@
     </div><br>
 
     <p>Below, I'm running the <strong>net accounts</strong> command for a quick verification step 
-    to confirm that the password and lockout policy changes pushed out by 
-    <strong>gpupdate /force</strong> are actively in effect on the domain controller. 
-    The output below reflects exactly what was configured.</p>
+    to see which password and lockout settings are in effect on the domain controller. 
+    This screenshot is from a different pass through the lab, so it shows 60 days and 12 characters instead of 42 and 14.</p>
 
     <ul class="list-none">
-      <li>A Minimum password age of 1 day prevents user from immediately cycling
-      through passwords to back to a previous one.</li><br>
+      <li>A Minimum password age of 1 day prevents users from immediately cycling
+      through passwords to get back to a previous one.</li><br>
 
-      <li>The maximum password age of 60 days enforces regular password 
-      rotation across domain accounts.</li><br>
+      <li>The maximum password age sets how often passwords have to be changed.</li><br>
 
-      <li>The Minimum password length of 12 characters ensures passwords
-      meet a baseline complexity threshold.</li><br>
+      <li>The minimum password length sets the shortest password a user can choose.</li><br>
 
       <li>The password history of 24 means a user cannot reuse any of their last 24 passwords.</li>
     </ul>
@@ -565,11 +562,11 @@
 
     <p>Both this Password Policy and Account Lockout Policy demonstrated apply domain-wide. Prior to Windows Server 2008, a domain could only have one single password policy defined in the Default Domain Policy. FGPP (Fine-Grained Password Policies) were then introduced as a feature in Active Directory to allow different password and account lockout policies to be applied to different sets of users within the same domain.</p>
 
-    <p>FGPP's design gets around this limitation by using two specific object types in the Active Directory schema:</p>
+    <p>FGPP works in two parts:</p>
 
     <ul style="margin:0 0 14px;padding-left:20px;color:var(--muted);">
       <li style="margin-bottom:10px;"><strong style="color:var(--text);">Password Settings Objects (PSOs):</strong> This is where the actual policy settings are defined, such as minimum password length, complexity requirements, lockout thresholds, and password history. Multiple PSOs can be created, each with different distinctive settings.</li>
-      <li><strong style="color:var(--text);">Password Assignment:</strong> You can link a PSO to specific user accounts or Global Security Groups.</li>
+      <li><strong style="color:var(--text);">Assignment:</strong> You can link a PSO to specific user accounts or Global Security Groups.</li>
     </ul>
 
     <div class="security-note">
@@ -605,7 +602,7 @@
     </div>
 
     <div class="figure sz-xl">
-      <img src="Images/ADSec39.png" alt="FGPP creation completed, running Get-ADUserResultantPasswordPolicy" style="width: auto; height: 475px;" loading="lazy" />
+      <img src="Images/ADSec39.png" alt="FGPP created after entering only a name and precedence" style="width: auto; height: 475px;" loading="lazy" />
     </div>
 
 
@@ -639,7 +636,7 @@
       With all of that being said, there is one important exception to that rule. 
       If multiple PSOs are applied directly to the same user account object, not through group membership but assigned directly, then direct assignment no longer automatically wins.
       In that scenario, AD falls back to the Precedence number to determine
-      which PSO wins, with the lowest Precedence number taking the priority. This re-enforces
+      which PSO wins, with the lowest Precedence number taking the priority. This reinforces
       why being deliberate and strategic about your Precedence numbering goes a long way,
       even when working with direct user assignments.
     </div><br><br>
@@ -671,11 +668,11 @@
     </div>
 
     <p>To further verify that the <strong>FGPP</strong> is being correctly applied to the <strong>Domain Admins</strong> Global Security Group, the <strong>Get-ADUserResultantPasswordPolicy</strong> cmdlet is run against the MT.Admin account. This cmdlet queries AD and returns the resultant PSO that is actively being applied to the specified user object.</p>
-    <p>The output confirms the <strong>FGPP</strong> is working as intended.</p>
+    <p>The output confirms the <strong>FGPP</strong> is linked and applies to MT.Admin.</p>
     <p>The <strong>AppliesTo</strong> field shows <code>CN=Domain Admins, CN=Users</code></p>
     <p>This confirms that the policy is linked to the <strong>Domain Admins Security Group</strong>.</p>
     <p>The <strong>Name</strong> field confirms the correct PSO <strong>FGPP-DomainAdmins</strong> is being applied, and the <strong>Precedence</strong> value of <strong>1</strong> confirms it holds the highest priority.</p>
-    <p>The remaining fields reflect the exact policy settings configured earlier, validating that the PSO is active and enforced.</p>
+    <p>The output also shows something I missed at first. I only entered a name and a precedence, so the other settings are default values: a 7-character minimum, no lockout, and reversible encryption turned on. That's weaker than the domain policy. A policy for admins needs every value set on purpose, with a longer minimum length, lockout on, and reversible encryption off.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec45.png" alt="Full FGPP-DomainAdmins policy view confirming all settings and group assignment" style="width: auto; height: 475px;" loading="lazy" />
@@ -708,7 +705,7 @@
     </div><br>
 
     <h3>Network security: LAN Manager authentication level</h3>
-    <p>This setting controls which authentication protocols the domain controller will accept for network logons. Configuring this to enforce NTLMv2 only while refusing LM and NTLMv1 eliminates the weakest authentication paths on the domain, directly reducing the risk of credential-based attacks such as downgrade attacks and pass-the-hash.</p>
+    <p>This setting controls which authentication protocols the domain controller will accept for network logons. Configuring this to enforce NTLMv2 only while refusing LM and NTLMv1 eliminates the weakest authentication paths on the domain, directly reducing the risk of credential-based attacks such as downgrade attacks.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec47.png" alt="Security Options list showing Network security LAN Manager authentication level" loading="lazy" />
@@ -719,7 +716,7 @@
     </div>
 
     <div class="figure sz-md">
-      <img src="Images/ADSec49.png" alt="LAN Manager authentication level set to Send NTLMv2 response only. Refuse LM and NTLM" style="width: 410px; height: 500px;" loading="lazy" />
+      <img src="Images/ADSec49.png" alt="LAN Manager authentication level set to Send NTLMv2 response only. Refuse LM and NTLM" style="width: 410px; height: auto;" loading="lazy" />
     </div>
 
     <p>To verify the policy has been applied, I'm running the following PowerShell command directly against the registry before and after running <strong>gpupdate /force</strong>.</p>
@@ -727,8 +724,7 @@
     <p>In this example, the first run returns nothing, confirming that the policy has not landed and Windows is still falling back to its default negotiation behavior.</p>
     <p>After the <strong>gpupdate /force</strong> command pushes the Group Policy change out, the second run returns 5, which
     is the registry value that maps directly to <strong>Send NTLMv2 response only. Refuse LM & NTLM</strong>. 
-    This confirms the setting has been written to the registry and is actively enforced on the domain controller,
-    not just configured in Group Policy, but verified at the OS level where it actually takes effect.</p>
+    This confirms the setting has been written to the registry and is in effect on the machine I checked.</p>
 
     <div class="figure sz-lg">
       <img src="Images/ADSec51.png" alt="PowerShell verifying LmCompatibilityLevel set to 5 after gpupdate" loading="lazy" />
@@ -742,7 +738,7 @@
       This is one of the more impactful protocol-level hardening steps you can apply to a
       domain controller.<br><br>
 
-      To understand why this matters, it helps to understand what these protocols are and how they differ. LM (LAN Manager) is the oldest of the three and is considered cryptographically broken. It splits passwords into two 7-character chunks and hashes them independently, making them easily crackable with modern hardware. Passwords shorter than 14 characters are null-byte padded before splitting, making the second chunk trivially crackable and immediately revealing to an attacker that the password was seven characters or fewer. NTLM (NTLMv1) improved on LM but still relies on a weak challenge-response mechanism that is vulnerable to pass-the-hash attacks, where an attacker captures a hashed credential from memory or network traffic and uses it directly to authenticate without ever needing to crack the underlying password. NTLMv2 addressed many of these weaknesses by incorporating a client-side timestamp and a more complex HMAC-MD5 based challenge-response that incorporates a client nonce and timestamp alongside the user's NT hash, making captured hashes significantly harder to replay or crack offline.
+      To understand why this matters, it helps to understand what these protocols are and how they differ. LM (LAN Manager) is the oldest of the three and is considered cryptographically broken. It splits passwords into two 7-character chunks and hashes them independently, making them easily crackable with modern hardware. Passwords shorter than 14 characters are null-byte padded before splitting, making the second chunk trivially crackable and immediately revealing to an attacker that the password was seven characters or fewer. NTLM (NTLMv1) improved on LM, but its challenge-response is weak enough that a captured response can be cracked to recover the password hash. NTLMv2 addressed many of these weaknesses by incorporating a client-side timestamp and a more complex HMAC-MD5 based challenge-response that incorporates a client nonce and timestamp alongside the user's NT hash, making captured hashes harder to replay or crack offline. NTLMv2 doesn't stop pass-the-hash, where an attacker uses a hash stolen from memory.
       <br><br>
 
       Beyond downgrade attacks, even NTLMv2 still carries inherent risk in Windows environments through NTLM relay attacks. In a relay attack, an attacker on the network intercepts an NTLM authentication attempt from a victim machine and forwards it in real time to a different target server, effectively authenticating as that user without ever touching the password hash. Tools like Responder and ntlmrelayx have made this class of attack highly accessible. While refusing LM and NTLMv1 via this policy setting removes the weakest authentication paths entirely. Modern environments aim to reduce NTLM usage as much as possible in favor of Kerberos, though eliminating it entirely remains a challenge in most real-world deployments.
@@ -754,7 +750,7 @@
     <h3>Microsoft network client: Digitally sign communications (always)</h3>
     <p>This setting is associated with SMB signing, a direct countermeasure to mitigate against SMB relay attacks.
     Enabling this policy cryptographically validates that packets haven't been 
-    tampered with in transition between the domain controller and network connected
+    tampered with in transit between the domain controller and network connected
     client hosts. 
     </p>
 
@@ -774,13 +770,12 @@
       <img src="Images/ADSec55.png" alt="Side-by-side view of domain controller and Windows 11 client both running gpupdate and verifying SMB signing" loading="lazy" />
     </div>
 
-    <p>Running <strong>Get-SmbServerConfiguration</strong> and filtering for <strong>EnableSecuritySignature</strong> and <strong>RequireSecuritySignature</strong> provides a ground-truth confirmation of the SMB signing state directly from the OS.
-    </p>
-    <p>The output returns <strong>EnableSecuritySignature = False</strong> and <strong>RequireSecuritySignature = True</strong>. These are two distinct settings, RequireSecuritySignature = True is the confirmation that matters here.</p>
-    <p>This tells us that SMB signing is now mandatory on this server, meaning any connection that doesn't support signing will be outright rejected. <strong>EnableSecuritySignature</strong> controls whether signing is offered as optional for connections that don't require it, with RequireSecuritySignature already set to True, that flag is redundant. The False value next to <strong>EnableSecuritySignature</strong> is expected and correct, not a misconfiguration.</p>
+    <p>On the Windows 11 client, I ran <strong>Get-SmbServerConfiguration</strong> and filtered for <strong>EnableSecuritySignature</strong> and <strong>RequireSecuritySignature</strong>.</p>
+    <p><strong>RequireSecuritySignature = True</strong> means this computer rejects incoming SMB connections that aren't signed. <strong>EnableSecuritySignature = False</strong> isn't a problem, because it doesn't matter once signing is required.</p>
+    <p>This command covers incoming connections. The policy I enabled covers outgoing ones, and <strong>Get-SmbClientConfiguration</strong> is the command that shows those. Domain controllers already require signing for incoming connections by default.</p>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec56.png" alt="PowerShell verifying SMB signing enabled with Get-SmbServerConfiguration" style="width: auto; height: 475px;" loading="lazy" />
+      <img src="Images/ADSec56.png" alt="Get-SmbServerConfiguration on the Windows 11 client showing RequireSecuritySignature set to True" style="width: auto; height: 475px;" loading="lazy" />
     </div><br>
 
     <h3>Kerberos Security Hardening</h3>
@@ -807,7 +802,7 @@
       <li>Future encryption types</li>
     </ul>
 
-    <p>Without this policy defined, the domain controller will issue RC4-encrypted Kerberos tickets to anything that asks for one. By explicitly enabling only AES-128, AES-256, and Future encryption types.</p>
+    <p>Without this policy defined, the domain controller will issue RC4-encrypted Kerberos tickets to anything that asks for one. Enabling only AES-128, AES-256, and Future encryption types stops that.</p>
     <p>This makes the activity of performing offline cracking in Kerberoasting attacks 
     a lot more costly. The policy enforcing AES-only encryption makes it where any 
     captured cryptographic ticket must be cracked against that AES encryption. 
@@ -821,7 +816,7 @@
     service account with an easy to guess password. 
     </p>
 
-    <p>This is exactly why the FGPP service account PSO configured in section 2 matters here.</p>
+    <p>This is why service accounts need long, random passwords, either through a service account PSO like the example in section 2 or a group managed service account (gMSA).</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec59-1.png" alt="Kerberos 1" loading="lazy" />
@@ -859,7 +854,7 @@
     explicitly enabled. By enabling this setting, it closes both of 
     those doors simultaneously. Effectively mitigating against 
     unauthenticated connections from retrieving a list of user accounts
-    or discovering what shares are available on the domain controller.
+    or discovering what shares are available.
     </p>
 
     <p>
@@ -868,6 +863,8 @@
     performing anonymous reconnaissance has no path to pull either a user
     list or a map of available network resources without valid credentials.
     </p>
+
+    <p>Microsoft notes that these two settings have no effect on domain controllers. They protect member servers and workstations, which get them because the policy is linked to the whole domain.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec59.png" alt="Security Options showing Do not allow anonymous enumeration of SAM accounts and shares" loading="lazy" />
@@ -893,11 +890,11 @@
     </div>
 
     <div class="figure sz-md">
-      <img src="Images/ADSec62.png" alt="Anonymous enumeration of SAM accounts and shares policy set to Enabled" loading="lazy" />
+      <img src="Images/ADSec62.png" alt="Let Everyone permissions apply to anonymous users policy set to Disabled" loading="lazy" />
     </div>
 
     <div class="figure sz-md">
-      <img src="Images/ADSec63.5.5.png" alt="Let Everyone permissions apply to anonymous users policy confirmed disable II" loading="lazy" />
+      <img src="Images/ADSec63.5.5.png" alt="Let Everyone permissions apply to anonymous users policy confirmed Disabled" loading="lazy" />
     </div><br>
 
     <h3>Putting These Security Settings to the Test</h3>
@@ -985,14 +982,14 @@
       <img src="Images/ADSec74.png" alt="Running enum4linux against the domain controller" loading="lazy" />
     </div>
     <p>Based on this output, the enum4linux tool attempted every enumeration method it has. Groups, group memberships, local groups, domain groups, users via RID cycling, printer info, and no results retrieved with access denied across the board.</p>
-    <p>In this active recon example, the tool was able to reach the DC but could not retrieve anything meaningful with these hardening settings in place.</p>
+    <p>In this active recon example, the tool was able to reach the DC but could not retrieve anything meaningful without credentials.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec75.png" alt="enum4linux results showing access denied and blocked enumeration" loading="lazy" />
     </div><br>
 
     <h3>smbclient</h3>
-    <p>Here, we have an output that says "Anonymous login successful", indicating the anonymous session was initiated at the protocol level, but it could not retrieve anything useful because SMB1 is disabled on the domain controller. This mitigates the legacy workgroup browsing mechanism that smbclient relies on for share enumeration.</p>
+    <p>The output says "Anonymous login successful," so the anonymous session connected, but no share names came back. The SMB1 line is a separate message: smbclient tried to look up the workgroup, which needs SMB1, and SMB1 is off.</p>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec76.png" alt="smbclient showing SMB1 disabled and no workgroup available" loading="lazy" />
@@ -1005,7 +1002,7 @@
     </div>
 
     <p>Similar to the smbclient result, the session technically opened but hit a wall the moment it tried to do something useful.</p>
-    <p>The anonymous enumeration restrictions put in place are blocking the RPC calls that would return meaningful directory information.</p>
+    <p>The domain controller refuses to list users for an anonymous session.</p>
     <p>An attacker in this position has an open RPC session they can't actually do anything with, no user list, no group info, nothing to build on.</p>
     <p>This output below indicates that anonymous (null session) access is restricted, mitigating against unauthenticated enumeration of domain information through RPC.</p>
 
@@ -1014,8 +1011,8 @@
     </div><br>
 
     <h3>nmap</h3>
-    <p>The nmap scan was run using the <strong>smb-enum-users</strong> and <strong>smb-enum-shares</strong> scripts targeting port 445 on the domain controller. The result came back reporting the host as seemingly down, but this isn't entirely accurate. What's actually happening here is that nmap sends an ICMP ping probe by default to verify a host is reachable before proceeding with any script execution. The Windows Firewall configured on the domain controller is blocking those ICMP probes, causing nmap to interpret the silence as the host being offline and abandoning the scan before the SMB enumeration scripts ever get a chance to run.</p>
-    <p>nmap itself acknowledges this in the output with the note: "If it is really up, but blocking our ping probes, try -Pn", the -Pn flag tells nmap to skip the ping check entirely and treat the host as up regardless. A more persistent attacker would likely follow that suggestion and rerun the scan with -Pn to force the enumeration attempt through. However, even in that scenario, the anonymous enumeration restrictions and SMB hardening already demonstrated through enum4linux, smbclient, and rpcclient would still be waiting at the next layer, meaning the firewall is simply the first line of defense that stops the attempt here before it even gets that far.</p>
+    <p>The nmap scan used the <strong>smb-enum-users</strong> and <strong>smb-enum-shares</strong> scripts against port 445 on the domain controller. I ran nmap without sudo, so it checked whether the host was up by trying ports 80 and 443. Neither one answered, so nmap assumed the host was down and never tried port 445.</p>
+    <p>Port 445 was reachable, because smbclient had just connected to it. Running the scan again with -Pn would skip that check, which is what nmap suggests in its output.</p>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec79.png" alt="Running nmap smb-enum-users and smb-enum-shares scan against the domain controller" loading="lazy" />
@@ -1126,7 +1123,7 @@
     </div><br>
 
     <h3>Policy Change</h3>
-    <p>Moving into the Policy Change audit category, this section tracks modifications made to audit and security policies on the domain controller itself. This is a particularly important category from a security monitoring perspective, if an attacker or malicious insider gains sufficient access to start modifying audit policies, being able to detect that activity is critical. An attacker who can quietly disable auditing effectively goes blind to the defenders monitoring the environment.</p>
+    <p>Moving into the Policy Change audit category, this section tracks modifications made to audit and security policies on the domain controller itself. This is a particularly important category from a security monitoring perspective, if an attacker or malicious insider gains sufficient access to start modifying audit policies, being able to detect that activity is critical. An attacker who can quietly disable auditing leaves the defenders blind.</p>
     <p>From the available subcategories, Audit Audit Policy Change is configured to log Success events. This subcategory specifically captures any changes made to the audit policy configuration itself, meaning if anyone modifies, disables, or reconfigures audit settings on the domain controller, that action gets recorded in the Security log. It's essentially the audit policy watching over itself, ensuring that any tampering with the logging configuration leaves a detectable footprint rather than silently disappearing.</p>
 
     <div class="figure sz-xl">
@@ -1146,7 +1143,7 @@
     </div>
 
     <div class="figure sz-lg">
-      <img src="Images/ADSec93.png" alt="Audit Sensitive Privilege Use properties set to Success" loading="lazy" />
+      <img src="Images/ADSec93.png" alt="Audit Non Sensitive Privilege Use properties set to Success" loading="lazy" />
     </div>
 
     <p> This confirms the configuration has been applied, with Audit Non Sensitive Privilege Use now showing Success in the Audit Events column, completing the Privilege Use category configuration alongside the other audit categories already put in place.</p>
@@ -1156,8 +1153,8 @@
     </div><br>
 
     <h3>Verification</h3>
-    <p>With all audit subcategories configured, <strong>auditpol /get /category:*</strong> is run to pull a complete readout of the current audit policy state directly from the system, providing a ground-truth verification of what is actually enforced at the OS level, independent of what the Group Policy Management Editor displays.</p>
-    <p>Across the two pages of output, the configured subcategories are confirmed exactly as intended. Under Logon/Logoff, Logon, Special Logon, and Other Logon/Logoff Events all show Success. Under Policy Change, Audit Policy Change shows Success. Under Account Management, Security Group Management and User Account Management both show Success. Under Account Logon, both Kerberos Authentication Service and Kerberos Service Ticket Operations show Success — confirming that Kerberos authentication activity is being captured at both the service and ticket level. Everything not explicitly configured shows No Auditing, which is exactly the precision the Advanced Audit Policy approach is designed to deliver, only logging what has been deliberately chosen, nothing more.</p>
+    <p>With the audit subcategories configured, <strong>auditpol /get /category:*</strong> shows the audit policy the system is actually using, not just what the Group Policy Management Editor displays.</p>
+    <p>The two pages of output show the configured subcategories. Under Logon/Logoff, Logon, Special Logon, and Other Logon/Logoff Events all show Success. Under Policy Change, Audit Policy Change shows Success. Under Account Management, Security Group Management and User Account Management both show Success. Under Account Logon, both Kerberos Authentication Service and Kerberos Service Ticket Operations show Success. Anything I didn't configure shows No Auditing. Failures aren't covered either, because I only selected Success.</p>
     <p><strong>gpupdate /force</strong> is then run to ensure the Group Policy changes are fully pushed out and applied across the domain, confirming both Computer Policy and User Policy updated successfully.</p>
 
     <div class="figure sz-sm">
@@ -1182,7 +1179,7 @@
 
     <h3>Event ID 4625 – Invalid Logins</h3>
     <p>To retrieve failed logon events from the Security log, <strong>Get-WinEvent</strong> is run targeting the Security log and filtering specifically for Event ID 4625, the Windows event generated every time an account fails to authenticate. The <strong>-MaxEvents 10</strong> parameter pulls the 10 most recent occurrences, and the output is piped through <strong>Select-Object</strong> and <strong>Format-Table</strong> to present the TimeCreated, ID, and Message fields in a clean readable format.</p>
-    <p>The results confirm the auditing is working exactly as intended. Ten Event ID 4625 entries are returned spanning across March 20th and 21st 2026, each logged with a precise timestamp and the message "An account failed to log on", these are the failed login attempts that were deliberately triggered earlier when locking out the MT.User account to test the account lockout policy. The fact that these events were captured and are now retrievable via PowerShell demonstrates the full chain working end to end, from the audit policy configuration, through the GPO enforcement, all the way to actionable log data being available for review and alerting.</p>
+    <p>These are failed logons recorded on the domain controller itself. They don't include the MT.User lockout test, because that was done on the Windows 11 VM, and 4625 is recorded on the computer where the sign-in happens. My audit policy above also only covers Success. To catch password guessing, Failure should be on for Logon, Kerberos Authentication Service, and Credential Validation.</p>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec99.png" alt="PowerShell query for Event ID 4625 invalid login attempts" style="width: auto; height: 475px;" loading="lazy" />
@@ -1196,7 +1193,7 @@
 
     <h3>Event ID 4740 – Account Lockouts</h3>
     <p>Following up on the failed logon events, the same <strong>Get-WinEvent</strong> query is run this time filtering for Event ID 4740, the specific Windows event generated when a user account is actually locked out. While Event ID 4625 captures each individual failed logon attempt, Event ID 4740 is the event that fires at the moment the lockout threshold is crossed and the account becomes locked, making it a more actionable alert from a security monitoring perspective.</p>
-    <p>The output returns two Event ID 4740 entries, both timestamped on March 21st 2026 — at 3:30 AM and 9:58 AM respectively, each logged with the message "A user account was locked out." These two lockout events correspond directly to the deliberate lockout tests carried out earlier in this write-up. The fact that only two events are returned also neatly illustrates the difference in volume between 4625 and 4740, ten failed logon attempts were captured across two days, but only two actual lockout events resulted, which is exactly how the account lockout threshold of 5 invalid attempts is designed to behave.</p>
+    <p>The output returns two Event ID 4740 entries, both timestamped on March 21st 2026, at 3:30 AM and 9:58 AM respectively, each logged with the message "A user account was locked out." These two lockout events correspond directly to the deliberate lockout tests carried out earlier in this write-up.</p>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec101.png" alt="PowerShell query results for Event ID 4740 account lockout" style="width: auto; height: 475px;" loading="lazy" />
@@ -1206,7 +1203,7 @@
 
     <h3>Event ID 4624 – Successful Logins</h3>
     <p>The query is now run filtering for Event ID 4624, the Windows event generated every time an account successfully authenticates and logs on. While Event ID 4625 captures failed attempts and 4740 captures lockouts, 4624 completes the picture by providing visibility into successful logon activity on the domain controller, which is just as important from a security monitoring standpoint. A pattern of successful logons at unusual times or from unexpected sources can be just as telling as a string of failures.</p>
-    <p>The output returns 10 Event ID 4624 entries, all timestamped on April 19th 2026 between 9:21 AM and 9:25 AM, each logged with the message "An account was successfully logged on." The cluster of successful logon events within this short timeframe reflects the active administrative session on the domain controller during this phase of the lab. The fact that these events are being captured and are readily queryable via PowerShell confirms that the Audit Logon subcategory configured earlier under the Logon/Logoff audit category is actively doing its job, every successful logon to the domain controller is being recorded, timestamped, and available for review.</p>
+    <p>The output returns 10 Event ID 4624 entries, all timestamped on April 19th 2026 between 9:21 AM and 9:25 AM, each logged with the message "An account was successfully logged on." This shows that successful logons are being recorded. Most 4624 events on a domain controller come from computers and services, so I'd filter by account and logon type to find a specific person.</p>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec102.png" alt="PowerShell query results for Event ID 4624 successful logins" style="width: auto; height: 475px;" loading="lazy" />
@@ -1214,7 +1211,7 @@
 
     <h3>Event ID 4728 – Adding Users to a Security-Enabled Global Group</h3>
 
-    <h3>Add Domain Admins to Users OU</h3>
+    <h3>Add MT.User to Domain Admins</h3>
 
     <div class="figure sz-sm">
       <img src="Images/ADSec103.png" alt="MT.User Properties showing Member Of tab before adding to Domain Admins" loading="lazy" />
@@ -1230,7 +1227,7 @@
 
     <h3>Event Log Data</h3>
     <p>The final log query filters for Event ID 4728, the Windows event generated specifically when a member is added to a security-enabled global group. This is one of the more security-sensitive events in an Active Directory environment, as changes to global security group membership directly affect what resources and privileges accounts have access to across the domain.</p>
-    <p>The output returns 10 events spanning from March 19th through April 17th 2026, each logged with the message "A member was added to a security-enabled global group." These entries correspond to the various group membership changes carried out throughout this lab, including the nesting of the tier-specific security groups into their respective built-in domain groups, and the addition of MT.User to Domain Admins during the auditing test earlier in this section. The breadth of events returned here also reflects how active group membership management was throughout the build, with every single addition being captured and timestamped in the Security log, exactly the kind of accountability trail that matters in a production environment where unauthorized group membership changes are a key indicator of privilege escalation activity.</p>
+    <p>The output returns 10 events spanning from March 19th through April 17th 2026, each logged with the message "A member was added to a security-enabled global group." The full message of each event shows which account was added, to which group, and by whom. That's what you'd check to find out whether someone was given access they shouldn't have.</p>
     <p>These logs become significantly more valuable when forwarded to a centralized logging platform such as a SIEM, where correlation and alerting can detect suspicious patterns in real-time.</p>
 
     <div class="figure sz-sm">
@@ -1290,21 +1287,17 @@
 
     <h3>Securing Remote Desktop Connections</h3>
 
-    <p>For RDP, Remote Desktop Protocol connections enabled for domain accounts that are members of the built-in domain-wide Remote Desktop Users security group, I'm going to purposely set that up only with my custom administrative domain account MT.Admin, and ensure standard user accounts such as MT.User are not configured with this security group.</p>
+    <p>By default, only Administrators can use Remote Desktop to a domain controller, so MT.Admin already has access through Domain Admins. Workstations also allow members of their own local Remote Desktop Users group. MT.User isn't in that group on the Windows 11 VM.</p>
+
+    <p>To check, I tried a remote sign-in to the Windows 11 VM as MT.User. It was refused:</p>
 
     <div class="figure sz-md">
-      <img src="Images/ASR3.png" alt="ADUC MT.Admin Properties showing Select Groups dialog with Remote Desktop Users being added" loading="lazy" />
-    </div>
-
-    <p>With that in place, I'll try initiating a remote sign-in with the MT.User account. And upon attempting to connect, this message prompts as a result:</p>
-
-    <div class="figure sz-md">
-      <img src="Images/ASR4.png" alt="Windows login screen showing MT.User denied Remote Desktop sign-in due to missing group membership" loading="lazy" />
+      <img src="Images/ASR4.png" alt="Windows 11 VM login screen showing MT.User denied Remote Desktop sign-in due to missing group membership" loading="lazy" />
     </div>
 
     <div class="security-note">
       <strong>Security Approach</strong>
-      Restricting RDP access to only explicitly authorized administrative accounts through the Remote Desktop Users group prevents standard user accounts from being used as a pivot point for lateral movement or remote exploitation via exposed RDP. This limits the remote attack surface to accounts that genuinely require remote access.
+      Restricting RDP access to only explicitly authorized administrative accounts prevents standard user accounts from being used as a pivot point for lateral movement or remote exploitation via exposed RDP. This limits the remote attack surface to accounts that genuinely require remote access.
     </div><br><br>
 
     <h3>Local Domain Controller Windows Firewall</h3>
@@ -1318,7 +1311,7 @@
     <h3>RDP Firewall Rule on the Domain Controller</h3>
 
     <div class="figure sz-xl">
-      <img src="Images/ASR6.png" alt="PowerShell New-NetFirewallRule creating an inbound rule to allow RDP only from the 192.168.50.0/24 admin subnet" loading="lazy" />
+      <img src="Images/ASR6.png" alt="PowerShell Get-NetFirewallRule showing the Allow RDP from Admin Subnet rule enabled" loading="lazy" />
     </div>
 
     <h3>Disable Remote Desktop Firewall Rule</h3>
@@ -1372,8 +1365,8 @@
     </div>
 
     <p>Administrative domain accounts log into domain controllers and authorized systems only.</p>
-    <p>This account does not log into any system that is outside of Tier 0.</p>
-    <p>In this example, MT.Admin is the designated account that logs directly and only into the domain controller for domain, identity & access, and Active Directory management tasks.</p>
+    <p>This account shouldn't log into any system that is outside of Tier 0.</p>
+    <p>In this example, MT.Admin is the designated account for logging into the domain controller for domain, identity & access, and Active Directory management tasks.</p>
     <br><br>
 
     <h3>Tier 1 – Server</h3>
@@ -1422,7 +1415,7 @@
     <br><br>
 
     <h3>Global Security Groups</h3>
-    <p>With the tier structure defined and the accounts in place, the next step is to build the organizational framework in Active Directory that supports and enforces that separation. To do that, I'm creating a dedicated Organizational Unit called Security Groups at the domain root level, keeping tier-specific groups logically separated from the default AD containers and making them easy to locate, manage, and audit.</p>
+    <p>With the tier structure defined and the accounts in place, the next step is to build the organizational framework in Active Directory that supports that separation. To do that, I'm creating a dedicated Organizational Unit called Security Groups at the domain root level, keeping tier-specific groups logically separated from the default AD containers and making them easy to locate, manage, and audit.</p>
     <p>Inside that OU, three Global Security Groups are created, one for each tier:</p>
     <ul>
       <li><strong>SG-Tier0-Admins</strong> for privileged administrative accounts that manage domain controllers and core identity infrastructure</li><br>
@@ -1503,12 +1496,12 @@
     </div>
 
     <div class="figure sz-sm">
-      <img src="Images/TAM14.png" alt="Domain Admins Properties Members tab showing SG-Tier0-Admins successfully added alongside Administrator, MT.Admin, and Test Account" loading="lazy" />
+      <img src="Images/TAM14.png" alt="Domain Admins Properties Members tab showing SG-Tier0-Admins successfully added alongside Administrator, MT.Admin, and MT.User" loading="lazy" />
     </div>
 
     <div class="security-note">
       <strong>Note</strong>
-      The Test Account visible in the Domain Admins members list is a disposable test account created during the initial setup of this Windows Server 2022 Evaluation environment and is not part of the production administrative structure being demonstrated here. In a real deployment, Domain Admins membership should be tightly controlled and limited only to explicitly authorized administrative accounts.
+      MT.User is in this list because I added it to Domain Admins in section 4 to generate Event ID 4728. It should have been removed right after that test, and leaving it there breaks the tier model. My current lab domain has only Administrator and MT.Admin in Domain Admins. In a real deployment, Domain Admins membership should be tightly controlled and limited only to explicitly authorized administrative accounts.
     </div>
 
     <br>
@@ -1520,7 +1513,7 @@
     </div><br>
 
     <h3>Creating and Setting up MT.srv.mgmt with the Security Group SG-Tier1-Servers</h3>
-    <p>Here I'm going to create a dedicated non-privileged domain account called MT.srv.mgmt for server administration in Tier 1. This account will login to servers in Tier 1 that provide services to standard workstations.</p>
+    <p>Here I'm going to create a dedicated non-privileged domain account called MT.srv.mgmt for server administration in Tier 1. It's meant for Tier 1 servers. The next step would be giving SG-Tier1-Servers local admin rights on those servers.</p>
 
     <div class="figure sz-md">
       <img src="Images/TAM19.png" alt="Creating Tier1 account" loading="lazy" />
@@ -1559,7 +1552,7 @@
 
     <div class="security-note">
       <strong>Security Approach</strong>
-      Nesting tier-specific Security Groups (SG-Tier0-Admins, SG-Tier2-Users) into their respective built-in domain groups rather than assigning accounts directly to Domain Admins or Domain Users provides a clean, scalable structure. It enforces the tier separation at the group level, making it easier to manage access, audit membership, and extend the model as the environment grows, without touching built-in groups directly every time a new account is provisioned.
+      Nesting tier-specific Security Groups (SG-Tier0-Admins, SG-Tier2-Users) into their respective built-in domain groups rather than assigning accounts directly to Domain Admins or Domain Users provides a clean, scalable structure. The groups make it easier to manage access and check membership as the environment grows. They don't block anything by themselves. To enforce the tiers, I'd add a GPO that denies Tier 0 accounts the right to sign in to Tier 1 and Tier 2 computers, both locally and over Remote Desktop.
     </div>
 
   </section>
