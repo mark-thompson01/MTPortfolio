@@ -646,7 +646,7 @@
       <text x="690" y="895" font-size="16" font-weight="700" fill="#111111" text-anchor="end">Hostname: SRV-HYPERV-01</text>
       <text x="690" y="913" font-size="15.5" fill="#444444" text-anchor="end">192.168.20.11, LAB_INTERNAL vSwitch</text>
       <text x="690" y="943" font-size="16" font-weight="700" fill="#111111" text-anchor="end">Hyper-V Host, Dell Pro Slim QSC</text>
-      <text x="690" y="962" font-size="15.5" fill="#444444" text-anchor="end">Windows 11 Pro &#183; Switch001, Fa0/2, VLAN 20</text>
+      <text x="690" y="962" font-size="15.5" fill="#444444" text-anchor="end">Windows 11 Pro &#183; Switch001, Fa0/2 (trunk), VLAN 20</text>
     
       <g transform="translate(700,893) scale(1.3)" fill="#c9d3e0" stroke="#333333" stroke-width="1.6">
         <rect x="0" y="0" width="50" height="32" rx="3"/>
@@ -983,13 +983,13 @@
       <thead><tr><th>Port</th><th>Device / Description</th><th>VLAN</th><th>IP Address</th><th>Role</th></tr></thead>
       <tbody>
         <tr class="retired"><td class="mono">Fa0/1</td><td>Unused</td><td><span class="vlan vlan-999">VLAN 999</span></td><td class="ip-dim">N/A</td><td class="role-text">Blackhole, shut down</td></tr>
-        <tr><td class="mono">Fa0/2</td><td class="device-name">Hyper-V Host (SRV-HYPERV-01)</td><td><span class="vlan vlan-20">VLAN 20</span></td><td class="mono ip-static">192.168.20.11</td><td class="role-text">Infrastructure</td></tr>
+        <tr><td class="mono">Fa0/2</td><td class="device-name">Hyper-V Host (SRV-HYPERV-01)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="mono ip-static">192.168.20.11</td><td class="role-text">Infrastructure, host on VLAN 20 · Trunk for VMs · VLANs 1,10,20,40,50,99</td></tr>
         <tr><td class="mono">Fa0/3</td><td class="device-name">TrueNAS</td><td><span class="vlan vlan-10">VLAN 10</span></td><td class="mono ip-static">192.168.10.10</td><td class="role-text">Server</td></tr>
         <tr><td class="mono">Fa0/4</td><td class="device-name">Raspberry Pi 5 DNS</td><td><span class="vlan vlan-10">VLAN 10</span></td><td class="mono ip-static">192.168.10.5</td><td class="role-text">Server</td></tr>
         <tr><td class="mono">Fa0/5</td><td class="device-name">Raspberry Pi 3 NAS</td><td><span class="vlan vlan-10">VLAN 10</span></td><td class="mono ip-static">192.168.10.20</td><td class="role-text">Server</td></tr>
         <tr><td class="mono">Fa0/6</td><td class="device-name">SPAN Destination → Hyper-V Ethernet 3</td><td><span class="vlan vlan-span">SPAN</span></td><td class="ip-dim">N/A</td><td class="role-text">Security Monitoring</td></tr>
         <tr class="retired"><td class="mono">Fa0/7 - 22</td><td>Unused</td><td><span class="vlan vlan-999">VLAN 999</span></td><td class="ip-dim">N/A</td><td class="role-text">Blackhole, shut down</td></tr>
-        <tr><td class="mono">Fa0/23</td><td>Trunk → Switch002 (3550)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, crossover cable · VLANs 10,20,40,50,99,999</td></tr>
+        <tr><td class="mono">Fa0/23</td><td>Trunk → Switch002 (3550)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, crossover cable · VLANs 1,10,20,40,50,99</td></tr>
         <tr class="retired"><td class="mono">Fa0/24 - 48, Gi0/1 - 2</td><td>Unused</td><td><span class="vlan vlan-999">VLAN 999</span></td><td class="ip-dim">N/A</td><td class="role-text">Blackhole, shut down</td></tr>
       </tbody>
     </table>
@@ -1007,8 +1007,8 @@
       <tbody>
         <tr><td class="mono">Fa0/1</td><td>Management (reserved)</td><td><span class="vlan vlan-50">VLAN 50</span></td><td class="ip-dim">N/A</td><td class="role-text">Management, migrated from VLAN 1 during hardening</td></tr>
         <tr><td class="mono">Fa0/2</td><td class="device-name">HT Technology Mini PC</td><td><span class="vlan vlan-40">VLAN 40</span></td><td class="mono ip-dhcp">192.168.40.x (DHCP)</td><td class="role-text">Client</td></tr>
-        <tr><td class="mono">Fa0/20</td><td>Trunk → Switch003 (6248P)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, straight-through · VLANs 10,20,40,50,99,999</td></tr>
-        <tr><td class="mono">Fa0/23</td><td>Trunk → Switch001 (2950)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, crossover cable · VLANs 10,20,40,50,99,999</td></tr>
+        <tr><td class="mono">Fa0/20</td><td>Trunk → Switch003 (6248P)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, straight-through · VLANs 1,10,20,40,50,99</td></tr>
+        <tr><td class="mono">Fa0/23</td><td>Trunk → Switch001 (2950)</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, crossover cable · VLANs 1,10,20,40,50,99</td></tr>
         <tr><td class="mono">Fa0/24</td><td class="device-name">FortiGate 60E (Internal)</td><td><span class="vlan vlan-transit">Transit</span></td><td class="mono ip-static">192.168.100.2/30</td><td class="role-text">Uplink, point-to-point transit link. Replaced direct SOHO uplink</td></tr>
       </tbody>
     </table>
@@ -1029,7 +1029,7 @@
         <tr><td class="mono">1/g48</td><td>Trunk → Switch002 (3550) Fa0/20</td><td><span class="vlan vlan-trunk">Trunk</span></td><td class="ip-dim">N/A</td><td class="role-text">Uplink, straight-through · Auto-MDIX · PVID corrected from 1 to 99</td></tr>
       </tbody>
     </table>
-    <div class="table-note">Trunk carries VLANs 10, 20, 40, 50, 99, 999 · Native VLAN 99 · Management VLAN 50 · Gateway 192.168.50.6 (Switch002 VLAN 50 SVI). VLAN 50 was initially missing from Switch003 entirely and was added during the VLAN 999 blackhole audit; remaining unused ports were moved to VLAN 999 and shut down.</div>
+    <div class="table-note">Trunk carries VLANs 10, 20, 40, 50, 99 · Native VLAN 99 · Management VLAN 50 · Gateway 192.168.50.6 (Switch002 VLAN 50 SVI). VLAN 50 was initially missing from Switch003 entirely and was added during the VLAN 999 blackhole audit; remaining unused ports were moved to VLAN 999 and shut down.</div>
   </div>
 </div>
 
