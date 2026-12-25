@@ -644,7 +644,7 @@
       <figcaption>Firewall policy list confirming the SSL-VPN tunnel interface to internal policy, NAT disabled.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <p>Split tunneling was configured on the SSL-VPN portal using the 'Enable split tunneling, based on policy destination' option, which automatically derives the routed subnet from the firewall policy's destination object rather than requiring a separately maintained routing address list. Full tunnel was deliberately not used: its primary justification is centralized traffic inspection through UTM security profiles, which this device does not have licensed, so routing all client traffic through the tunnel would add overhead without the corresponding benefit.</p>
+    <p>I set up split tunneling on the SSL-VPN portal with the Enabled Based on Policy Destination option. The VPN client gets a route to the firewall policy's destination, the Management VLAN, so only that traffic uses the tunnel. Everything else goes straight to the internet. I didn't use a full tunnel, because this VPN is only for managing lab devices, and the FortiGate has no active subscription for inspecting the rest. In a business, a full tunnel is often the safer choice, because the company's filtering and logging then cover all of the client's traffic.</p>
 
     <p>Before exposing this to the internet I'd add two-factor authentication. I'd also use IPsec instead, because Fortinet removed SSL-VPN from 2 GB models starting with FortiOS 7.6.</p>
 
