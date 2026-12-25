@@ -399,6 +399,8 @@
     <hr class="divider">
 
     <h2>DoS Protection Policies</h2>
+    <p>A denial-of-service (DoS) attack tries to make a system unavailable by sending it more traffic or connections than it can handle. A DoS policy counts packets and sessions, and when a count passes its limit, the FortiGate can block the extra traffic. It checks this before the firewall policies, so a flood is stopped early and uses less of the firewall's resources.</p>
+
     <p>DoS Policy is a core FortiOS feature that does not require a FortiGuard subscription, but it is hidden from the GUI navigation by default on this firmware. It was enabled through Feature Visibility before it could be configured.</p>
 
     <figure>
@@ -413,6 +415,15 @@
 
     <h3>Anomaly Sensor Configuration</h3>
     <p>A DoS protection policy was applied to the WAN1 interface, the internet-facing side of the firewall, where flood and scan attempts would first arrive. Anomaly sensors were enabled across Layer 3 (session-count based) and Layer 4 (protocol-specific flood and scan) categories, each set to Block with logging enabled, using FortiGate's suggested default thresholds rather than hand-tuned values, since no observed traffic baseline exists yet for this lab to tune against.</p>
+
+    <p>The sensors in these screenshots look for three kinds of traffic:</p>
+    <ul class="doc-list">
+      <li><strong>Floods</strong> (tcp_syn_flood, udp_flood, icmp_flood): too many packets sent to one address. A SYN flood starts connections and never finishes them, so the target runs out of room for real ones.</li>
+      <li><strong>Scans and sweeps</strong> (tcp_port_scan, udp_scan, icmp_sweep): one source looking for open ports or live devices. These aren't DoS attacks, but they often come before an attack.</li>
+      <li><strong>Session limits</strong> (the sensors ending in src_session and dst_session): too many connections open at once from one source or to one destination.</li>
+    </ul>
+
+    <p>I generated a SYN flood and an ICMP flood with hping3 in my <a href="/MTPortfolio/Security/Offensive%20Security/Network%20Traffic%20Analysis" style="color:var(--brand)">Network Traffic Analysis</a> lab, and looked at the SYN flood in Wireshark. That lab was two VMs and didn't go through this FortiGate, so I haven't tested these sensors with a flood yet.</p>
 
     <figure>
       <img src="Images/FGS31.png" alt="DoS policy creation with Layer 3 anomaly sensors" onclick="openLightbox(this)">
