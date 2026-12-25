@@ -303,7 +303,7 @@
 
     <p>An out-of-the-box installation of the <strong>AD DS (Active Directory Domain Services)</strong> server role on a given Windows Server operating system has a lot of set default configurations that leave open a handful of security loopholes.</p>
 
-    <p>These loopholes leave the door open for more achievable brute-force success, accounts with more privileges than needed, weaker password policies, greater potential for successful downgrade attacks, relay attacks, and basic recon through anonymous enumeration. There are also default Kerberos configurations that leave accounts exposed to Kerberoasting attacks, among other settings that increase the overall attack surface on a default setup.</p>
+    <p>These loopholes leave the door open for more achievable brute-force success, accounts with more privileges than needed, weaker password policies, greater potential for successful downgrade attacks, relay attacks, and basic recon through anonymous enumeration. Default Kerberos settings have also allowed weak RC4 encryption, which leaves service accounts more exposed to Kerberoasting attacks. Other default settings add to the attack surface too.</p>
     <p>This hands-on demonstration focuses on foundational hardening steps in a controlled environment. In production, additional controls such as SIEM integration, endpoint detection systems, privileged access workstations (PAWs), and identity protection measures would be layered on top.</p>
 
     <p style="margin-bottom:6px;">In this write-up, I go through a layered security approach I put together right after installing the AD DS server role and promoting the Windows Server VM into a domain controller.</p>
@@ -373,12 +373,10 @@
 
     <div class="security-note">
       <strong>Security Approach</strong>
-      To further harden this privileged account, it is added to the Protected Users security group. The Protected Users group enforces stricter authentication controls by preventing the 
-      use of NTLM, preventing credential caching so that credentials are never stored locally
-      on the system, and requiring Kerberos-based authentication.
+      To further harden this privileged account, it is added to the Protected Users security group. The Protected Users group blocks NTLM sign-ins, blocks the weaker DES and RC4 encryption types in Kerberos, and stops Windows from caching the account's password or NTLM hash. Members have to sign in with Kerberos, and their tickets last four hours.
 
       <br><br>
-      These protections help reduce the risk of credential theft from memory (such as LSASS - Local Security Authority Subsystem Service, or lsass.exe) and limit the exposure of privileged accounts during lateral movement attempts. Because of these restrictions, accounts in the Protected Users group should be used carefully, as certain legacy systems or authentication workflows may no longer function as expected.
+      This leaves less for an attacker to steal from memory (LSASS, the Windows process that handles sign-ins) and makes the account harder to use for moving to other systems. It isn't complete protection, because the Kerberos ticket is still in memory while the account is signed in. Because of the NTLM and encryption restrictions, accounts in the Protected Users group should be used carefully, as certain legacy systems or authentication workflows may no longer function as expected.
     </div>
 
     <div class="figure sz-lg">
@@ -802,12 +800,12 @@
       <li>Future encryption types</li>
     </ul>
 
-    <p>Without this policy defined, the domain controller will issue RC4-encrypted Kerberos tickets to anything that asks for one. Enabling only AES-128, AES-256, and Future encryption types stops that.</p>
+    <p>For years, domain controllers issued RC4-encrypted tickets by default for service accounts with no encryption type set. Microsoft's April 2026 updates changed that default to AES. This policy turns RC4 off on purpose instead of relying on the default.</p>
     <p>This makes the activity of performing offline cracking in Kerberoasting attacks 
     a lot more costly. The policy enforcing AES-only encryption makes it where any 
     captured cryptographic ticket must be cracked against that AES encryption. 
     Given how strong AES encryption algorithms are, this makes things a bit more
-    computationally expensive. The default RC4-encrypted service tickets are a 
+    computationally expensive. RC4-encrypted service tickets are a 
     lot faster to crack in offline cracking. 
     </p>
 
