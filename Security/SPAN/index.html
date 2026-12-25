@@ -173,10 +173,10 @@
     </div>
 
     <h3>A note on the capture hardware</h3>
-    <p>The capture NIC here is a USB-to-Gigabit adapter, which works for a lab but is the weak link in the design. USB adapters used for this capture path have dropped the link during captures, and one had to be replaced. I didn't confirm the cause. Mirroring a trunk also adds traffic, since it carries every VLAN allowed on the link. For sustained captures, a PCIe NIC (an Intel i210 or i350 class card) is the better choice, and keeping the source list narrow helps.</p>
+    <p>The capture NIC here is a USB-to-Gigabit adapter, which works for a lab but is the weak link in the design. USB adapters used for this capture path have dropped the link during captures, and one had to be replaced. I didn't confirm the cause. Mirroring a trunk also adds traffic, since it carries every VLAN allowed on the link. For sustained captures, a PCIe NIC (an Intel i210 or i350 class card) is the better choice, and keeping the source list narrow helps. A better adapter won't raise the limit on the switch side, though. Fa0/6 is a 100 Mbps port, so if the five source ports carry more than that together, the switch drops the extra copies.</p>
 
     <h2><span class="step-num">2</span>Objective</h2>
-    <p>Port mirroring (SPAN, or Switch Port Analyzer) copies traffic from one or more source ports to a destination port, so a packet analyzer can see traffic it would never normally receive on a switched network. The goal here was to mirror the uplinks and trunk carrying inter-VLAN and lab traffic to a capture point, then use Wireshark to baseline normal traffic and spot anything worth investigating: retransmissions, failed auth, unexpected broadcast/multicast chatter, DNS failures, and so on.</p>
+    <p>Port mirroring (SPAN, or Switch Port Analyzer) copies traffic from one or more source ports to a destination port, so a packet analyzer can see traffic it would never normally receive on a switched network. The goal here was to mirror the server ports and the trunk between switches to a capture point, then use Wireshark to baseline normal traffic and spot anything worth investigating: retransmissions, failed auth, unexpected broadcast/multicast chatter, DNS failures, and so on.</p>
     <p>The setup has two halves: configuring the SPAN session on the physical Cisco switch, and dedicating a physical NIC on the Hyper-V host to receive that mirrored traffic, with Wireshark running directly on the host as the destination capture machine.</p>
 
     <h2><span class="step-num">3</span>Configuring the SPAN Session on the Switch</h2>
@@ -190,7 +190,7 @@ Switch001(config)#monitor session 1 source interface fa0/23 both
 Switch001(config)#monitor session 1 destination interface fa0/6
 Switch001(config)#end
 Switch001#write memory</code></pre>
-    <p>Fa0/2 through Fa0/5 and the Fa0/23 trunk were set as sources in <code>both</code> directions (RX and TX), with Fa0/6 as the dedicated destination port feeding the capture NIC. <code>show monitor session 1</code> confirms the session is active with ingress learning disabled on the destination port, which is expected since a SPAN destination port doesn't participate in normal switching.</p>
+    <p>Fa0/2 through Fa0/5 (the Hyper-V host, TrueNAS, and the two Raspberry Pis) and the Fa0/23 trunk were set as sources in <code>both</code> directions (RX and TX), with Fa0/6 as the dedicated destination port feeding the capture NIC. <code>show monitor session 1</code> confirms the session is active with ingress learning disabled on the destination port, which is expected since a SPAN destination port doesn't participate in normal switching.</p>
 
     <figure>
       <img src="Images/span1.png" alt="Cisco switch CLI configuring monitor session 1 with source and destination interfaces" onclick="openLightbox(this)">
@@ -212,14 +212,14 @@ Switch001#write memory</code></pre>
     </div>
 
     <h2><span class="step-num">5</span>Capturing Traffic with Wireshark</h2>
-    <p>With the capture NIC in place, Wireshark on the Hyper-V host was pointed at Ethernet 3 to start pulling in the mirrored traffic.</p>
+    <p>With the capture NIC in place, Wireshark on the Hyper-V host was pointed at Ethernet 3 to start pulling in the mirrored traffic. These captures are from May 24, 2026, before the FortiGate replaced pfSense.</p>
     <figure class="figure-wide">
       <img src="Images/span10.png" alt="Wireshark interface selection screen with Ethernet 3 available" onclick="openLightbox(this)">
       <figcaption>Wireshark's interface list on the Hyper-V host, with Ethernet 3 (the SPAN feed) ready to capture on.</figcaption>
     </figure>
 
     <h3>First look: unfiltered capture</h3>
-    <p>An unfiltered capture immediately showed a healthy amount of Layer 2 control-plane noise mixed in with real traffic: PVST+ BPDUs advertising the STP root bridge, ARP requests, and ICMP echo traffic between lab hosts.</p>
+    <p>An unfiltered capture immediately showed a lot of Layer 2 background traffic mixed in with real traffic: PVST+ BPDUs advertising the STP root bridge, ARP requests, and ICMP echo traffic between lab hosts.</p>
     <figure class="figure-wide">
       <img src="Images/span11.png" alt="Unfiltered Wireshark capture showing mixed STP, ARP, and ICMP traffic" onclick="openLightbox(this)">
       <figcaption>Unfiltered capture: STP, ARP, and ICMP all visible on the mirrored trunk.</figcaption>
@@ -230,7 +230,7 @@ Switch001#write memory</code></pre>
     </figure>
 
     <h3>Cutting the noise: filtering out STP and ARP</h3>
-    <p>Since Fa0/23 (the inter-switch trunk) was one of the mirrored sources, STP BPDUs and ARP broadcasts dominated the capture. A simple display filter cleared that out and left the traffic actually worth reading:</p>
+    <p>STP and ARP made up about 28% of the capture. A simple display filter hides them and makes the rest easier to read:</p>
     <pre><code>not stp and not arp</code></pre>
     <figure class="figure-wide">
       <img src="Images/span13.png" alt="Wireshark filtered to exclude STP and ARP, showing DNS, TLS, and ICMP traffic, with some packets marked as TCP retransmissions" onclick="openLightbox(this)">
@@ -260,7 +260,7 @@ Switch001#write memory</code></pre>
       </div>
       <div class="finding-card">
         <h4>SMB / SMB2</h4>
-        <p>Filtering on <code>smb</code> caught NetBIOS Host Announcements naming DC01 as a Domain Controller. Filtering on <code>smb2</code> showed a full sign-in attempt from 192.168.40.10 that ended in <strong>STATUS_LOGON_FAILURE</strong>. The account is LAB\AGENT11$, and the $ means it's a computer account. This matches the NETLOGON errors on the PowerShell Administration page: the domain controller has no computer account for AGENT11, so it needs to be rejoined to the domain.</p>
+        <p>Filtering on <code>smb</code> caught NetBIOS Host Announcements naming DC01 as a Domain Controller. The <code>smb</code> filter only matches the old SMB1 format, which these announcements still use. Filtering on <code>smb2</code> showed a full sign-in attempt from 192.168.40.10 that ended in <strong>STATUS_LOGON_FAILURE</strong>. The account is LAB\AGENT11$, and the $ means it's a computer account. This matches the NETLOGON errors on the PowerShell Administration page: the domain controller has no computer account for AGENT11, so it needs to be rejoined to the domain.</p>
       </div>
     </div>
 
@@ -283,9 +283,9 @@ Switch001#write memory</code></pre>
 
     <h2><span class="step-num">7</span>Takeaways</h2>
     <ul>
-      <li>SPAN plus a dedicated capture NIC on the Hyper-V host gives real visibility into switched traffic without touching production VLANs or risking a loop on the destination port.</li>
+      <li>SPAN plus a dedicated capture NIC on the Hyper-V host gives real visibility into switched traffic without changing the lab's VLANs or risking a loop on the destination port.</li>
       <li>A capture VM behind a virtual switch only sees a fraction of a SPAN feed unless the switch's external port is set as a mirroring source. Capturing on the host's adapter avoids that extra setup.</li>
-      <li>Mirroring a trunk means STP and ARP will dominate the raw capture, and <code>not stp and not arp</code> is the fastest way back to signal.</li>
+      <li>STP and ARP add a lot of background noise. The filter <code>not stp and not arp</code> hides it.</li>
       <li>Protocol-specific filters (<code>icmp</code>, <code>dns</code>, <code>smb2</code>) turned up concrete, actionable findings: outside DNS queries going unanswered, a DNS forwarder pointing at an old address, and a computer that had lost its domain membership.</li>
     </ul>
 
