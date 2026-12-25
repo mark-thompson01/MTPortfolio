@@ -165,12 +165,12 @@
 
     <figure>
       <img src="Images/FGS36.png" alt="FortiGate 60E admin GUI showing the critical severity vulnerability banner" onclick="openLightbox(this)">
-      <figcaption>The FortiGate 60E admin GUI, showing the critical severity vulnerability banner that persists across the device due to its unlicensed, unregistered state.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>The FortiGate 60E admin GUI. The red banner warns about a critical vulnerability in the installed firmware, 7.4.5.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <div class="callout callout-constraint">
       <div class="callout-title">Constraint</div>
-      <p>This FortiGate 60E does not have an active FortiCare subscription. As a result, firmware updates are blocked, and several UTM-dependent security features (IPS, Antivirus, Web Filtering, Application Control) are unavailable without a paid license. The hardware has also reached end-of-life as a widely deployed model. Rather than pay for a subscription on EOL hardware whose value here is portfolio and learning, not production uptime, the approach taken throughout this section was to harden everything genuinely available without a license, and document the licensing wall honestly where it applies. See the Licensing &amp; EOL Constraints section at the end of this page for the full reasoning.</p>
+      <p>This FortiGate 60E doesn't have an active FortiCare subscription. As a result, firmware updates are blocked, and it doesn't get FortiGuard updates for IPS, antivirus, web filtering, or application control. Fortinet stopped selling it in 2021, stopped accepting contract extensions on December 29, 2025, and ends support on December 29, 2026. Paying for a subscription wasn't an option, so I hardened what works without one and noted the limits where they apply. See Licensing &amp; EOL Constraints at the end of this page.</p>
     </div>
 
     <h2>Jump Host Prerequisite: Administrative Access Setup</h2>
@@ -239,7 +239,7 @@
 
     <figure>
       <img class="img-narrow" src="Images/FGS8-Fa0-2-PortSecRemoval.png" alt="Removing port security from Fa0/2" onclick="openLightbox(this)">
-      <figcaption>Removing port security from Fa0/2. A typo in one sticky MAC address (0015.4c68.011d instead of 00e0.4c68.011d) was correctly rejected by the switch and had no effect on the final configuration; the sequence continued and completed successfully.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Removing port security from Fa0/2. A typo in one sticky MAC address (0015.4c68.011d instead of 00e0.4c68.011d) was rejected by the switch and re-entered correctly. The command no switchport port-security maximum 5 was also rejected, which is why that line is still in the final configuration.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <figure>
@@ -249,14 +249,14 @@
 
     <figure>
       <img class="img-narrow" src="Images/FGS10.png" alt="Final clean Fa0/2 configuration" onclick="openLightbox(this)">
-      <figcaption>Final, clean Fa0/2 configuration: trunk mode, native VLAN 99, allowed VLANs 1, 10, 20, 40, 50, 99, no port security remaining.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Final Fa0/2 configuration: trunk mode, native VLAN 99, allowed VLANs 1, 10, 20, 40, 50, 99. Port security is off. One leftover line, maximum 5, has no effect.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <h3>Verifying the Fix</h3>
 
     <figure>
       <img class="img-narrow" src="Images/FGS11.png" alt="Confirming Fa0/2 and Fa0/23 are trunking correctly" onclick="openLightbox(this)">
-      <figcaption>Confirming both Fa0/2 and the Switch001-to-Switch002 uplink (Fa0/23) are trunking correctly with VLAN 50 in the allowed list on both ends.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Confirming both Fa0/2 and the Switch001-to-Switch002 uplink (Fa0/23) are trunking correctly with VLAN 50 in the allowed list on Switch001.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <figure>
@@ -276,7 +276,7 @@
     <hr class="divider">
 
     <h2>Administrative Access Hardening</h2>
-    <p>With the jump host in place and reachable, the FortiGate's administrative access itself was hardened: restricting which hosts can reach the admin interface, disabling unencrypted access, tightening session and lockout behavior, enforcing a real password policy, and replacing the default admin account.</p>
+    <p>With the jump host in place and reachable, the FortiGate's administrative access itself was hardened: restricting which hosts can reach the admin interface, disabling unencrypted access, setting an idle timeout and a password policy, and replacing the default admin account.</p>
 
     <h3>Trusted Hosts</h3>
 
@@ -316,7 +316,7 @@
     </div>
 
     <h3>Idle Timeout and Password Policy</h3>
-    <p>Admin idle timeout was reduced from the default to 5 minutes. A password policy was configured requiring a 12-character minimum.</p>
+    <p>Admin idle timeout was set to 5 minutes. A password policy was configured requiring a 12-character minimum.</p>
 
     <figure>
       <img src="Images/FGS18.png" alt="Admin idle timeout set to 5 minutes" onclick="openLightbox(this)">
@@ -329,7 +329,7 @@
     </figure>
 
     <h3>Admin Account Replacement</h3>
-    <p>The default admin account name is well known on any FortiGate deployment, making it a predictable target. A named replacement account (SOperations) was created with an equivalent super_admin profile and the same trusted-host restriction, and the original admin account was locked down rather than deleted, since some firmware versions restrict deleting the last super_admin account. Its trusted host was set to an unreachable value (0.0.0.0/32), rendering it effectively unusable without being reachable from anywhere on the network.</p>
+    <p>The default admin account name is well known on any FortiGate deployment, making it a predictable target. A named replacement account (SOperations) was created with an equivalent super_admin profile and the same trusted-host restriction, and the original admin account was locked down rather than deleted, since some firmware versions restrict deleting the last super_admin account. Its trusted host was set to an unreachable value (0.0.0.0/32), so it can't sign in over the network. It still works from the console port, which makes it a useful emergency account.</p>
 
     <figure>
       <img src="Images/FGS20.png" alt="Administrators list before SOperations account" onclick="openLightbox(this)">
@@ -347,8 +347,8 @@
     </figure>
 
     <figure>
-      <img src="Images/FGS23.png" alt="Confirming login access with the new account" onclick="openLightbox(this)">
-      <figcaption>Confirming login access with the new account.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <img src="Images/FGS23.png" alt="FortiGate login page before signing in with the new account" onclick="openLightbox(this)">
+      <figcaption>Login page before signing in with the new account.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <figure>
@@ -359,7 +359,7 @@
     <hr class="divider">
 
     <h2>Firewall Policy Hardening Pass</h2>
-    <p>The FortiGate's implicit deny is enabled by default and does not require explicit configuration to function; anything not explicitly permitted is already dropped. However, the implicit deny does not log by default, making it invisible in day-to-day operation and impossible to point to as evidence of a working default-deny posture. This pass adds an explicit, logged deny-all policy for every interface pairing already in use, sitting below the existing legitimate allow rules.</p>
+    <p>The FortiGate's implicit deny is enabled by default and does not require explicit configuration to function; anything not explicitly permitted is already dropped. It doesn't log by default. Logging can be turned on for it, but I added explicit deny rules so each interface pair has its own named entry. They sit below the existing allow rules.</p>
 
     <figure>
       <img src="Images/FGS25.png" alt="Firewall policy list prior to the hardening pass" onclick="openLightbox(this)">
@@ -367,7 +367,7 @@
     </figure>
 
     <h3>Explicit Deny-All Policies</h3>
-    <p>An explicit deny-all policy was added for each interface pairing already carrying traffic: internal to internal, internal to wan1, and wan1 to internal. Each was configured with source ALL, destination ALL, service ALL, action DENY, and logging enabled, then positioned below the corresponding allow rule for that pairing. The FortiGate GUI's Incoming Interface field only accepted a single interface at a time rather than a blanket 'any' option on this firmware, so each pairing was created as its own explicit policy via the CLI.</p>
+    <p>An explicit deny-all policy was added for the three interface pairs that matter here: internal to internal, internal to wan1, and wan1 to internal. Each was configured with source ALL, destination ALL, service ALL, action DENY, and logging enabled, then positioned below the corresponding allow rule for that pairing. The GUI only allows one interface per field unless Multiple Interface Policies is turned on in Feature Visibility, so I made one policy per pair in the CLI.</p>
 
     <figure>
       <img src="Images/FGS26.png" alt="Creating the internal-to-internal deny-all policy via CLI" onclick="openLightbox(this)">
@@ -386,7 +386,7 @@
 
     <figure>
       <img src="Images/FGS28.png" alt="Final clean firewall policy list" onclick="openLightbox(this)">
-      <figcaption>Final, clean firewall policy list: one accept rule and one explicit, logged deny-all for each of the three active interface pairings, with the built-in implicit deny beneath all of them.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Final firewall policy list: an explicit, logged deny-all for each of the three interface pairs, below the accept rule where there is one, with the built-in implicit deny beneath all of them.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <p>The two internal deny rules don't catch anything yet, because the accept rules above them allow all sources, destinations, and services. They start to matter once those accept rules are narrowed to specific services. The wan1 to internal rule is the only one that can match right now.</p>
@@ -465,7 +465,7 @@
 
     <figure>
       <img src="Images/FGS40.png" alt="New certificate applied as the HTTPS server certificate" onclick="openLightbox(this)">
-      <figcaption>New certificate applied as the HTTPS server certificate for administrative access.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>New certificate applied as the HTTPS server certificate for administrative access. The HTTPS port is 10443 here, so later screenshots show it in the address.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <div class="callout callout-note">
@@ -476,12 +476,12 @@
     <hr class="divider">
 
     <h2>SSL Inspection (Certificate-Inspection Mode)</h2>
-    <p>Full SSL deep-inspection, which decrypts, scans, and re-encrypts traffic, depends on the UTM engine and is not available without a FortiGuard subscription. Certificate-inspection mode is a lighter alternative available without a license: it examines the server certificate and SNI (Server Name Indication) during the TLS handshake without decrypting the payload, and can flag or block based on certificate validity, without providing content-level scanning.</p>
+    <p>Full SSL deep-inspection decrypts, scans, and re-encrypts traffic. Most of the scanning it feeds depends on FortiGuard updates, and every client has to trust the FortiGate's CA. Certificate-inspection mode is a lighter alternative: it examines the server certificate and SNI (Server Name Indication) during the TLS handshake without decrypting the payload, and can flag or block based on certificate validity, without providing content-level scanning.</p>
 
-    <p>FortiOS ships several built-in SSL/SSH inspection profiles, but built-in profiles are read-only. To get a fully configurable profile, one where every validation setting can be set explicitly rather than left at factory defaults, the built-in <code>certificate-inspection</code> profile was cloned into a new, editable profile named <code>certificate-inspection-custom</code>.</p>
+    <p>FortiOS ships several built-in SSL/SSH inspection profiles, but most of them are read-only. To get a fully configurable profile, one where every validation setting can be set explicitly rather than left at factory defaults, the built-in <code>certificate-inspection</code> profile was cloned into a new, editable profile named <code>certificate-inspection-custom</code>.</p>
 
     <figure>
-      <img src="Images/FGSSSLCertClone1.png" alt="Built-in SSL/SSH inspection profiles, all read-only" onclick="openLightbox(this)">
+      <img src="Images/FGSSSLCertClone1.png" alt="Built-in SSL/SSH inspection profiles, three of them read-only" onclick="openLightbox(this)">
       <figcaption>FortiGate's built-in SSL/SSH inspection profiles: certificate-inspection, deep-inspection, and no-inspection are all read-only (lock icon), leaving only View rather than Edit available. certificate-inspection was selected as the base for a new, editable clone.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
@@ -495,7 +495,7 @@
       <figcaption>certificate-inspection-custom now appears in the profile list without the read-only lock icon, alongside the original built-in profiles.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
-    <p>The cloned profile initially carried over its parent's default values. It was then configured with server certificate validation set to block on every failure condition: blocked, untrusted, expired, revoked, timed-out, and validation-failed certificates were all set to Block, with SNI checking enabled and SSL anomalies logged.</p>
+    <p>The cloned profile carried over its parent's values, which already block expired, revoked, and validation-failed certificates. I changed untrusted certificates from Allow to Block. Validation timed-out stayed on Allow.</p>
 
     <figure>
       <img src="Images/FGSSSLCertClone4.png" alt="certificate-inspection-custom profile settings before configuration" onclick="openLightbox(this)">
@@ -509,7 +509,7 @@
 
     <figure>
       <img src="Images/FGSSSLCertClone6.png" alt="Certificate validation settings within the custom profile" onclick="openLightbox(this)">
-      <figcaption>Certificate validation settings within the custom profile: expired, revoked, timed-out, and validation-failed certificates all set to Block, with SSL anomaly logging enabled.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+      <figcaption>Certificate validation settings within the custom profile: expired, revoked, and validation-failed certificates set to Block, validation timed-out set to Allow, with SSL anomaly logging enabled.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
     <figure>
@@ -565,7 +565,7 @@
 
     <div class="callout callout-constraint">
       <div class="callout-title">Constraint (Fortinet-documented)</div>
-      <p>"The affected models are the FortiGate 40F, 60E, 60F, 80E, and 90E series devices and their variants." (Source: Fortinet, <em>FortiOS 7.4.2 Release Notes</em>.) Separately: "FortiOS no longer supports proxy-related features on FortiGates with 2 GB RAM or less starting from v7.4.4." (Source: Fortinet Community, <em>Technical Tip: Firewall Policies displaying as Proxy-Based... on 2 GB RAM Devices</em>.)</p>
+      <p>Fortinet names the 60E series as one of the affected models. (Source: Fortinet, <em>FortiOS 7.4.5 Release Notes, 2 GB RAM FortiGate models no longer support FortiOS proxy-related features</em>.) Separately: "FortiOS no longer supports proxy-related features on FortiGates with 2 GB RAM or less starting from v7.4.4." (Source: Fortinet Community, <em>Technical Tip: Firewall Policies displaying as Proxy-Based... on 2 GB RAM Devices</em>.)</p>
     </div>
 
     <p>This lab's FortiGate 60E is running FortiOS 7.4.5, past that cutoff. Put together: proxy-based inspection, the one mode in which certificate-inspection's Common Options actually function, has been removed from this exact hardware class as of the firmware version installed here. This is a genuine hardware-and-firmware ceiling, not a configuration gap.</p>
@@ -575,7 +575,7 @@
       <p>Every individual setting in this profile and policy was correct throughout most of this troubleshooting process: the block still wasn't happening because the feature it depends on (proxy-based inspection) had been deprecated out from under this hardware tier by a firmware update, independent of anything in the configuration. Confirming a documented platform limitation, rather than continuing to re-check settings that were already right, was the actual resolution here.</p>
     </div>
 
-    <p>Everything upstream of this limitation remains correctly configured and does provide real value: certificate-inspection still performs its lightweight SNI/handshake-level parsing in flow mode, the custom profile and policy assignment are exactly as intended, and the same configuration would fully enforce Common Options validation if run on 4GB+ RAM hardware, or on this hardware prior to firmware 7.4.4. On this specific device and firmware, though, blocking on expired, revoked, untrusted, or otherwise invalid certificates cannot be achieved through certificate-inspection's Common Options, a limitation worth stating plainly rather than working around with a downgraded firmware version just to force a demo result.</p>
+    <p>The profile and policy are set up correctly, but in flow mode Fortinet says certificate inspection doesn't validate certificates at all. The same configuration would work on a model with more than 2 GB of RAM in proxy mode. Full SSL inspection can block expired certificates in flow mode, but it decrypts traffic, so every client would have to trust the FortiGate's CA. It also needs at least one security profile turned on. I didn't set that up here.</p>
 
     <hr class="divider">
 
@@ -628,10 +628,12 @@
 
     <p>Split tunneling was configured on the SSL-VPN portal using the 'Enable split tunneling, based on policy destination' option, which automatically derives the routed subnet from the firewall policy's destination object rather than requiring a separately maintained routing address list. Full tunnel was deliberately not used: its primary justification is centralized traffic inspection through UTM security profiles, which this device does not have licensed, so routing all client traffic through the tunnel would add overhead without the corresponding benefit.</p>
 
+    <p>Before exposing this to the internet I'd add two-factor authentication. I'd also use IPsec instead, because Fortinet removed SSL-VPN from 2 GB models starting with FortiOS 7.6.</p>
+
     <hr class="divider">
 
     <h2>Local Logging</h2>
-    <p>Log &amp; Report settings on this FortiGate 60E expose only a Memory logging toggle, with no Disk logging tab available in the GUI. This is consistent with the model's hardware: entry-level FortiGate appliances without an SD card installed typically have no onboard storage for persistent logs, meaning logging here is memory-based only and does not survive a reboot.</p>
+    <p>Log &amp; Report settings on this FortiGate 60E expose only a Memory logging toggle, with no Disk logging tab available in the GUI. The 60E has no internal storage. The 61E is the version with a built-in drive. Logs here are kept in memory and are lost on a reboot.</p>
 
     <figure>
       <img src="Images/FGS53.png" alt="Log Settings Local Logs tab" onclick="openLightbox(this)">
@@ -640,7 +642,7 @@
 
     <div class="callout callout-constraint">
       <div class="callout-title">Constraint</div>
-      <p>Logging on this device is memory-resident only. This is treated as a documented hardware constraint consistent with the device's broader licensing and lifecycle limitations, not a misconfiguration. A production deployment needing persistent, reboot-surviving logs would require either an SD card (if supported on this model) or forwarding to an external log receiver such as FortiAnalyzer or syslog, neither of which is present in this lab.</p>
+      <p>Logging on this device is memory-resident only. This is treated as a documented hardware constraint consistent with the device's broader licensing and lifecycle limitations, not a misconfiguration. A production deployment needing logs that survive a reboot would need to forward them to a log server, such as FortiAnalyzer or syslog. I haven't set that up in this lab.</p>
     </div>
 
     <h3>Verifying Logs Actually Populate</h3>
@@ -661,6 +663,11 @@
       <figcaption>Confirming logtraffic all was actually saved in the running configuration for the LAN-to-WAN policy.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
+    <figure>
+      <img src="Images/FGS58.png" alt="Forward Traffic log showing sessions from the jump host to expired.badssl.com" onclick="openLightbox(this)">
+      <figcaption>Forward Traffic log: sessions from the jump host (192.168.50.20) to expired.badssl.com, logged and accepted.<br><span class="zoom-hint">Click to zoom</span></figcaption>
+    </figure>
+
     <div class="callout callout-lesson">
       <div class="callout-title">Lesson Learned</div>
       <p>Forward Traffic logs were empty for an extended period during SSL inspection verification, which was initially assumed to be an SSL inspection problem. The actual cause was the policy's own logging scope (Security Events only, not All Sessions), unrelated to SSL inspection at all. When a verification step produces no data at all, checking whether logging itself is correctly scoped is a useful early diagnostic step, before concluding the feature under test is not working.</p>
@@ -669,25 +676,25 @@
     <hr class="divider">
 
     <h2>Licensing &amp; EOL Constraints</h2>
-    <p>This FortiGate 60E does not have an active FortiCare or UTM subscription, and the hardware has reached end-of-life as a widely deployed entry-level model. These two facts shape what this page does and does not cover, and are worth stating plainly rather than working around silently.</p>
+    <p>This FortiGate 60E doesn't have an active FortiCare or UTM subscription, and Fortinet ends support for the hardware on December 29, 2026. These two facts shape what this page does and does not cover.</p>
 
     <div class="split-cols">
       <div class="list-card">
         <h4>What Requires a License</h4>
         <ul class="doc-list">
           <li>Firmware updates. Current FortiOS versions actively check license status before allowing an upgrade to proceed; device registration itself is free, but the upgrade is gated behind at least a base FortiCare support contract.</li>
-          <li>IPS (Intrusion Prevention), Antivirus, Web Filtering, and Application Control, all of which depend on the UTM engine and FortiGuard content updates.</li>
-          <li>Full SSL deep-inspection with content scanning, as distinct from the certificate-inspection mode used in this document, which does not require a license.</li>
+          <li>Updates for IPS (Intrusion Prevention), Antivirus, and Application Control, and category-based Web Filtering. Without a subscription, these run on the last signatures downloaded, and web filtering works only with your own URL lists.</li>
+          <li>Most of the content scanning that full SSL deep-inspection feeds, since it depends on those updates.</li>
         </ul>
       </div>
       <div class="list-card">
         <h4>What Does Not Require a License</h4>
-        <p class="body-tight">Everything documented on this page was configured without any paid subscription: administrative access hardening, firewall policy discipline and explicit deny-all logging, DoS protection policies, local certificate management, certificate-inspection SSL mode, SSL-VPN with local authentication, and memory-based local logging. Taken together, this represents a genuinely complete hardening pass within the constraints of the hardware, not a partial one.</p>
+        <p class="body-tight">Everything documented on this page was configured without any paid subscription: administrative access hardening, firewall policy discipline and explicit deny-all logging, DoS protection policies, local certificate management, certificate-inspection SSL mode, SSL-VPN with local authentication, and memory-based local logging.</p>
       </div>
     </div>
 
     <h3>Why Paying for a License Was Not Pursued</h3>
-    <p>Given that the FortiGate 60E is already end-of-life, a paid FortiCare or UTM subscription would unlock features on hardware that Fortinet has otherwise stopped supporting with security patches and updates once its lifecycle window closes. For a home lab whose purpose is demonstrable, hands-on portfolio work rather than production uptime, that expense does not provide proportionate value. Understanding and clearly articulating a vendor's licensing and lifecycle model, including which features are gated behind which subscription tier, and making a deliberate, cost-aware decision not to pursue that path, is itself a legitimate piece of operational judgment.</p>
+    <p>Fortinet's last date to extend a contract on the 60E was December 29, 2025, and support for the hardware ends on December 29, 2026. For a home lab, the answer is to learn what I can on it and not depend on it. In a business, I'd plan the replacement before those dates.</p>
 
     <h3>Compensating Network Design</h3>
     <p>The absence of licensed threat-inspection features is partially offset by the network's layered design. The FortiGate sits behind the SOHO router's own NAT boundary with no inbound port forwarding, meaning it is not directly reachable from the internet; opportunistic scanning and exploit attempts targeting known FortiGate CVEs cannot reach it from outside. The SOHO router's own LAN segment and the lab's internal VLANs are also separate broadcast domains, so a device on the SOHO segment has no Layer 2 visibility into the lab's VLANs without an explicit FortiGate policy permitting it.</p>
