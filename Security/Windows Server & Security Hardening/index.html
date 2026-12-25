@@ -571,9 +571,9 @@
       <strong>Security Approach</strong>
       Relying solely on a single domain-wide password and account lockout policy can limit security flexibility, as it prevents applying stronger controls to high-risk accounts such as administrators. FGPP allows you to balance things out without one policy compromising another under a single umbrella. You can:
       <ul style="margin:10px 0 0;padding-left:18px;">
-        <li style="margin-bottom:6px;">Enforce "High-Security" PSOs for members of groups like Domain Admins or Enterprise Admins.</li>
+        <li style="margin-bottom:6px;">Enforce "High-Security" PSOs for members of Global Security Groups like Domain Admins.</li>
         <li style="margin-bottom:6px;">Enforce "Standard User" PSOs for general staff.</li>
-        <li>Enforce "Service-Account" PSOs (often with longer, randomized, non-expiring passwords) for automated processes.</li>
+        <li>Enforce "Service-Account" PSOs (often with a longer minimum length and no expiration) for automated processes.</li>
       </ul>
     </div><br><br>
 
@@ -607,9 +607,9 @@
     <div class="security-note">
       <strong>Note</strong>
       It is a best practice to avoid assigning the same Precedence value to multiple PSOs.
-      If multiple PSOs apply to a user and share the same Precedence, AD will still select
-      one policy to apply, but the selection is not intended to be relied upon and can lead
-      to unpredictable administrative outcomes.
+      If multiple PSOs apply to a user and share the same Precedence, AD breaks the tie by picking
+      the PSO with the smallest GUID. GUIDs are generated automatically, so in practice you don't
+      control which one wins.
 
       For this reason, Precedence values should be assigned deliberately to ensure consistent and 
       predictable policy application.
@@ -627,14 +627,13 @@
       domain, it will always take precedence over any PSO applied to that user account object via
       group membership, regardless of the Precedence number that is assigned to each PSO. So in
       the case that a group linked PSO has a lower precedence number, a PSO tied directly to the
-      user account will always win. Making the direct user assignment the strongest form
-      of PSO application, and it's also something to be intentional about when designing your
+      user account will always win. That makes a direct user assignment the strongest form
+      of PSO application, so it's something to be intentional about when designing your
       FGPP structure.<br><br>
 
-      With all of that being said, there is one important exception to that rule. 
-      If multiple PSOs are applied directly to the same user account object, not through group membership but assigned directly, then direct assignment no longer automatically wins.
-      In that scenario, AD falls back to the Precedence number to determine
-      which PSO wins, with the lowest Precedence number taking the priority. This reinforces
+      If more than one PSO is linked directly to the same user, the lowest Precedence number wins among
+      those. They still beat any PSO that comes from a group. Microsoft recommends linking no more than
+      one PSO directly to a user. This reinforces
       why being deliberate and strategic about your Precedence numbering goes a long way,
       even when working with direct user assignments.
     </div><br><br>
@@ -680,7 +679,7 @@
       <strong>Security Approach</strong>
       Fine-Grained Password Policies (FGPP) allow different levels of protection to be applied based on account risk. Privileged accounts, such as members of Domain Admins, should be held to stricter standards than standard user accounts.
       <br><br>
-      In many environments, administrative accounts are configured with more aggressive lockout controls, such as longer lockout durations or requiring manual administrator unlock, to reduce the risk of brute-force or password spraying attacks. Standard user accounts, on the other hand, may use more forgiving lockout settings to balance usability and security.
+      In many environments, administrative accounts are configured with more aggressive lockout controls, such as longer lockout durations or requiring manual administrator unlock, to reduce the risk of brute-force attacks. Standard user accounts, on the other hand, may use more forgiving lockout settings to balance usability and security.
       <br><br>
       This separation ensures that high-value targets receive stronger protection without negatively impacting the day-to-day usability of standard user accounts.
     </div>
