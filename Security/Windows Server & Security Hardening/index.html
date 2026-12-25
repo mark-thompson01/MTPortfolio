@@ -831,7 +831,7 @@
 
     <h3>Network access: Do not allow anonymous enumeration of SAM accounts</h3>
 
-    <p>Enabling this policy disallows anonymous enumeration making it really difficult to use tools such as enum4linux, smbclient, or rpcclient to enumerate server detail information. This significantly reduces unauthenticated enumeration, though authenticated enumeration and other attack paths may still exist.</p>
+    <p>SAM stands for Security Account Manager, the database where Windows keeps a computer's local user accounts. Enabling this policy disallows anonymous enumeration making it really difficult to use tools such as enum4linux, smbclient, or rpcclient to enumerate server detail information. This significantly reduces unauthenticated enumeration, though authenticated enumeration and other attack paths may still exist.</p>
 
     <div class="figure sz-xl">
       <img src="Images/ADSec57.png" alt="Security Options showing Do not allow anonymous enumeration of SAM accounts" loading="lazy" />
@@ -842,13 +842,7 @@
     </div><br>
 
     <h3>Network access: Do not allow anonymous enumeration of SAM accounts and shares</h3>
-    <p>By default, anonymous connections to a Windows system can enumerate both
-    SAM account names and network share names if this policy is not 
-    explicitly enabled. By enabling this setting, it closes both of 
-    those doors simultaneously. Effectively mitigating against 
-    unauthenticated connections from retrieving a list of user accounts
-    or discovering what shares are available.
-    </p>
+    <p>The previous setting is on by default. This one isn't. Turning it on also keeps anonymous users from listing network share names.</p>
 
     <p>
     Where the previous policy blocked SAM account enumeration alone, this one
