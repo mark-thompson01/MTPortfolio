@@ -484,6 +484,8 @@
       <figcaption>New certificate applied as the HTTPS server certificate for administrative access. The HTTPS port is 10443 here, so later screenshots show it in the address.<br><span class="zoom-hint">Click to zoom</span></figcaption>
     </figure>
 
+    <p>The browser still shows Not secure because this certificate is self-signed, so nothing trusts it yet. The connection is encrypted either way. In a business, I'd use a certificate from an internal CA, so admin computers trust it without a warning.</p>
+
     <div class="callout callout-note">
       <div class="callout-title">Note</div>
       <p>The certificate is consistently named FTG60E-Admin-Cert (transposed letters) rather than FGT60E-Admin-Cert throughout the PowerShell commands, the PFX filename, and the FortiGate import, a naming typo carried through consistently rather than corrected mid-stream. It is functionally harmless and left as-is, in keeping with documenting the process as it actually happened rather than a cleaned-up version.</p>
