@@ -546,11 +546,11 @@ whoami</code></pre>
 
         <div class="subsection" id="6-2">
           <h3>6.2 Critical Service Status</h3>
-          <p>The five critical domain controller services are checked: Active Directory Web Services (ADWS), DHCP, DNS, Netlogon, and Windows Time (W32Time). All five are confirmed Running with Automatic start type.</p>
-          <pre class="cmd-block"><code>Get-Service ADWS, DNS, DHCP, Netlogon, W32Time | Select-Object Name, Status, StartType</code></pre>
+          <p>The core domain controller services are checked: AD Domain Services (NTDS), Kerberos KDC, AD Web Services (ADWS), DNS, DHCP Server, Netlogon, and Windows Time (W32Time). All are confirmed Running with Automatic start type. The DisplayName column confirms DHCPServer is the DHCP Server service, not the DHCP Client (named DHCP).</p>
+          <pre class="cmd-block"><code>Get-Service NTDS, KDC, ADWS, DNS, DHCPServer, Netlogon, W32Time | Select-Object Name, DisplayName, Status, StartType</code></pre>
           <figure class="shot shot-lg">
-            <img src="Images/SysH&R2.png" alt="Get-Service output showing ADWS, DHCP, DNS, Netlogon, and W32Time all Running" loading="lazy" />
-            <figcaption><span>Critical DC services status</span></figcaption>
+            <img src="Images/SysH&R2.png" alt="Get-Service output showing ADWS, DHCPServer, DNS, KDC, Netlogon, NTDS, and W32Time all Running with Automatic start type" loading="lazy" />
+            <figcaption><span>Core DC services status (rerun 1/1/2027 with the corrected service list)</span></figcaption>
           </figure>
         </div>
 
