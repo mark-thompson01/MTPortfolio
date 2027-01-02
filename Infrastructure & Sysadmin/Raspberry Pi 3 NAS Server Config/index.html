@@ -286,7 +286,7 @@
         <tr><td>Operating System</td><td>Raspbian GNU/Linux 10 (Buster)</td></tr>
         <tr><td>NAS Software</td><td>Samba 4.9.5 (SMB/CIFS)</td></tr>
         <tr><td>File Services</td><td>smbd (SMB Daemon), nmbd (NetBIOS Name Daemon)</td></tr>
-        <tr><td>Storage</td><td>28GB drive mounted at /mnt/nasdrive</td></tr>
+        <tr><td>Storage</td><td>1TB USB SSD mounted at /mnt/nasdrive</td></tr>
         <tr><td>Network Interface</td><td>eth0 (wired Ethernet)</td></tr>
         <tr><td>Switch Port</td><td>2950 (Switch001) Fa0/5</td></tr>
         <tr><td>VLAN</td><td>VLAN 10, Servers (192.168.10.0/24)</td></tr>
@@ -336,12 +336,9 @@ sudo apt install samba samba-common-bin -y</code></pre>
       </figure>
 
       <h3>4.3 Drive Mounting</h3>
-      <p>The NAS drive was formatted and mounted at <code>/mnt/nasdrive</code>, with the mount made persistent across reboots via <code>/etc/fstab</code>:</p>
+      <p>The NAS storage is a 1TB USB SSD, formatted as ext4. I created a folder to mount it on, then looked up the drive's UUID:</p>
       <pre><code>sudo mkdir -p /mnt/nasdrive
-sudo mount /dev/sda1 /mnt/nasdrive
-
-<span class="cmt"># Add to /etc/fstab for persistence:</span>
-/dev/sda1  /mnt/nasdrive  ext4  defaults  0  2</code></pre>
+lsblk -f</code></pre>
 
       <figure>
         <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas3.png" alt="Terminal creating the /mnt/nasdrive directory with mkdir -p">
@@ -349,33 +346,53 @@ sudo mount /dev/sda1 /mnt/nasdrive
       </figure>
 
       <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas4.png" alt="df -h output followed by mounting the NAS drive">
-        <figcaption>df -h confirms available disk space before mounting the drive to /mnt/nasdrive.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas18.png" alt="lsblk -f listing sda1 as an ext4 drive labeled External SSD with its UUID">
+        <figcaption>lsblk -f shows the SSD as sda1, with its format and UUID. The Pi had mounted it automatically under /media/pi.</figcaption>
+      </figure>
+
+      <p>Next, I added the drive to <code>/etc/fstab</code> so it mounts at every boot. The UUID stays with the drive, while a name like <code>/dev/sda1</code> can change. The <code>nofail</code> option lets the Pi start even if the SSD is unplugged.</p>
+      <pre><code>sudo nano /etc/fstab
+
+<span class="cmt"># Add to the file:</span>
+UUID="ef36e185-296e-487e-a3b0-bd776171cbfc"  /mnt/nasdrive  ext4  defaults,nofail  0  2</code></pre>
+
+      <figure>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas5.png" alt="Nano editor open on /etc/fstab with the SSD listed by UUID">
+        <figcaption>The SSD entry in /etc/fstab.</figcaption>
       </figure>
 
       <figure>
-        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas5.png" alt="Nano editor open on /etc/fstab with a new line mounting the NAS drive at boot">
-        <figcaption>/etc/fstab, adding the mount entry so the NAS drive comes back on every reboot.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas6.png" alt="cat /etc/fstab showing the saved SSD entry">
+        <figcaption>cat /etc/fstab confirms the line was saved.</figcaption>
       </figure>
 
+      <p>Then I unmounted the SSD from the automatic location and mounted it from the new fstab entry:</p>
+      <pre><code>sudo umount "/media/pi/External SSD"
+sudo systemctl daemon-reload
+sudo mount /mnt/nasdrive
+df -h</code></pre>
+
       <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas6.png" alt="cat /etc/fstab showing the saved NAS drive mount entry">
-        <figcaption>Verifying the write, cat /etc/fstab shows the new mount line saved cleanly.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas4.png" alt="Mounting the SSD, with df -h showing /dev/sda1 at /mnt/nasdrive">
+        <figcaption>df -h shows the SSD, /dev/sda1, mounted at /mnt/nasdrive with 719G available.</figcaption>
       </figure>
 
       <h3>4.4 Samba Share Configuration</h3>
-      <p>The Samba config file was edited to define the shared folder:</p>
-      <pre><code>sudo nano /etc/samba/smb.conf
+      <p>The SSD also holds other backups, so Samba shares only the <code>NAS</code> folder on it. The <code>valid users</code> line limits the share to the pi account.</p>
+      <pre><code>sudo mkdir /mnt/nasdrive/NAS
+sudo chown pi:pi /mnt/nasdrive/NAS
+sudo nano /etc/samba/smb.conf
 
 <span class="cmt"># Add to bottom of smb.conf:</span>
 [NAS]
-   path = /mnt/nasdrive
+   path = /mnt/nasdrive/NAS
    browseable = yes
    writeable = yes
    only guest = no
-   create mask = 0777
-   directory mask = 0777
-   public = no</code></pre>
+   create mask = 0664
+   directory mask = 0775
+   public = no
+   valid users = pi</code></pre>
 
       <div class="shot-row">
         <figure>
@@ -387,6 +404,9 @@ sudo mount /dev/sda1 /mnt/nasdrive
           <figcaption>[NAS] share block, path, permissions, and access flags for the share.</figcaption>
         </figure>
       </div>
+
+      <p>Samba keeps its own passwords, separate from Linux, so the pi account also needs a Samba password:</p>
+      <pre><code>sudo smbpasswd -a pi</code></pre>
 
       <p>Samba services were then enabled and started:</p>
       <pre><code>sudo systemctl enable smbd nmbd
@@ -443,8 +463,13 @@ ping -c 4 192.168.20.10   <span class="cmt"># ping Windows Server DC</span></cod
       </figure>
 
       <h3>5.4 Verify Samba Services Still Running</h3>
-      <pre><code>sudo systemctl status smbd
-sudo systemctl status nmbd</code></pre>
+      <pre><code>sudo systemctl restart smbd nmbd
+systemctl status smbd nmbd --no-pager</code></pre>
+
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas15.png" alt="systemctl status showing smbd and nmbd active and running">
+        <figcaption>Both services active (running) after a restart to load the final configuration.</figcaption>
+      </figure>
 
       <h3>5.5 Verify Share Is Accessible</h3>
       <p>From a Windows client on the network, open Run (<code>Win+R</code>) and enter:</p>
@@ -452,8 +477,8 @@ sudo systemctl status nmbd</code></pre>
       <p class="note">You should be prompted for Samba credentials and then see the NAS share contents.</p>
 
       <figure>
-        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="../AD%2C%20GP%2C%20DNS%2C%20%26%20DHCP%20Setup/GP/Images/sfil8.png" alt="Windows 11 client with the NAS share mapped as the S: drive using net use and the pi account">
-        <figcaption>The share working from a Windows 11 client. Here it's mapped as the S: drive with net use, signed in with the pi Samba account.</figcaption>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas16.png" alt="Windows 11 client with the NAS share mapped as the S: drive, showing 718 GB free of 915 GB">
+        <figcaption>The share mapped as the S: drive on a Windows 11 client. The 915 GB size confirms it's using the SSD.</figcaption>
       </figure>
     </section>
 
