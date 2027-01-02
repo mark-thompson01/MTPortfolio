@@ -333,27 +333,28 @@
       <h2><span class="num">4</span>Static IP Configuration</h2>
       <p>The Raspberry Pi 5 needs a static IP address on VLAN 10 so clients can always find it at the same address. NetworkManager manages the network settings on this version of Raspberry Pi OS, so they're checked and changed with <code>nmcli</code>.</p>
 
-      <h3>4.1 Check the Current Settings</h3>
-      <pre><code>nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns connection show "Wired connection 1"</code></pre>
-      <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns23.png" alt="nmcli output showing a manual address of 192.168.10.5/24 and DNS server 192.168.50.10">
-        <figcaption>The static address was already in place (ipv4.method: manual), but the Pi's own DNS server was still 192.168.50.10, the domain controller's old address.</figcaption>
-      </figure>
-
-      <h3>4.2 Set the Static IP and DNS Servers</h3>
-      <p>This sets the address, gateway, and DNS servers, then applies the change. The Pi uses its own BIND9 service first (127.0.0.1) and the Windows Server DC second. Until BIND9 is installed in section 5, the Pi falls back to the DC.</p>
+      <h3>4.1 Set the Static IP and DNS Servers</h3>
+      <p>This sets the address, gateway, and DNS servers, then checks the saved settings. The Pi uses its own BIND9 service first (127.0.0.1) and the Windows Server DC second. Until BIND9 is installed in section 5, the Pi falls back to the DC.</p>
       <pre><code>sudo nmcli connection modify "Wired connection 1" \
   ipv4.method manual \
   ipv4.addresses 192.168.10.5/24 \
   ipv4.gateway 192.168.10.1 \
   ipv4.dns "127.0.0.1 192.168.20.10"
-sudo nmcli device reapply eth0
+
+nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns connection show "Wired connection 1"</code></pre>
+      <figure>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns23.png" alt="nmcli setting a manual address of 192.168.10.5/24 with DNS servers 127.0.0.1 and 192.168.20.10, then showing the saved settings">
+        <figcaption>The static address, gateway, and DNS servers saved in NetworkManager.</figcaption>
+      </figure>
+
+      <h3>4.2 Apply the Change</h3>
+      <pre><code>sudo nmcli device reapply eth0
 cat /etc/resolv.conf</code></pre>
       <figure>
         <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns24.png" alt="nmcli device reapply succeeding and resolv.conf listing 127.0.0.1 and 192.168.20.10">
         <figcaption>Change applied. The Pi now uses 127.0.0.1 first, then the Windows Server DC at 192.168.20.10.</figcaption>
       </figure>
-      <p class="note">Note: The address was first added to dhclient.conf, which had no effect. That file configures a DHCP client, and NetworkManager was managing eth0.</p>
+      <p class="note">Note: The address was first added to dhclient.conf, which had no effect. That file configures a DHCP client, and NetworkManager was managing eth0. Checking with nmcli also showed that the Pi was still using the domain controller's old address, 192.168.50.10, for DNS. This change corrected it.</p>
 
       <h3>4.3 Verify the Address</h3>
       <pre><code>ip addr show eth0
