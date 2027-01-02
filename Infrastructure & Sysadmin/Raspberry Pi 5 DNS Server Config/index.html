@@ -331,42 +331,31 @@
     <!-- 4. Static IP Configuration -->
     <section class="section">
       <h2><span class="num">4</span>Static IP Configuration</h2>
-      <p>Before configuring BIND9, the Raspberry Pi 5 must be assigned a static IP address on VLAN 10. This ensures the DNS server is always reachable at a predictable address across the network.</p>
+      <p>The Raspberry Pi 5 needs a static IP address on VLAN 10 so clients can always find it at the same address. NetworkManager manages the network settings on this version of Raspberry Pi OS, so they're checked and changed with <code>nmcli</code>.</p>
 
-      <h3>4.1 Configure Static IP via dhclient</h3>
-      <pre><code>sudo nano /etc/dhcp/dhclient.conf</code></pre>
+      <h3>4.1 Check the Current Settings</h3>
+      <pre><code>nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns connection show "Wired connection 1"</code></pre>
       <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns1.png" alt="Terminal command opening /etc/dhcp/dhclient.conf in nano">
-        <figcaption>Opening dhclient.conf to configure the static interface settings.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns23.png" alt="nmcli output showing a manual address of 192.168.10.5/24 and DNS server 192.168.50.10">
+        <figcaption>The static address was already in place (ipv4.method: manual), but the Pi's own DNS server was still 192.168.50.10, the domain controller's old address.</figcaption>
       </figure>
 
-      <p>Reviewing the default configuration file before adding the static interface block:</p>
+      <h3>4.2 Set the Static IP and DNS Servers</h3>
+      <p>This sets the address, gateway, and DNS servers, then applies the change. The Pi uses its own BIND9 service first (127.0.0.1) and the Windows Server DC second. Until BIND9 is installed in section 5, the Pi falls back to the DC.</p>
+      <pre><code>sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses 192.168.10.5/24 \
+  ipv4.gateway 192.168.10.1 \
+  ipv4.dns "127.0.0.1 192.168.20.10"
+sudo nmcli device reapply eth0
+cat /etc/resolv.conf</code></pre>
       <figure>
-        <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns2.png" alt="dhclient.conf default file contents in nano">
-        <figcaption>Default dhclient.conf contents, request/send directives and commented-out examples.</figcaption>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns24.png" alt="nmcli device reapply succeeding and resolv.conf listing 127.0.0.1 and 192.168.20.10">
+        <figcaption>Change applied. The Pi now uses 127.0.0.1 first, then the Windows Server DC at 192.168.20.10.</figcaption>
       </figure>
+      <p class="note">Note: The address was first added to dhclient.conf, which had no effect. That file configures a DHCP client, and NetworkManager was managing eth0.</p>
 
-      <p>Adding the static interface definition to the bottom of the file:</p>
-      <pre><code>interface "eth0" {
-    send host-name "RPI-DNS";
-    supersede domain-name-servers 127.0.0.1, 192.168.20.10;
-    supersede routers 192.168.10.1;
-    supersede subnet-mask 255.255.255.0;
-    fixed-address 192.168.10.5;
-}</code></pre>
-      <figure>
-        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns3.png" alt="Static eth0 interface block added to dhclient.conf">
-        <figcaption>Static interface block appended to dhclient.conf, fixed address 192.168.10.5, DNS pointed to itself (127.0.0.1) with the Windows Server DC as secondary.</figcaption>
-      </figure>
-      <p class="note">Note: The DNS server points to itself (127.0.0.1) as primary since it runs BIND9, with the Windows Server DC as secondary.</p>
-
-      <h3>4.2 Reboot and Verify</h3>
-      <pre><code>reboot</code></pre>
-      <figure>
-        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/rpdns4.png" alt="Terminal reboot command">
-        <figcaption>Rebooting to apply the new static network configuration.</figcaption>
-      </figure>
-
+      <h3>4.3 Verify the Address</h3>
       <pre><code>ip addr show eth0
 
 <span class="cmt"># Expected output:</span>
@@ -516,6 +505,10 @@ nslookup google.com 127.0.0.1
 
 <span class="cmt"># Test using dig</span>
 dig @127.0.0.1 google.com</code></pre>
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns18.png" alt="dig output showing google.com resolved by 127.0.0.1 with status NOERROR">
+        <figcaption>BIND9 on the Pi resolving google.com. The SERVER line confirms that 127.0.0.1 answered.</figcaption>
+      </figure>
 
       <h3>8.2 Test from Other Devices on the Network</h3>
       <p>From any client device on the lab network, verify DNS resolution through the Pi:</p>
