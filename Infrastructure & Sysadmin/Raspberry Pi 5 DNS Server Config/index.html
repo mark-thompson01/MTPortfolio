@@ -290,7 +290,7 @@
     <section class="section">
       <h2><span class="num">1</span>Overview</h2>
       <p>The Raspberry Pi 5 serves as the secondary (backup) DNS server for the MTPortfolio lab network, running <strong>BIND9</strong> (Berkeley Internet Name Domain). It forwards internet queries to Google and Cloudflare, so clients can still resolve internet names if the Windows Server DC is unavailable. It doesn't hold the mtlab.local zone, so internal lookups still depend on the DC.</p>
-      <p>All client devices across VLAN 10, VLAN 20, and VLAN 40 are configured to use the Windows Server DC at <span class="ip-pill">192.168.20.10</span> as their primary DNS server, with the Raspberry Pi 5 BIND9 at <span class="ip-pill">192.168.10.5</span> as the secondary backup DNS.</p>
+      <p>DHCP clients on VLAN 20 and VLAN 40 get the Windows Server DC at <span class="ip-pill">192.168.20.10</span> as their primary DNS server and the Raspberry Pi 5 at <span class="ip-pill">192.168.10.5</span> as the backup. Devices with static addresses, including the servers on VLAN 10, have their DNS servers set by hand.</p>
     </section>
 
     <!-- 2. Hardware & Software -->
@@ -545,9 +545,14 @@ dig @192.168.10.5 google.com</code></pre>
         <tr><td><code>sudo journalctl -u named -f</code></td><td>Monitor BIND9 logs in real time</td></tr>
         <tr><td><code>ip addr show eth0</code></td><td>Verify static IP assignment</td></tr>
       </table>
+      <p>Section 7 shows the status, restart, and syntax check commands, and section 4.3 shows the IP address check. The others are below.</p>
       <figure>
         <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns20.png" alt="rndc flush followed by rndc status showing the server is up and running">
         <figcaption>Flushing the DNS cache, then checking the server status. The flush prints nothing when it works.</figcaption>
+      </figure>
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns22.png" alt="journalctl following the named log, showing zones loaded, the service started, and root keys trusted">
+        <figcaption>Following the BIND9 log after a restart. All zones loaded, and the DNSSEC root keys are trusted.</figcaption>
       </figure>
     </section>
 
