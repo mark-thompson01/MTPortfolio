@@ -528,6 +528,10 @@ dig @192.168.10.5 google.com</code></pre>
         <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns19.png" alt="nslookup on a Windows 11 client resolving google.com through 192.168.10.5">
         <figcaption>A Windows 11 client resolving google.com through the Pi at 192.168.10.5.</figcaption>
       </figure>
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns21.png" alt="dig on an Ubuntu VM resolving google.com through 192.168.10.5 with status NOERROR">
+        <figcaption>An Ubuntu VM resolving google.com through the Pi. The SERVER line shows that 192.168.10.5 answered.</figcaption>
+      </figure>
     </section>
 
     <!-- 9. Service Status Reference -->
@@ -545,7 +549,7 @@ dig @192.168.10.5 google.com</code></pre>
         <tr><td><code>sudo journalctl -u named -f</code></td><td>Monitor BIND9 logs in real time</td></tr>
         <tr><td><code>ip addr show eth0</code></td><td>Verify static IP assignment</td></tr>
       </table>
-      <p>Section 7 shows the status, restart, and syntax check commands, and section 4.3 shows the IP address check. The others are below.</p>
+      <p>The status, restart, and syntax check commands are shown in section 7, the IP address check in section 4.3, and the dig test in section 8.2. The others are below.</p>
       <figure>
         <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns20.png" alt="rndc flush followed by rndc status showing the server is up and running">
         <figcaption>Flushing the DNS cache, then checking the server status. The flush prints nothing when it works.</figcaption>
