@@ -110,6 +110,7 @@
 
     <section class="card">
       <p>Goal: back up the <b>Automation</b> directory from the Pi 5 to a Pi 3 NAS. Steps: generate SSH keys → copy the public key to the NAS → confirm key-based login → set directory permissions → write the backup script → make it executable → run it → verify on the NAS → schedule weekly.</p>
+      <p>The screenshots in steps 1 to 5 are from the original setup in July 2025, when the NAS was at 192.168.1.103. It's now at 192.168.10.20. Step 6 shows the current script, and step 11 covers what changed.</p>
     </section>
 
     <section class="card" id="ssh-keys">
@@ -137,7 +138,7 @@
 
     <section class="card" id="script">
       <h2>6) Write the backup script</h2>
-      <p>Open <b>nano</b> and create the script: set variables, check directory access, run <code>rsync</code> with logging, and print success/fail status.</p>
+      <p>Open <b>nano</b> and create the script: set variables, check directory access, run <code>rsync</code> with logging, and print success/fail status. It copies new and changed files, and never deletes anything from the NAS.</p>
       <figure class="figure"><img src="Images/Backupcode.png" alt="Backup script code (rsync to NAS)"></figure>
     </section>
 
@@ -160,6 +161,19 @@
       <h2>10) Schedule weekly via cron</h2>
       <figure class="figure"><img src="Images/crontab.png" alt="Open crontab editor"></figure>
       <figure class="figure"><img src="Images/cronjob2.png" alt="Add weekly cron entry"></figure>
+    </section>
+
+    <section class="card" id="update">
+      <h2>11) Fixing the backup after the network changed</h2>
+      <p>While reviewing this project in January 2027, I checked the log and found the weekly backup had been failing. The script still pointed to the NAS's old address, from before I moved it to VLAN 10. I hadn't been checking the log, so I missed it.</p>
+      <p>I made three changes to the script:</p>
+      <ul>
+        <li>Changed the NAS address to 192.168.10.20.</li>
+        <li>Changed the folder to <code>/mnt/nasdrive/NAS/Automation</code>, on the NAS's USB SSD.</li>
+        <li>Gave the backup its own SSH key, so it isn't shared with anything else.</li>
+      </ul>
+      <p>The first command tests the new key. The log shows the last failure, then a successful run.</p>
+      <figure class="figure"><img src="Images/backupfixed.png" alt="SSH key test, then the backup log showing a failure on December 27, 2026 and a successful run on January 2, 2027"></figure>
     </section>
 
     <section class="card">
