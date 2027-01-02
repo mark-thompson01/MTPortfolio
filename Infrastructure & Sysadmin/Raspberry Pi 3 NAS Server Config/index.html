@@ -377,6 +377,11 @@ df -h</code></pre>
         <figcaption>df -h shows the SSD, /dev/sda1, mounted at /mnt/nasdrive with 719G available.</figcaption>
       </figure>
 
+      <figure>
+        <img class="zoomable" onclick="openLightbox(this.src)" src="Images/nas19.png" alt="uptime showing 7 minutes, then findmnt showing /dev/sda1 mounted at /mnt/nasdrive">
+        <figcaption>After a reboot, findmnt confirms the SSD mounted on its own.</figcaption>
+      </figure>
+
       <h3>4.4 Samba Share Configuration</h3>
       <p>The SSD also holds other backups, so Samba shares only the <code>NAS</code> folder on it. The <code>valid users</code> line limits the share to the pi account.</p>
       <pre><code>sudo mkdir /mnt/nasdrive/NAS
@@ -456,6 +461,11 @@ static domain_name_servers=192.168.10.5 192.168.20.10</code></pre>
 ip route show
 ping -c 4 192.168.10.1    <span class="cmt"># ping gateway</span>
 ping -c 4 192.168.20.10   <span class="cmt"># ping Windows Server DC</span></code></pre>
+
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/nas14.png" alt="ip addr, ip route, and successful pings to 192.168.10.1 and 192.168.20.10 on the Raspberry Pi 3">
+        <figcaption>The Pi 3 at 192.168.10.20, reaching its gateway and the domain controller with no packet loss.</figcaption>
+      </figure>
 
       <figure>
         <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="../Fortigate%20Firewall%20Config/Images/ftg34PingTest4FromDC.png" alt="Command Prompt on the domain controller pinging 192.168.10.5, 192.168.10.10, and 192.168.10.20 with 0% loss">
