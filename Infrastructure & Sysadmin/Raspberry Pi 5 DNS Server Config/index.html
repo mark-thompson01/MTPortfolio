@@ -493,7 +493,7 @@ sudo systemctl status named
         <img class="zoomable shot-lg" onclick="openLightbox(this.src)" src="Images/rpdns17.png" alt="systemctl status named showing the service active and running, with all zones loaded">
         <figcaption>named.service active (running), zones loaded, service started successfully.</figcaption>
       </figure>
-      <p class="note">The "Unable to fetch DNSKEY" line means BIND asked for the root zone's DNSSEC keys at startup and didn't get an answer in time. BIND retries on its own. If the message keeps coming back, it needs to be looked into, because BIND uses those keys to validate DNS answers.</p>
+      <p class="note">The "Unable to fetch DNSKEY" line means BIND asked for the root zone's DNSSEC keys at startup and didn't get an answer in time. BIND retries on its own, and the DNSSEC test in section 8.1 shows that it has the keys now. If the message keeps coming back, check that the Pi can reach its forwarders.</p>
     </section>
 
     <!-- 8. Testing DNS Resolution -->
@@ -509,6 +509,12 @@ dig @127.0.0.1 google.com</code></pre>
       <figure>
         <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns18.png" alt="dig output showing google.com resolved by 127.0.0.1 with status NOERROR">
         <figcaption>BIND9 on the Pi resolving google.com. The SERVER line confirms that 127.0.0.1 answered.</figcaption>
+      </figure>
+      <pre><code><span class="cmt"># Test DNSSEC validation</span>
+dig @127.0.0.1 isc.org +dnssec</code></pre>
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns25.png" alt="dig output for isc.org with status NOERROR and the ad flag set">
+        <figcaption>The ad flag means BIND validated the answer with DNSSEC.</figcaption>
       </figure>
 
       <h3>8.2 Test from Other Devices on the Network</h3>
@@ -535,6 +541,10 @@ dig @192.168.10.5 google.com</code></pre>
         <tr><td><code>sudo journalctl -u named -f</code></td><td>Monitor BIND9 logs in real time</td></tr>
         <tr><td><code>ip addr show eth0</code></td><td>Verify static IP assignment</td></tr>
       </table>
+      <figure>
+        <img class="zoomable shot-md" onclick="openLightbox(this.src)" src="Images/rpdns20.png" alt="rndc flush followed by rndc status showing the server is up and running">
+        <figcaption>Flushing the DNS cache, then checking the server status. The flush prints nothing when it works.</figcaption>
+      </figure>
     </section>
 
     <!-- 10. IP Configuration Summary -->
